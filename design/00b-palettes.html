@@ -1,0 +1,96 @@
+<title>Clawd OS палітри</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: галерея палітр для стилю C «Іграшка»; кожна = свотчі + два екрани 320×240 у реальному розмірі */
+:root{
+  --page:#141210; --panel:#1d1a17; --ink:#efe9e2; --muted:#9b918a; --line:#2f2a26; --clawd:#d97757;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:65ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.opt h2 b{color:var(--clawd)}
+.opt h2 small{font-family:var(--ui);font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:70ch}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw div{display:grid;gap:4px;justify-items:center;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sw span{width:30px;height:30px;border-radius:8px;border:1px solid #ffffff22}
+.screens{display:flex;gap:18px;flex-wrap:wrap}
+.dev{display:grid;gap:6px;max-width:100%;overflow-x:auto}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0004;flex:none}
+@media (min-width:980px){.scr{zoom:1.25}}
+
+/* Екран у стилі C, кольори з токенів палітри */
+.C{background:var(--bg);color:var(--fg);font-family:'Nunito',sans-serif}
+.C .sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--mu)}
+.C .face{position:absolute;left:60px;right:60px;top:38px;height:120px;border-radius:28px;background:var(--cl);display:flex;justify-content:center;align-items:center;gap:46px}
+.C .face i{width:22px;height:30px;border-radius:12px;background:var(--eye,var(--bg))}
+.C .cap{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:15px;font-weight:900}
+.C .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.C .dots i{width:7px;height:7px;border-radius:9px;background:var(--dot)}.C .dots i.on{width:18px;background:var(--cl)}
+.C .grid{position:absolute;right:10px;bottom:6px;width:26px;height:26px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-weight:900;color:var(--cl)}
+.C .ttl{position:absolute;left:12px;top:26px;font-size:20px;font-weight:900}
+.C .card{position:absolute;left:12px;right:12px;background:var(--card);border-radius:16px;padding:8px 12px;display:grid;gap:5px}
+.C .track{height:10px;border-radius:9px;background:var(--bg)}
+.C .track b{display:block;height:100%;border-radius:9px}
+.C .lbl{display:flex;justify-content:space-between;font-size:12px;font-weight:800}
+.C .foot{position:absolute;left:14px;right:14px;top:180px;font-size:12px;font-weight:800;color:var(--mu);display:flex;justify-content:space-between}
+.C .foot span:last-child{color:var(--fg)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Палітри для стилю «Іграшка»</h1>
+  <p style="margin-bottom:8px">Нагорі варіанти M1–M5 на основі Catppuccin (Mocha, Macchiato, Frappé, Latte) з кольорами Claude. Нижче попередні палітри C–C8.</p>
+  <p>Форми, шрифт і розкладка ті самі, що в C; змінюються тільки кольори. Помаранчевий Clawd лишається в усіх варіантах, крім останнього. Кольори на ILI9341 трохи відрізнятимуться (RGB565, TN-матриця), тому перевіряйте фіналістів на самій платі.</p>
+</header>
+<main id="list" style="display:grid;gap:28px"></main>
+</div>
+
+<script>
+const P=[
+ {k:'M1',n:'Catppuccin Mocha + Claude',t:'рекомендую',d:'Найтемніший смак Catppuccin. Clawd у фірмовому помаранчевому Claude (#d97757), mauve як другий акцент для 7-денного ліміту, активних перемикачів і виділення.',bg:'#1e1e2e',card:'#313244',cl:'#d97757',acc:'#cba6f7',fg:'#cdd6f4',mu:'#a6adc8',dot:'#45475a'},
+ {k:'M2',n:'Catppuccin Macchiato + Claude',t:'трохи світліша',d:'Синюватий фон Macchiato, Claude-помаранчевий Clawd і mauve-акцент. Менш глибокий чорний, тож на TN-екрані під кутом виглядає рівніше.',bg:'#24273a',card:'#363a4f',cl:'#d97757',acc:'#c6a0f6',fg:'#cad3f5',mu:'#a5adcb',dot:'#494d64'},
+ {k:'M3',n:'Catppuccin Frappé + Claude',t:'м\'яка',d:'Найсвітліший темний смак. Контраст нижчий, зате спокійний для приглушеного вечірнього світла.',bg:'#303446',card:'#414559',cl:'#d97757',acc:'#ca9ee6',fg:'#c6d0f5',mu:'#a5adce',dot:'#51576d'},
+ {k:'M4',n:'Catppuccin Mocha, mauve Clawd',t:'інверсія',d:'Clawd стає mauve, а Claude-помаранчевий іде в акцент. Дуже по-Catppuccin, але Clawd менш упізнаваний.',bg:'#1e1e2e',card:'#313244',cl:'#cba6f7',acc:'#d97757',fg:'#cdd6f4',mu:'#a6adc8',dot:'#45475a'},
+ {k:'M5',n:'Catppuccin Latte + Claude',t:'денна',d:'Світлий Latte з Claude-помаранчевим Clawd і насиченим mauve. Пара до M1 як денний режим за датчиком освітлення.',bg:'#eff1f5',card:'#ccd0da',cl:'#d97757',acc:'#8839ef',fg:'#4c4f69',mu:'#6c6f85',dot:'#bcc0cc',eye:'#4c4f69'},
+ {k:'C',n:'Нічне небо',t:'поточний',d:'Глибокий синій і теплий помаранчевий. Високий контраст, Clawd добре виділяється.',bg:'#1e2142',card:'#2a2e5c',cl:'#ff8a5c',acc:'#7ee0b5',fg:'#f3f1ff',mu:'#a9a6d6',dot:'#4a4d80'},
+ {k:'C2',n:'Нічний ліс',t:'спокійний',d:'Темно-зелений фон з медово-жовтим акцентом. Тепліший і затишніший, менш «технічний» за синій.',bg:'#14302a',card:'#1f4239',cl:'#ff8a5c',acc:'#f5cf66',fg:'#eef6ea',mu:'#9fc1b1',dot:'#3b6457'},
+ {k:'C3',n:'Слива',t:'м\'який',d:'Фіолетово-сливовий фон з бірюзовим акцентом. Помаранчевий на фіолетовому дає найбільш «іграшковий» контраст.',bg:'#2a1a35',card:'#3b2749',cl:'#ff8a5c',acc:'#6fd8e0',fg:'#f8eefc',mu:'#bfa6cf',dot:'#5c4270'},
+ {k:'C4',n:'Морська хвиля',t:'свіжий',d:'Темний бірюзовий з жовтим акцентом. Помаранчевий і бірюзовий взаємодоповнюють один одного, тож Clawd «світиться».',bg:'#0f2d38',card:'#18414f',cl:'#ff8a5c',acc:'#ffd166',fg:'#eafaf8',mu:'#8db7be',dot:'#2f5e6c'},
+ {k:'C5',n:'Теплий графіт',t:'стриманий',d:'Майже нейтральний темно-сірий з легким теплим відтінком і блакитним акцентом. Найближче до вигляду Claude Code, найменше відволікає.',bg:'#1d1b1a',card:'#2c2927',cl:'#ff8a5c',acc:'#8cc8ff',fg:'#f4efe9',mu:'#a8a09a',dot:'#4a4542'},
+ {k:'C6',n:'Лаванда',t:'ніжний',d:'Майже чорний індиго з лавандовим акцентом. Вночі виглядає м\'якше, бо менше насиченого синього.',bg:'#15142b',card:'#24234a',cl:'#ff9566',acc:'#b8a4ff',fg:'#f1efff',mu:'#9c99c9',dot:'#3d3b70'},
+ {k:'C7',n:'Персиковий день',t:'світлий',d:'Світла тема: кремовий фон, темні очі й текст. Виглядає по-денному, але на TN-екрані CYD світлий фон вицвітає під кутом і дає більше відблисків. Підійде як денний режим за датчиком освітлення.',bg:'#fff1e4',card:'#ffdcc4',cl:'#ff7a45',acc:'#2fa27a',fg:'#2b2340',mu:'#8a7a86',dot:'#f2c2a3',eye:'#2b2340'},
+ {k:'C8',n:'М\'ятний Clawd',t:'сміливий',d:'Інверсія ролей: Clawd стає м\'ятним на темно-синьому, помаранчевий іде в акцент. Свіжо, але менше схоже на впізнаваного Clawd.',bg:'#1b1f3a',card:'#272c55',cl:'#7ee0b5',acc:'#ff8a5c',fg:'#f1f5ff',mu:'#a4a9d4',dot:'#454b80'},
+];
+const esc=s=>s.replace(/'/g,"\\'");
+document.getElementById('list').innerHTML=P.map(p=>{
+ const v=`--bg:${p.bg};--card:${p.card};--cl:${p.cl};--fg:${p.fg};--mu:${p.mu};--dot:${p.dot};${p.eye?'--eye:'+p.eye+';':''}`;
+ const sw=[['фон',p.bg],['картка',p.card],['Clawd',p.cl],['акцент',p.acc],['текст',p.fg],['другорядний',p.mu]]
+  .map(([l,c])=>`<div><span style="background:${c}"></span>${l}<br>${c}</div>`).join('');
+ return `<section class="opt">
+  <h2><b>${p.k}</b> ${p.n} <small>${p.t}</small></h2>
+  <p>${p.d}</p>
+  <div class="sw">${sw}</div>
+  <div class="screens">
+   <div class="dev"><small>Clawd</small><div class="scr C" style="${v}">
+    <div class="sb"><span>Wi-Fi ●</span><span>16:34</span></div>
+    <div class="face"><i></i><i></i></div>
+    <div class="cap">Привіт! Кодимо сьогодні?</div>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <div class="grid">⋮⋮</div></div></div>
+   <div class="dev"><small>Ліміти Claude</small><div class="scr C" style="${v}">
+    <div class="sb"><span>Пн, 30 листопада</span><span>16:34</span></div>
+    <div class="ttl">Ліміти Claude</div>
+    <div class="card" style="top:60px"><div class="lbl"><span>5 годин</span><span>37%</span></div><div class="track"><b style="width:37%;background:${p.cl}"></b></div></div>
+    <div class="card" style="top:118px"><div class="lbl"><span>7 днів</span><span>7%</span></div><div class="track"><b style="width:7%;background:${p.acc}"></b></div></div>
+    <div class="foot"><span>Скидання 5 год</span><span>через 3 год 12 хв</span></div>
+    <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div></div></div>
+  </div></section>`}).join('');
+</script>

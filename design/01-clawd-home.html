@@ -1,0 +1,206 @@
+<title>Clawd OS домашній екран</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant, each shows the same screen in two states at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  /* device tokens (style C) */
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --mint:#a6e3a1; --amber:#f9e2af; --rose:#f38ba8; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+
+/* shared device bits */
+.sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted)}
+.sb .r{display:flex;gap:6px;align-items:center}
+.wifi{display:inline-flex;gap:1px;align-items:flex-end;height:9px}.wifi i{width:2px;background:var(--muted);border-radius:1px}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}.dots i.on{width:18px;background:var(--clawd)}
+.gridbtn{position:absolute;right:8px;bottom:5px;width:28px;height:28px;border-radius:10px;background:var(--card);display:grid;grid-template-columns:repeat(2,6px);gap:3px;place-content:center}
+.gridbtn i{width:6px;height:6px;border-radius:2px;background:var(--clawd)}
+.eye{width:22px;height:30px;border-radius:12px;background:var(--bg)}
+.eye.happy{height:0;width:26px;border-radius:0;background:none;border-top:7px solid var(--bg);border-radius:20px 20px 0 0;transform:translateY(-4px)}
+.eye.wide{width:26px;height:34px;border-radius:14px;position:relative}
+.eye.wide::after{content:"";position:absolute;width:8px;height:8px;border-radius:9px;background:#fff;top:6px;left:5px}
+.bubble{background:var(--card);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800;position:relative}
+.bubble.alert{background:var(--amber);color:#1e1e2e}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border-radius:20px;padding:2px 8px;font-size:11px;font-weight:800}
+.btn{border-radius:12px;padding:7px 0;font-weight:900;font-size:13px;text-align:center}
+
+/* V1 face card */
+.v1 .face{position:absolute;left:60px;right:60px;top:32px;height:120px;border-radius:30px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:46px}
+.v1 .say{position:absolute;left:0;right:0;top:164px;display:flex;justify-content:center}
+.v1 .face .arm{position:absolute;top:44px;width:14px;height:30px;background:var(--clawd);border-radius:6px}
+/* V2 full face */
+.v2 .eyes{position:absolute;left:0;right:0;top:46px;display:flex;justify-content:center;gap:80px}
+.v2 .eyes .eye{width:44px;height:64px;border-radius:24px;background:var(--clawd)}
+.v2 .eyes .eye.happy{width:52px;height:0;background:none;border-top:12px solid var(--clawd);border-radius:30px 30px 0 0;transform:translateY(20px)}
+.v2 .eyes .eye.wide{width:50px;height:70px;border-radius:26px;background:var(--clawd)}
+.v2 .eyes .eye.wide::after{width:14px;height:14px;top:10px;left:10px;background:#fff}
+.v2 .mouth{position:absolute;left:50%;top:128px;transform:translateX(-50%);width:26px;height:10px;border-bottom:5px solid var(--clawd);border-radius:0 0 20px 20px}
+.v2 .mouth.o{width:16px;height:16px;border:5px solid var(--clawd);border-radius:20px}
+.v2 .line{position:absolute;left:0;right:0;top:162px;text-align:center;font-size:14px;font-weight:800;color:var(--muted)}
+/* V3 face + widgets */
+.v3 .face{position:absolute;left:10px;top:28px;width:150px;height:118px;border-radius:26px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:34px}
+.v3 .side{position:absolute;right:10px;top:28px;width:142px;display:grid;gap:6px}
+.v3 .w{background:var(--card);border-radius:14px;padding:6px 10px;display:grid;gap:2px}
+.v3 .w small{font-size:10px;color:var(--muted);font-weight:800}
+.v3 .w b{font-size:18px;font-weight:900;line-height:1.1}
+.v3 .mini{height:6px;border-radius:6px;background:var(--bg)}.v3 .mini i{display:block;height:100%;border-radius:6px}
+.v3 .say{position:absolute;left:10px;right:10px;top:156px}
+/* V4 room */
+.v4 .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:#181825}
+.v4 .win{position:absolute;right:22px;top:30px;width:64px;height:54px;border-radius:10px;background:#11111b;border:4px solid var(--card2)}
+.v4 .win i{position:absolute;width:3px;height:3px;background:#fff;border-radius:2px}
+.v4 .moon{position:absolute;right:10px;top:8px;width:14px;height:14px;border-radius:20px;box-shadow:-4px 3px 0 0 var(--amber)}
+.v4 .lamp{position:absolute;left:24px;top:20px;width:2px;height:40px;background:var(--card2)}
+.v4 .lamp::after{content:"";position:absolute;left:-12px;top:40px;width:26px;height:14px;border-radius:14px 14px 4px 4px;background:var(--amber)}
+.v4 .body{position:absolute;left:112px;top:92px;width:96px;height:66px;border-radius:20px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:28px}
+.v4 .body .eye{width:14px;height:20px}
+.v4 .body .eye.happy{width:18px;border-top-width:5px}
+.v4 .leg{position:absolute;top:154px;width:12px;height:18px;border-radius:0 0 6px 6px;background:var(--clawd)}
+.v4 .arm{position:absolute;top:110px;width:14px;height:24px;border-radius:7px;background:var(--clawd)}
+.v4 .desk{position:absolute;left:206px;top:136px;width:70px;height:8px;border-radius:4px;background:var(--card2)}
+.v4 .laptop{position:absolute;left:220px;top:112px;width:40px;height:24px;border-radius:4px 4px 0 0;background:#585b70}
+.v4 .laptop::after{content:"";position:absolute;inset:4px;border-radius:2px;background:var(--accent);opacity:.7}
+.v4 .say{position:absolute;left:66px;top:56px}
+.v4 .say::after{content:"";position:absolute;left:60px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--card)}
+.v4 .say.alert::after{border-top-color:var(--amber)}
+.v4 .zz{position:absolute;left:198px;top:74px;font-weight:900;color:var(--muted);font-size:14px}
+
+/* permission overlay */
+.perm{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);border-radius:16px;padding:8px 10px;display:grid;gap:6px;border:2px solid var(--amber)}
+.perm .t{font-size:11px;color:var(--amber);font-weight:900}
+.perm code{font-family:ui-monospace,monospace;font-size:11px;color:var(--ink);background:var(--bg);border-radius:6px;padding:3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.perm .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 1 · Clawd (домашній)</h1>
+  <p>Головний екран каруселі. Clawd живе тут і реагує на події: стан Claude Code, ліміти, час доби, дотики. Кожен варіант показано у двох станах: спокій і «Claude Code чекає на дозвіл». Кнопка сітки застосунків у правому нижньому куті однакова для всіх.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt v1">
+  <h2><b>1</b> Обличчя-картка + репліка</h2>
+  <p>Як у стилі C: велика заокруглена «голова» по центру, під нею бульбашка з реплікою. Найпростіший і найчитабельніший варіант, емоції передаються очима і текстом.</p>
+  <div class="screens">
+    <div class="dev"><small>Спокій</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r">☁ 3°<span class="wifi"><i style="height:3px"></i><i style="height:6px"></i><i style="height:9px"></i></span></span></div>
+        <div class="face"><i class="arm" style="left:-10px"></i><i class="arm" style="right:-10px"></i><i class="eye"></i><i class="eye"></i></div>
+        <div class="say"><div class="bubble">Привіт! Кодимо сьогодні?</div></div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Чекає на дозвіл</small>
+      <div class="scr">
+        <div class="sb"><span>16:35</span><span class="r">☁ 3°<span class="wifi"><i style="height:3px"></i><i style="height:6px"></i><i style="height:9px"></i></span></span></div>
+        <div class="face" style="top:26px;height:84px;left:90px;right:90px;gap:30px"><i class="eye wide" style="width:18px;height:24px"></i><i class="eye wide" style="width:18px;height:24px"></i></div>
+        <div class="perm"><span class="t">CLAUDE CODE ПИТАЄ ДОЗВІЛ · api-server</span><code>Bash: npm run migrate --force</code><div class="row"><div class="btn" style="background:var(--accent);color:#1e1e2e">Дозволити</div><div class="btn" style="background:var(--card2)">Відхилити</div></div></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>чисто, легко анімувати кліпання</em></span><span>Мінуси: <em>мало інформації на головному</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt v2">
+  <h2><b>2</b> Обличчя на весь екран</h2>
+  <p>Екран і є обличчям: великі помаранчеві очі й рот прямо на темному фоні, корпус стає головою. Найближче до першого фото. Текст лише одним рядком, статусбар з'являється при дотику.</p>
+  <div class="screens">
+    <div class="dev"><small>Спокій</small>
+      <div class="scr">
+        <div class="eyes"><i class="eye happy"></i><i class="eye happy"></i></div>
+        <div class="mouth"></div>
+        <div class="line">16:34 · 5H 37%</div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Чекає на дозвіл</small>
+      <div class="scr">
+        <div class="eyes" style="top:30px;gap:64px"><i class="eye wide"></i><i class="eye wide"></i></div>
+        <div class="mouth o" style="top:96px"></div>
+        <div class="perm"><span class="t">ДОЗВІЛ · api-server</span><code>Bash: npm run migrate --force</code><div class="row"><div class="btn" style="background:var(--accent);color:#1e1e2e">Дозволити</div><div class="btn" style="background:var(--card2)">Відхилити</div></div></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>максимум «живості», пристрій виглядає як персонаж</em></span><span>Мінуси: <em>інформацію треба шукати на інших екранах</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt v3">
+  <h2><b>3</b> Clawd + віджети</h2>
+  <p>Обличчя ліворуч, праворуч три міні-віджети (ліміт 5H, погода, Pomodoro або наступна подія). Внизу репліка Clawd. Найінформативніший головний екран: можна жити тільки на ньому.</p>
+  <div class="screens">
+    <div class="dev"><small>Спокій</small>
+      <div class="scr">
+        <div class="sb"><span>Пн, 30 лист · 16:34</span><span class="r"><span class="wifi"><i style="height:3px"></i><i style="height:6px"></i><i style="height:9px"></i></span></span></div>
+        <div class="face"><i class="eye"></i><i class="eye"></i></div>
+        <div class="side">
+          <div class="w"><small>CLAUDE 5H</small><b>37%</b><div class="mini"><i style="width:37%;background:var(--clawd)"></i></div></div>
+          <div class="w"><small>КИЇВ</small><b>☁ 3°</b></div>
+          <div class="w"><small>ФОКУС</small><b>18:42</b></div>
+        </div>
+        <div class="say"><div class="bubble">Ще 18 хв фокусу, тримаємось!</div></div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Чекає на дозвіл</small>
+      <div class="scr">
+        <div class="sb"><span>Пн, 30 лист · 16:35</span><span class="r"><span class="wifi"><i style="height:3px"></i><i style="height:6px"></i><i style="height:9px"></i></span></span></div>
+        <div class="face" style="height:84px"><i class="eye wide"></i><i class="eye wide"></i></div>
+        <div class="side"><div class="w"><small>CLAUDE 5H</small><b>37%</b><div class="mini"><i style="width:37%;background:var(--clawd)"></i></div></div><div class="w"><small>КИЇВ</small><b>☁ 3°</b></div></div>
+        <div class="perm"><span class="t">CLAUDE CODE ПИТАЄ ДОЗВІЛ · api-server</span><code>Bash: npm run migrate --force</code><div class="row"><div class="btn" style="background:var(--accent);color:#1e1e2e">Дозволити</div><div class="btn" style="background:var(--card2)">Відхилити</div></div></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>все головне одним поглядом</em></span><span>Мінуси: <em>Clawd менший, тісніше</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt v4">
+  <h2><b>4</b> Кімната Clawd</h2>
+  <p>Clawd повністю (тіло, лапки, ніжки) живе в маленькій кімнаті: вікно показує час доби й погоду, за ноутбуком він «працює», коли Claude Code щось робить, уночі спить. Найбільше характеру, особливо як подарунок; ляже в основу і тамагочі.</p>
+  <div class="screens">
+    <div class="dev"><small>Вечір, Claude Code працює</small>
+      <div class="scr">
+        <div class="sb" style="z-index:2"><span>16:34</span><span class="r">5H 37%<span class="wifi"><i style="height:3px"></i><i style="height:6px"></i><i style="height:9px"></i></span></span></div>
+        <div class="win"><i style="left:10px;top:12px"></i><i style="left:36px;top:24px"></i><i style="left:22px;top:36px"></i><span class="moon"></span></div>
+        <div class="lamp"></div>
+        <div class="floor"></div>
+        <i class="arm" style="left:102px"></i><i class="arm" style="left:204px;transform:rotate(-50deg);top:106px"></i>
+        <div class="body"><i class="eye happy"></i><i class="eye happy"></i></div>
+        <i class="leg" style="left:124px"></i><i class="leg" style="left:146px"></i><i class="leg" style="left:166px"></i><i class="leg" style="left:186px"></i>
+        <div class="desk"></div><div class="laptop"></div>
+        <div class="say"><div class="bubble">Пишу тести…</div></div>
+        <div class="dots" style="z-index:2"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Чекає на дозвіл</small>
+      <div class="scr">
+        <div class="sb" style="z-index:2"><span>16:35</span><span class="r">5H 37%</span></div>
+        <div class="win"><i style="left:10px;top:12px"></i><i style="left:36px;top:24px"></i><span class="moon"></span></div>
+        <div class="floor" style="height:110px"></div>
+        <div class="body" style="top:34px;left:20px;width:80px;height:56px"><i class="eye wide" style="width:14px;height:20px"></i><i class="eye wide" style="width:14px;height:20px"></i></div>
+        <div class="say alert" style="left:110px;top:40px"><div class="bubble alert">Можна?</div></div>
+        <div class="perm"><span class="t">ДОЗВІЛ · api-server</span><code>Bash: npm run migrate --force</code><div class="row"><div class="btn" style="background:var(--accent);color:#1e1e2e">Дозволити</div><div class="btn" style="background:var(--card2)">Відхилити</div></div></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найбільше характеру, сцени за часом доби і святами</em></span><span>Мінуси: <em>найбільше графіки і роботи</em></span></div>
+</section>
+</div>

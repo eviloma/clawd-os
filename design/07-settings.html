@@ -1,0 +1,210 @@
+<title>Clawd OS налаштування</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows the settings root and the carousel editor at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.top{position:absolute;inset:0 0 auto;height:30px;display:flex;gap:8px;align-items:center;padding:0 10px}
+.top b{font-size:15px;font-weight:900;flex:1}
+.x{width:24px;height:24px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-weight:900;color:var(--muted);font-size:12px;flex:none}
+.list{position:absolute;left:10px;right:34px;top:34px;display:grid;gap:5px}
+.row{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 9px;min-height:22px}
+.row b{font-size:13px;font-weight:900}
+.row span{font-size:11px;color:var(--muted);font-weight:800}
+.dot{width:22px;height:22px;border-radius:8px}
+.tg{width:32px;height:18px;border-radius:12px;background:var(--card2);position:relative}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:9px;background:var(--muted)}
+.tg.on{background:var(--accent)}.tg.on::after{left:17px;background:var(--bg)}
+.scroll{position:absolute;right:8px;top:34px;bottom:8px;width:20px;display:grid;grid-template-rows:auto 1fr auto;gap:4px;justify-items:center}
+.scroll .x{width:20px;height:20px;font-size:9px}
+.scroll div{width:4px;border-radius:4px;background:var(--card);position:relative}
+.scroll div i{position:absolute;left:0;right:0;height:35%;border-radius:4px;background:var(--accent)}
+.mv{display:flex;gap:3px}.mv i{width:20px;height:20px;border-radius:7px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:900;color:var(--ink)}
+.slider{height:8px;border-radius:6px;background:var(--card2);position:relative}
+.slider b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+.slider i{position:absolute;top:-5px;width:18px;height:18px;border-radius:9px;background:var(--ink)}
+.tile{background:var(--card);border-radius:14px;display:grid;gap:4px;align-content:center;justify-items:center;padding:8px 4px}
+.tile b{font-size:12px;font-weight:900}.tile span{font-size:10px;color:var(--muted);font-weight:800}
+.thumb{width:62px;height:46px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--card2);position:relative;overflow:hidden}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 7 · Налаштування</h1>
+  <p>Розділи: Карусель (порядок і видимість застосунків), Wi-Fi, ПК-міст, Яскравість і нічний режим (датчик світла), Звук і світлодіод, Місто для погоди, Clawd (ім'я, характер), Про пристрій. Кожен варіант показано двома станами: корінь налаштувань і редактор каруселі.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Список розділів</h2>
+  <p>Такий самий список із прокруткою, як у лаунчері (ти його обрав), тому все звично. Редактор каруселі: перемикач «у каруселі» і стрілки ▲▼ для порядку на кожному рядку.</p>
+  <div class="screens">
+    <div class="dev"><small>Корінь</small>
+      <div class="scr">
+        <div class="top"><span class="x">←</span><b>Налаштування</b></div>
+        <div class="list">
+          <div class="row"><i class="dot" style="background:var(--clawd)"></i><b>Карусель</b><span>6 з 19 ›</span></div>
+          <div class="row"><i class="dot" style="background:var(--blue)"></i><b>Wi-Fi</b><span>HomeNet ›</span></div>
+          <div class="row"><i class="dot" style="background:var(--accent)"></i><b>ПК-міст</b><span style="color:var(--green)">на зв'язку ›</span></div>
+          <div class="row"><i class="dot" style="background:var(--yellow)"></i><b>Екран</b><span>авто ›</span></div>
+          <div class="row"><i class="dot" style="background:var(--teal)"></i><b>Звук і світло</b><span>тихо вночі ›</span></div>
+        </div>
+        <div class="scroll"><span class="x">▲</span><div><i style="top:0"></i></div><span class="x">▼</span></div>
+      </div></div>
+    <div class="dev"><small>Редактор каруселі</small>
+      <div class="scr">
+        <div class="top"><span class="x">←</span><b>Карусель</b><span style="font-size:11px;color:var(--muted);font-weight:800">6 увімк.</span></div>
+        <div class="list">
+          <div class="row" style="grid-template-columns:1fr auto auto"><b>1 · Clawd</b><span class="mv"><i>▲</i><i>▼</i></span><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:1fr auto auto"><b>2 · Ліміти</b><span class="mv"><i>▲</i><i>▼</i></span><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:1fr auto auto;box-shadow:inset 0 0 0 2px var(--accent)"><b>3 · Годинник</b><span class="mv"><i style="background:var(--accent);color:var(--bg)">▲</i><i>▼</i></span><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:1fr auto auto"><b>4 · Фокус</b><span class="mv"><i>▲</i><i>▼</i></span><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:1fr auto auto;opacity:.6"><b>· Малювати</b><span class="mv"><i>▲</i><i>▼</i></span><i class="tg"></i></div>
+        </div>
+        <div class="scroll"><span class="x">▲</span><div><i style="top:0"></i></div><span class="x">▼</span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>консистентно з лаунчером, все на пристрої</em></span><span>Мінуси: <em>стрілки 20 px дрібнуваті</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Плитки + стрічка мініатюр</h2>
+  <p>Корінь — плитки 3×2 зі статусом. Редактор каруселі показує мініатюри екранів у стрічці, як у Android-перемикачі: тапнув — вибрав, кнопки «←/→» пересувають, «око» вимикає.</p>
+  <div class="screens">
+    <div class="dev"><small>Корінь</small>
+      <div class="scr">
+        <div class="top"><span class="x">←</span><b>Налаштування</b></div>
+        <div style="position:absolute;left:10px;right:10px;top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="tile" style="height:84px"><i class="dot" style="background:var(--clawd)"></i><b>Карусель</b><span>6 з 19</span></div>
+          <div class="tile" style="height:84px"><i class="dot" style="background:var(--blue)"></i><b>Wi-Fi</b><span>HomeNet</span></div>
+          <div class="tile" style="height:84px"><i class="dot" style="background:var(--accent)"></i><b>ПК-міст</b><span style="color:var(--green)">на зв'язку</span></div>
+          <div class="tile" style="height:84px"><i class="dot" style="background:var(--yellow)"></i><b>Екран</b><span>авто</span></div>
+          <div class="tile" style="height:84px"><i class="dot" style="background:var(--teal)"></i><b>Звук</b><span>тихо вночі</span></div>
+          <div class="tile" style="height:84px"><i class="dot" style="background:var(--pink)"></i><b>Clawd</b><span>грайливий</span></div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Редактор каруселі</small>
+      <div class="scr">
+        <div class="top"><span class="x">←</span><b>Карусель</b></div>
+        <div style="position:absolute;left:10px;right:10px;top:40px;display:flex;gap:8px;overflow:hidden">
+          <div style="display:grid;gap:3px;justify-items:center"><div class="thumb"><i style="position:absolute;left:18px;top:14px;width:26px;height:18px;border-radius:6px;background:var(--clawd)"></i></div><span style="font-size:10px;font-weight:800">1 Clawd</span></div>
+          <div style="display:grid;gap:3px;justify-items:center"><div class="thumb"><i style="position:absolute;left:6px;right:6px;top:14px;height:5px;border-radius:3px;background:var(--clawd)"></i><i style="position:absolute;left:6px;right:30px;top:26px;height:5px;border-radius:3px;background:var(--accent)"></i></div><span style="font-size:10px;font-weight:800">2 Ліміти</span></div>
+          <div style="display:grid;gap:3px;justify-items:center"><div class="thumb" style="box-shadow:inset 0 0 0 3px var(--accent)"><b style="position:absolute;left:6px;top:10px;font-size:15px;font-weight:900">13:42</b></div><span style="font-size:10px;font-weight:900;color:var(--accent)">3 Годинник</span></div>
+          <div style="display:grid;gap:3px;justify-items:center"><div class="thumb"><i style="position:absolute;left:10px;right:10px;top:30px;height:4px;border-radius:3px;background:var(--clawd)"></i></div><span style="font-size:10px;font-weight:800">4 Фокус</span></div>
+          <div style="display:grid;gap:3px;justify-items:center;opacity:.4"><div class="thumb"></div><span style="font-size:10px;font-weight:800">Фото</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:120px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div class="tile" style="height:46px"><b style="font-size:18px">←</b></div>
+          <div class="tile" style="height:46px"><b>Сховати</b></div>
+          <div class="tile" style="height:46px"><b style="font-size:18px">→</b></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:178px;font-size:11px;color:var(--muted);font-weight:800;text-align:center">Прихованих 13 · «+» щоб додати з лаунчера</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>видно, як виглядатиме карусель, великі кнопки</em></span><span>Мінуси: <em>мініатюри треба малювати окремо</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Налаштування з телефону</h2>
+  <p>На пристрої лише швидкі повзунки (яскравість, гучність, «не турбувати») і QR-код. Усі складні речі (порядок каруселі, Wi-Fi, місто, ім'я Clawd) — у веб-сторінці, яку пристрій роздає сам, з телефону. Перетягування пальцем на телефоні зручніше, ніж на резистивному тачі.</p>
+  <div class="screens">
+    <div class="dev"><small>На пристрої</small>
+      <div class="scr">
+        <div class="top"><span class="x">←</span><b>Налаштування</b></div>
+        <div style="position:absolute;left:10px;top:38px;width:170px;display:grid;gap:12px">
+          <div style="display:grid;gap:6px"><span style="font-size:11px;font-weight:900;color:var(--muted)">ЯСКРАВІСТЬ</span><div class="slider"><b style="width:60%"></b><i style="left:54%"></i></div></div>
+          <div style="display:grid;gap:6px"><span style="font-size:11px;font-weight:900;color:var(--muted)">ГУЧНІСТЬ</span><div class="slider"><b style="width:35%"></b><i style="left:29%"></i></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:7px 9px"><b style="font-size:12px">Не турбувати</b><i class="tg"></i></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:7px 9px"><b style="font-size:12px">Авто-нічний</b><i class="tg on"></i></div>
+        </div>
+        <div style="position:absolute;right:10px;top:38px;width:118px;display:grid;gap:5px;justify-items:center">
+          <div style="width:96px;height:96px;border-radius:10px;background:#cdd6f4;padding:6px;box-sizing:border-box;display:grid;grid-template-columns:repeat(8,1fr);gap:1px">
+            <i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i>
+            <i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i>
+            <i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i>
+          </div>
+          <span style="font-size:10px;font-weight:900;text-align:center">Решта — з телефону</span>
+          <span style="font-size:10px;color:var(--muted);font-weight:800">clawd.local</span>
+        </div>
+      </div></div>
+    <div class="dev"><small>Сторінка на телефоні (ескіз)</small>
+      <div class="scr" style="width:180px;height:240px;border-radius:18px;box-shadow:0 0 0 6px #45475a">
+        <div style="position:absolute;left:10px;right:10px;top:12px;font-size:14px;font-weight:900">Карусель</div>
+        <div style="position:absolute;left:10px;right:10px;top:36px;display:grid;gap:5px">
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px"><span>⋮⋮</span><b style="font-size:12px">Clawd</b><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px"><span>⋮⋮</span><b style="font-size:12px">Ліміти</b><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px;transform:translateX(6px) rotate(-2deg);box-shadow:0 4px 10px #0008,inset 0 0 0 2px var(--accent)"><span>⋮⋮</span><b style="font-size:12px">Годинник</b><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px"><span>⋮⋮</span><b style="font-size:12px">Фокус</b><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px;opacity:.6"><span>⋮⋮</span><b style="font-size:12px">Малювати</b><i class="tg"></i></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;bottom:12px;background:var(--accent);color:var(--bg);border-radius:10px;padding:7px;text-align:center;font-weight:900;font-size:12px">Зберегти</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>зручне перетягування, текстове введення (Wi-Fi, місто) з клавіатури телефону</em></span><span>Мінуси: <em>потрібен телефон, веб-сервер у прошивці</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Швидка шторка + список</h2>
+  <p>Свайп згори на будь-якому екрані відкриває шторку: яскравість, гучність, «не турбувати», статус Wi-Fi і ПК. Кнопка «Усі налаштування» веде у список з варіанта 1. Найшвидший доступ до того, що крутять щодня.</p>
+  <div class="screens">
+    <div class="dev"><small>Шторка</small>
+      <div class="scr">
+        <div style="position:absolute;inset:0;background:#181825"></div>
+        <div style="position:absolute;left:0;right:0;top:0;height:200px;background:var(--card);border-radius:0 0 22px 22px;padding:12px;box-sizing:border-box;display:grid;gap:10px;align-content:start">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:var(--muted)"><span>16:34 · Пн, 30 лист</span><span style="color:var(--green)">ПК на зв'язку</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+            <div class="tile" style="background:var(--accent);color:var(--bg);height:46px"><b>Wi-Fi</b></div>
+            <div class="tile" style="background:var(--card2);height:46px"><b>Тиша</b></div>
+            <div class="tile" style="background:var(--accent);color:var(--bg);height:46px"><b>Авто</b></div>
+            <div class="tile" style="background:var(--card2);height:46px"><b>LED</b></div>
+          </div>
+          <div style="display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:center"><span style="font-weight:900;color:var(--yellow)">☀</span><div class="slider"><b style="width:60%"></b><i style="left:54%"></i></div></div>
+          <div style="display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:center"><span style="font-weight:900;color:var(--teal)">♪</span><div class="slider"><b style="width:35%"></b><i style="left:29%"></i></div></div>
+          <div style="background:var(--bg);border-radius:12px;padding:7px;text-align:center;font-weight:900;font-size:12px">Усі налаштування ›</div>
+        </div>
+        <div style="position:absolute;left:50%;top:206px;transform:translateX(-50%);width:40px;height:5px;border-radius:4px;background:var(--card2)"></div>
+      </div></div>
+    <div class="dev"><small>Редактор каруселі</small>
+      <div class="scr">
+        <div class="top"><span class="x">←</span><b>Карусель</b><span style="font-size:11px;color:var(--muted);font-weight:800">6 увімк.</span></div>
+        <div class="list">
+          <div class="row" style="grid-template-columns:1fr auto auto"><b>1 · Clawd</b><span class="mv"><i>▲</i><i>▼</i></span><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:1fr auto auto"><b>2 · Ліміти</b><span class="mv"><i>▲</i><i>▼</i></span><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:1fr auto auto;box-shadow:inset 0 0 0 2px var(--accent)"><b>3 · Годинник</b><span class="mv"><i style="background:var(--accent);color:var(--bg)">▲</i><i>▼</i></span><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:1fr auto auto"><b>4 · Фокус</b><span class="mv"><i>▲</i><i>▼</i></span><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:1fr auto auto;opacity:.6"><b>· Малювати</b><span class="mv"><i>▲</i><i>▼</i></span><i class="tg"></i></div>
+        </div>
+        <div class="scroll"><span class="x">▲</span><div><i style="top:0"></i></div><span class="x">▼</span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>щоденні речі в один свайп</em></span><span>Мінуси: <em>ще один жест, вертикальний свайп на резистивному тачі</em></span></div>
+</section>
+</div>

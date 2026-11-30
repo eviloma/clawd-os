@@ -1,0 +1,165 @@
+<title>Clawd OS магічна куля</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows idle/asking and the answer at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.ball{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#585b70,#181825 70%);box-shadow:0 0 30px #cba6f744}
+.win{position:absolute;border-radius:50%;background:#1e1e2e;display:grid;place-items:center;text-align:center;font-weight:900;color:var(--accent);box-shadow:inset 0 0 12px #cba6f766}
+.chip{background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900;display:inline-block}
+.btn{border-radius:12px;padding:8px 14px;font-weight:900;font-size:13px;text-align:center;background:var(--accent);color:var(--bg)}
+.tile{background:var(--card);border-radius:14px;display:grid;justify-items:center;align-content:center;gap:4px;font-size:11px;font-weight:900}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 16 · Магічна куля</h1>
+  <p>Варіанти тут відрізняються ідеєю, а не тільки виглядом. Трусити пристрій не вийде (немає акселерометра), тому «ворожіння» запускається утриманням пальця. Кожен у стилі кімнати Clawd, у двох станах.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Куля Clawd</h2>
+  <p>Класична куля з відповідями «так / ні / може», але з характером розробника: «Тільки після тестів», «Спитай ще раз після кави», «LGTM». Clawd тримає кулю, утримання пальця — куля світиться, відповідь випливає.</p>
+  <div class="screens">
+    <div class="dev"><small>Утримуй і питай</small>
+      <div class="scr">
+        <div class="floor" style="height:44px"></div>
+        <div class="ball" style="left:100px;top:26px;width:120px;height:120px"></div>
+        <div class="win" style="left:134px;top:60px;width:52px;height:52px;font-size:22px">?</div>
+        <div class="head" style="left:122px;top:150px;width:76px;height:40px;border-radius:14px;gap:20px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <i style="position:absolute;left:106px;top:130px;width:14px;height:30px;border-radius:7px;background:var(--clawd);transform:rotate(-20deg)"></i><i style="position:absolute;left:200px;top:130px;width:14px;height:30px;border-radius:7px;background:var(--clawd);transform:rotate(20deg)"></i>
+        <div style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;font-weight:800;color:var(--muted)">Подумай питання й утримуй палець</div>
+      </div></div>
+    <div class="dev"><small>Відповідь</small>
+      <div class="scr">
+        <div class="floor" style="height:44px"></div>
+        <div class="ball" style="left:90px;top:16px;width:140px;height:140px;box-shadow:0 0 40px #cba6f799"></div>
+        <div class="win" style="left:112px;top:38px;width:96px;height:96px;font-size:14px;line-height:1.1;padding:8px;box-sizing:border-box">Тільки після тестів</div>
+        <div class="head" style="left:122px;top:158px;width:76px;height:40px;border-radius:14px;gap:20px"><i class="eye" style="width:11px;height:15px"></i><i class="eye" style="width:11px;height:15px"></i></div>
+        <div style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;font-weight:800;color:var(--muted)">тап — ще раз</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>простий жарт, 40+ авторських відповідей</em></span><span>Мінуси: <em>швидко набридає</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Колесо рішень</h2>
+  <p>Колесо з власними варіантами (задаються на clawd.local): «Що на обід?», «Хто робить рев'ю?», «Яку задачу першою?». Утримай — колесо крутиться, Clawd оголошує результат. Корисно в житті.</p>
+  <div class="screens">
+    <div class="dev"><small>Колесо «Обід»</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:10px;display:flex;gap:5px"><span class="chip" style="background:var(--accent);color:var(--bg)">Обід</span><span class="chip">Рев'ю</span><span class="chip">Задача</span></div>
+        <svg style="position:absolute;left:20px;top:44px" width="180" height="180" viewBox="-90 -90 180 180">
+          <g>
+            <path d="M0 0 L0 -86 A86 86 0 0 1 74.5 -43 Z" fill="#d97757"/>
+            <path d="M0 0 L74.5 -43 A86 86 0 0 1 74.5 43 Z" fill="#cba6f7"/>
+            <path d="M0 0 L74.5 43 A86 86 0 0 1 0 86 Z" fill="#89b4fa"/>
+            <path d="M0 0 L0 86 A86 86 0 0 1 -74.5 43 Z" fill="#a6e3a1"/>
+            <path d="M0 0 L-74.5 43 A86 86 0 0 1 -74.5 -43 Z" fill="#f9e2af"/>
+            <path d="M0 0 L-74.5 -43 A86 86 0 0 1 0 -86 Z" fill="#f5c2e7"/>
+          </g>
+          <g font-family="Nunito" font-weight="900" font-size="10" fill="#1e1e2e" text-anchor="middle">
+            <text x="30" y="-50">Піца</text><text x="58" y="4">Суші</text><text x="30" y="56">Борщ</text><text x="-30" y="56">Салат</text><text x="-58" y="4">Бургер</text><text x="-30" y="-50">Вареники</text>
+          </g>
+          <circle r="14" fill="#1e1e2e"/><circle r="8" fill="#cdd6f4"/>
+        </svg>
+        <div style="position:absolute;left:104px;top:36px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:14px solid var(--ink)"></div>
+        <div class="head" style="left:226px;top:110px;width:72px;height:50px;border-radius:16px;gap:18px"><i class="eye" style="width:10px;height:14px"></i><i class="eye" style="width:10px;height:14px"></i></div>
+        <div style="position:absolute;left:214px;top:172px;font-size:11px;font-weight:800;color:var(--muted);width:96px;text-align:center">Утримуй, щоб крутити</div>
+      </div></div>
+    <div class="dev"><small>Результат</small>
+      <div class="scr">
+        <svg style="position:absolute;left:20px;top:44px;opacity:.35" width="180" height="180" viewBox="-90 -90 180 180"><circle r="86" fill="#313244"/></svg>
+        <div style="position:absolute;left:20px;right:20px;top:40px;background:var(--card);border-radius:18px;padding:14px;display:grid;gap:6px;justify-items:center;box-shadow:0 0 0 3px var(--green)">
+          <span style="font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.05em">CLAWD ВИРІШИВ</span>
+          <b style="font-size:28px;font-weight:900">Борщ</b>
+          <span style="font-size:12px;font-weight:800;color:var(--muted)">з пампушками, звісно</span>
+        </div>
+        <div class="head" style="left:124px;top:150px;width:72px;height:50px;border-radius:16px;gap:18px"><i class="eye h" style="width:13px"></i><i class="eye h" style="width:13px"></i></div>
+        <div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:11px;font-weight:800;color:var(--muted)">тап — крутити ще</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>реально корисно, свої списки</em></span><span>Мінуси: <em>списки треба налаштувати з телефону</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Набір рандомайзерів</h2>
+  <p>Чотири плитки: монетка, кубик, «так/ні», число від 1 до N. Тап по плитці — анімація і результат великим. Утилітарно і швидко.</p>
+  <div class="screens">
+    <div class="dev"><small>Вибір</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:10px;font-size:15px;font-weight:900">Випадковість</div>
+        <div class="head" style="left:268px;top:6px;width:40px;height:26px;border-radius:9px;gap:10px"><i class="eye" style="width:6px;height:9px;border-radius:3px"></i><i class="eye" style="width:6px;height:9px;border-radius:3px"></i></div>
+        <div style="position:absolute;left:12px;right:12px;top:40px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="tile"><i style="width:40px;height:40px;border-radius:40px;background:var(--yellow);box-shadow:inset 0 0 0 4px #df8e1d"></i>Монетка</div>
+          <div class="tile"><i style="width:40px;height:40px;border-radius:9px;background:var(--ink);position:relative"><b style="position:absolute;left:8px;top:8px;width:7px;height:7px;border-radius:7px;background:var(--bg)"></b><b style="position:absolute;left:17px;top:17px;width:7px;height:7px;border-radius:7px;background:var(--bg)"></b><b style="position:absolute;right:8px;bottom:8px;width:7px;height:7px;border-radius:7px;background:var(--bg)"></b></i>Кубик</div>
+          <div class="tile"><b style="font-size:20px;color:var(--green)">ТАК <span style="color:var(--muted)">/</span> <span style="color:var(--red)">НІ</span></b>Так чи ні</div>
+          <div class="tile"><b style="font-size:20px;color:var(--accent)">1–100</b>Число</div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Кубик</small>
+      <div class="scr">
+        <div class="head" style="left:22px;top:70px;width:66px;height:46px;gap:18px"><i class="eye h" style="width:11px"></i><i class="eye h" style="width:11px"></i></div>
+        <i style="position:absolute;left:84px;top:56px;width:12px;height:26px;border-radius:6px;background:var(--clawd);transform:rotate(30deg)"></i>
+        <div style="position:absolute;left:115px;top:40px;width:90px;height:90px;border-radius:18px;background:var(--ink);transform:rotate(-8deg)">
+          <b style="position:absolute;left:16px;top:16px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;right:16px;top:16px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;left:16px;top:38px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;right:16px;top:38px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;left:16px;bottom:16px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;right:16px;bottom:16px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b>
+        </div>
+        <div style="position:absolute;left:0;right:0;top:146px;text-align:center;font-size:24px;font-weight:900">Шість!</div>
+        <div style="position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><span class="btn">Ще раз</span><span class="btn" style="background:var(--card2);color:var(--ink)">2 кубики</span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>швидко, просто, корисно</em></span><span>Доопрацьовано: <em>Clawd у куті меню і радіє результату</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Печиво з передбаченням</h2>
+  <p>Раз на день Clawd дає печиво з передбаченням: тап — печиво ламається, випадає папірець з порадою для розробника або побажанням на день. Наступне — завтра (або за печиво з економіки).</p>
+  <div class="screens">
+    <div class="dev"><small>Ціле печиво</small>
+      <div class="scr">
+        <div class="floor" style="height:44px"></div>
+        <div style="position:absolute;left:120px;top:50px;width:80px;height:56px;border-radius:40px 40px 10px 10px;background:#e6a96b;box-shadow:inset 0 -10px 0 #b97a42"></div>
+        <div class="head" style="left:122px;top:130px;width:76px;height:52px;border-radius:16px;gap:20px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <i style="position:absolute;left:106px;top:110px;width:14px;height:30px;border-radius:7px;background:var(--clawd);transform:rotate(-30deg)"></i><i style="position:absolute;left:200px;top:110px;width:14px;height:30px;border-radius:7px;background:var(--clawd);transform:rotate(30deg)"></i>
+        <div style="position:absolute;left:0;right:0;top:14px;text-align:center;font-size:13px;font-weight:900">Твоє печиво на сьогодні</div>
+        <div style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;font-weight:800;color:var(--muted)">тап, щоб розламати</div>
+      </div></div>
+    <div class="dev"><small>Передбачення</small>
+      <div class="scr">
+        <div style="position:absolute;left:50px;top:40px;width:40px;height:40px;border-radius:30px 6px 6px 10px;background:#e6a96b;transform:rotate(-30deg)"></div>
+        <div style="position:absolute;left:230px;top:40px;width:40px;height:40px;border-radius:6px 30px 10px 6px;background:#e6a96b;transform:rotate(30deg)"></div>
+        <div style="position:absolute;left:30px;right:30px;top:86px;background:#eff1f5;color:#4c4f69;border-radius:4px;padding:12px 14px;font-size:15px;font-weight:800;line-height:1.25;text-align:center;transform:rotate(-1.5deg);box-shadow:0 4px 0 #0005">Сьогоднішній баг виявиться опечаткою. Не сварись на себе.</div>
+        <div style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;font-weight:800;color:var(--muted)">Наступне печиво завтра · або за <span style="color:var(--ink)">5 печива</span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>щоденний ритуал, теплі тексти, пов'язано з економікою</em></span><span>Мінуси: <em>одне передбачення на день</em></span></div>
+</section>
+</div>

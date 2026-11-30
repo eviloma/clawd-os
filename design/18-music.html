@@ -1,0 +1,163 @@
+<title>Clawd OS музика</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows playing and paused at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.cover{background:linear-gradient(135deg,#f5c2e7,#cba6f7 50%,#89b4fa);position:relative;overflow:hidden}
+.cover::after{content:"";position:absolute;width:60%;aspect-ratio:1;border-radius:50%;border:4px solid #1e1e2e55;left:20%;top:20%}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px}
+.cb{width:42px;height:42px;border-radius:14px;background:var(--card);display:grid;place-items:center}
+.cb.big{width:56px;height:56px;border-radius:18px;background:var(--accent)}
+.tri{width:0;height:0;border-left:16px solid var(--bg);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.pz{display:flex;gap:5px}.pz i{width:6px;height:20px;border-radius:2px;background:var(--bg)}
+.skip{display:flex;align-items:center}.skip i{width:0;height:0;border-left:9px solid var(--ink);border-top:7px solid transparent;border-bottom:7px solid transparent}.skip b{width:3px;height:14px;background:var(--ink)}
+.prog{height:6px;border-radius:5px;background:var(--card);position:relative}.prog b{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.tm{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.t1{font-size:16px;font-weight:900;line-height:1.15}
+.t2{font-size:12px;font-weight:800;color:var(--muted)}
+.src{display:inline-flex;gap:4px;align-items:center;font-size:10px;font-weight:900;color:var(--muted);background:var(--card);border-radius:8px;padding:2px 7px}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.note{position:absolute;font-weight:900;color:var(--accent)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 18 · Музика</h1>
+  <p>Пристрій показує, що зараз грає на ПК (назва, виконавець, обкладинка зменшена до 96×96), і керує: пауза, попередній/наступний трек, гучність. Кожен варіант у двох станах: грає і пауза. Обкладинка тут — приклад.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Обкладинка + кнопки</h2>
+  <p>Класичний плеєр: обкладинка ліворуч, назва і виконавець праворуч, смуга прогресу, три великі кнопки знизу і повзунок гучності.</p>
+  <div class="screens">
+    <div class="dev"><small>Грає</small>
+      <div class="scr">
+        <div class="cover" style="position:absolute;left:12px;top:14px;width:96px;height:96px;border-radius:14px"></div>
+        <div style="position:absolute;left:120px;right:12px;top:16px;display:grid;gap:4px"><span class="src">Spotify</span><span class="t1">Нічний код</span><span class="t2">Lo-Fi Kyiv</span></div>
+        <div style="position:absolute;left:12px;right:12px;top:122px;display:grid;gap:4px"><div class="prog"><b style="width:42%"></b></div><div class="tm"><span>1:24</span><span>3:18</span></div></div>
+        <div class="ctl" style="position:absolute;left:0;right:0;top:158px"><span class="cb"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big"><span class="pz"><i></i><i></i></span></span><span class="cb"><span class="skip"><i></i><b></b></span></span></div>
+        <div style="position:absolute;left:12px;right:12px;bottom:10px;display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:center"><span style="font-size:11px;font-weight:900;color:var(--muted)">♪</span><div class="prog" style="height:4px"><b style="width:60%;background:var(--card2)"></b></div></div>
+      </div></div>
+    <div class="dev"><small>Пауза</small>
+      <div class="scr">
+        <div class="cover" style="position:absolute;left:12px;top:14px;width:96px;height:96px;border-radius:14px;filter:grayscale(.7) brightness(.7)"></div>
+        <div style="position:absolute;left:120px;right:12px;top:16px;display:grid;gap:4px"><span class="src">Spotify · пауза</span><span class="t1">Нічний код</span><span class="t2">Lo-Fi Kyiv</span></div>
+        <div style="position:absolute;left:12px;right:12px;top:122px;display:grid;gap:4px"><div class="prog"><b style="width:42%;background:var(--card2)"></b></div><div class="tm"><span>1:24</span><span>3:18</span></div></div>
+        <div class="ctl" style="position:absolute;left:0;right:0;top:158px"><span class="cb"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big"><i class="tri"></i></span><span class="cb"><span class="skip"><i></i><b></b></span></span></div>
+        <div style="position:absolute;left:12px;right:12px;bottom:10px;display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:center"><span style="font-size:11px;font-weight:900;color:var(--muted)">♪</span><div class="prog" style="height:4px"><b style="width:60%;background:var(--card2)"></b></div></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>звично, все під рукою</em></span><span>Мінуси: <em>без Clawd</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Clawd-діджей</h2>
+  <p>Clawd у навушниках кивається в такт біля колонки в кімнаті, нотки злітають. Інформація про трек — картка зверху, кнопки — знизу. На паузі Clawd знімає навушники і чекає.</p>
+  <div class="screens">
+    <div class="dev"><small>Грає</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;right:10px;top:8px;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:6px 8px">
+          <div class="cover" style="width:44px;height:44px;border-radius:9px"></div>
+          <div style="display:grid"><span style="font-size:13px;font-weight:900">Нічний код</span><span style="font-size:11px;font-weight:800;color:var(--muted)">Lo-Fi Kyiv · 1:24 / 3:18</span></div>
+        </div>
+        <div class="floor" style="height:70px"></div>
+        <div style="position:absolute;left:30px;top:100px;width:40px;height:70px;border-radius:8px;background:var(--card2)"><i style="position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:24px;background:#181825;box-shadow:inset 0 0 0 5px #585b70"></i><i style="position:absolute;left:12px;top:42px;width:16px;height:16px;border-radius:16px;background:#181825"></i></div>
+        <div class="head" style="left:128px;top:106px;width:72px;height:52px;gap:20px;transform:rotate(-6deg)"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:122px;top:94px;width:84px;height:30px;border-radius:40px 40px 0 0;border:5px solid var(--accent);border-bottom:none;box-sizing:border-box;transform:rotate(-6deg)"></div>
+        <i style="position:absolute;left:118px;top:118px;width:12px;height:18px;border-radius:5px;background:var(--accent)"></i><i style="position:absolute;left:196px;top:110px;width:12px;height:18px;border-radius:5px;background:var(--accent)"></i>
+        <span class="note" style="left:84px;top:84px;font-size:16px">♪</span><span class="note" style="left:220px;top:80px;font-size:13px;color:var(--pink)">♫</span><span class="note" style="left:236px;top:110px;font-size:12px">♪</span>
+        <div class="ctl" style="position:absolute;left:0;right:0;bottom:10px"><span class="cb" style="width:38px;height:38px"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big" style="width:48px;height:48px"><span class="pz"><i></i><i></i></span></span><span class="cb" style="width:38px;height:38px"><span class="skip"><i></i><b></b></span></span></div>
+      </div></div>
+    <div class="dev"><small>Пауза</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;right:10px;top:8px;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:6px 8px;opacity:.7">
+          <div class="cover" style="width:44px;height:44px;border-radius:9px;filter:grayscale(.7)"></div>
+          <div style="display:grid"><span style="font-size:13px;font-weight:900">Нічний код</span><span style="font-size:11px;font-weight:800;color:var(--muted)">пауза</span></div>
+        </div>
+        <div class="floor" style="height:70px"></div>
+        <div style="position:absolute;left:30px;top:100px;width:40px;height:70px;border-radius:8px;background:var(--card2)"></div>
+        <div class="head" style="left:128px;top:106px;width:72px;height:52px;gap:20px"><i class="eye" style="width:11px;height:15px"></i><i class="eye" style="width:11px;height:15px"></i></div>
+        <div style="position:absolute;left:214px;top:146px;width:40px;height:20px;border-radius:20px 20px 0 0;border:5px solid var(--accent);border-bottom:none;box-sizing:border-box"></div>
+        <div class="ctl" style="position:absolute;left:0;right:0;bottom:10px"><span class="cb" style="width:38px;height:38px"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big" style="width:48px;height:48px"><i class="tri"></i></span><span class="cb" style="width:38px;height:38px"><span class="skip"><i></i><b></b></span></span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>у світі кімнати, живо</em></span><span>Мінуси: <em>обкладинка маленька</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Вініл</h2>
+  <p>Платівка крутиться, обкладинка — її центральна наклейка. Тонарм відводиться на паузі. Назва праворуч, кнопки під нею. Гарно стоїть на столі.</p>
+  <div class="screens">
+    <div class="dev"><small>Грає</small>
+      <div class="scr">
+        <div style="position:absolute;left:-30px;top:20px;width:200px;height:200px;border-radius:50%;background:repeating-radial-gradient(circle,#181825 0 3px,#11111b 3px 5px)"></div>
+        <div class="cover" style="position:absolute;left:40px;top:90px;width:60px;height:60px;border-radius:50%"></div>
+        <i style="position:absolute;left:67px;top:117px;width:6px;height:6px;border-radius:6px;background:var(--bg)"></i>
+        <i style="position:absolute;left:150px;top:24px;width:6px;height:90px;border-radius:3px;background:var(--muted);transform:rotate(24deg);transform-origin:top"></i>
+        <div style="position:absolute;left:182px;right:12px;top:30px;display:grid;gap:4px"><span class="src">Spotify</span><span class="t1">Нічний код</span><span class="t2">Lo-Fi Kyiv</span><div class="prog" style="margin-top:8px"><b style="width:42%"></b></div><div class="tm"><span>1:24</span><span>3:18</span></div></div>
+        <div style="position:absolute;left:182px;right:12px;top:156px;display:flex;justify-content:space-between"><span class="cb" style="width:34px;height:34px"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big" style="width:44px;height:44px;margin-top:-5px"><span class="pz"><i style="height:16px"></i><i style="height:16px"></i></span></span><span class="cb" style="width:34px;height:34px"><span class="skip"><i></i><b></b></span></span></div>
+      </div></div>
+    <div class="dev"><small>Пауза</small>
+      <div class="scr">
+        <div style="position:absolute;left:-30px;top:20px;width:200px;height:200px;border-radius:50%;background:repeating-radial-gradient(circle,#181825 0 3px,#11111b 3px 5px);opacity:.7"></div>
+        <div class="cover" style="position:absolute;left:40px;top:90px;width:60px;height:60px;border-radius:50%;filter:grayscale(.7)"></div>
+        <i style="position:absolute;left:160px;top:24px;width:6px;height:90px;border-radius:3px;background:var(--muted);transform:rotate(-4deg);transform-origin:top"></i>
+        <div style="position:absolute;left:182px;right:12px;top:30px;display:grid;gap:4px"><span class="src">пауза</span><span class="t1">Нічний код</span><span class="t2">Lo-Fi Kyiv</span><div class="prog" style="margin-top:8px"><b style="width:42%;background:var(--card2)"></b></div><div class="tm"><span>1:24</span><span>3:18</span></div></div>
+        <div style="position:absolute;left:182px;right:12px;top:156px;display:flex;justify-content:space-between"><span class="cb" style="width:34px;height:34px"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big" style="width:44px;height:44px;margin-top:-5px"><i class="tri"></i></span><span class="cb" style="width:34px;height:34px"><span class="skip"><i></i><b></b></span></span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>естетично, «живий» об'єкт</em></span><span>Мінуси: <em>обертання обкладинки навантажує ESP32</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Велика назва</h2>
+  <p>Без обкладинки: назва треку величезним шрифтом, виконавець, тонкий прогрес і три кнопки на всю ширину знизу (найлегше влучити). Обкладинка лише розмитим кольоровим фоном.</p>
+  <div class="screens">
+    <div class="dev"><small>Грає</small>
+      <div class="scr" style="background:linear-gradient(160deg,#3b2f4a,#1e1e2e 60%)">
+        <span class="src" style="position:absolute;left:14px;top:14px">Spotify</span>
+        <div style="position:absolute;left:14px;right:14px;top:44px"><div style="font-size:30px;font-weight:900;line-height:1.05">Нічний код</div><div style="font-size:14px;font-weight:800;color:var(--muted);margin-top:4px">Lo-Fi Kyiv</div></div>
+        <div style="position:absolute;left:14px;right:14px;top:138px;display:grid;gap:4px"><div class="prog" style="height:4px"><b style="width:42%"></b></div><div class="tm"><span>1:24</span><span>3:18</span></div></div>
+        <div style="position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px">
+          <span class="cb" style="width:auto;height:50px"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big" style="width:auto;height:50px"><span class="pz"><i></i><i></i></span></span><span class="cb" style="width:auto;height:50px"><span class="skip"><i></i><b></b></span></span>
+        </div>
+      </div></div>
+    <div class="dev"><small>Нічого не грає</small>
+      <div class="scr">
+        <div class="head" style="left:124px;top:48px;width:72px;height:52px;gap:20px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:0;right:0;top:116px;text-align:center;font-size:16px;font-weight:900">Тиша</div>
+        <div style="position:absolute;left:0;right:0;top:140px;text-align:center;font-size:12px;font-weight:800;color:var(--muted)">На ПК зараз нічого не грає</div>
+        <div style="position:absolute;left:90px;right:90px;bottom:16px;background:var(--accent);color:var(--bg);border-radius:14px;padding:10px;text-align:center;font-weight:900;font-size:13px">▶ Відтворити</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найкраще читається і натискається</em></span><span>Мінуси: <em>немає обкладинки, без Clawd під час гри</em></span></div>
+</section>
+</div>

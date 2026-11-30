@@ -1,0 +1,194 @@
+<title>Clawd OS справи</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Caveat:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows the list in progress and a second state at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif; --hand:'Caveat','Nunito',cursive;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.top{position:absolute;inset:0 0 auto;height:32px;display:flex;gap:8px;align-items:center;padding:0 10px}
+.top b{font-size:15px;font-weight:900;flex:1}
+.top span{font-size:11px;font-weight:800;color:var(--muted)}
+.list{position:absolute;left:10px;right:10px;display:grid;gap:5px}
+.it{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:7px 9px;font-size:13px;font-weight:800}
+.cb{width:20px;height:20px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--card2);display:grid;place-items:center}
+.cb.on{background:var(--green);box-shadow:none}
+.cb.on::after{content:"";width:8px;height:4px;border-left:3px solid var(--bg);border-bottom:3px solid var(--bg);transform:rotate(-45deg) translate(1px,-1px)}
+.cb.run{box-shadow:inset 0 0 0 2px var(--clawd)}
+.cb.run::after{content:"";width:8px;height:8px;border-radius:8px;background:var(--clawd)}
+.done{color:var(--muted);text-decoration:line-through}
+.tag{font-size:10px;font-weight:900;border-radius:8px;padding:2px 6px;background:var(--bg);color:var(--muted)}
+.prog{height:6px;border-radius:5px;background:var(--card)}.prog b{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.tabs{display:flex;gap:4px}
+.tabs span{border-radius:10px;padding:4px 10px;font-size:11px;font-weight:900;background:var(--card);color:var(--muted)}
+.tabs span.on{background:var(--accent);color:var(--bg)}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.note{position:absolute;width:86px;height:70px;padding:6px 7px;box-sizing:border-box;font-family:var(--hand);font-size:15px;font-weight:700;line-height:1;color:#1e1e2e;box-shadow:0 3px 0 #0004}
+.conf{position:absolute;width:6px;height:10px;border-radius:2px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 10 · Справи</h1>
+  <p>Два джерела: «Мої справи» (додаються з телефону на clawd.local або з ПК) і «Claude» — живий план задач поточної сесії Claude Code, який міст бере з хуків. Мої справи відмічаються тапом прямо на пристрої, план Claude лише для перегляду.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Чекліст з вкладками</h2>
+  <p>Дві вкладки зверху: «Мої» і «Claude». Рядки з великими чекбоксами, внизу смуга прогресу дня. У вкладці Claude поточна задача позначена помаранчевою крапкою.</p>
+  <div class="screens">
+    <div class="dev"><small>Мої справи</small>
+      <div class="scr">
+        <div class="top"><div class="tabs"><span class="on">Мої · 2/5</span><span>Claude · 3/6</span></div></div>
+        <div class="list" style="top:36px">
+          <div class="it"><i class="cb on"></i><span class="done">Рев'ю PR #214</span><span class="tag">10:00</span></div>
+          <div class="it"><i class="cb on"></i><span class="done">Оновити залежності</span><span></span></div>
+          <div class="it"><i class="cb"></i><span>Дзвінок з командою</span><span class="tag" style="color:var(--yellow)">17:00</span></div>
+          <div class="it"><i class="cb"></i><span>Купити подарунки</span><span></span></div>
+          <div class="it"><i class="cb"></i><span>Записати демо</span><span></span></div>
+        </div>
+        <div class="prog" style="position:absolute;left:10px;right:10px;bottom:10px"><b style="width:40%"></b></div>
+      </div></div>
+    <div class="dev"><small>План Claude</small>
+      <div class="scr">
+        <div class="top"><div class="tabs"><span>Мої · 2/5</span><span class="on">Claude · 3/6</span></div><span style="margin-left:auto">api-server</span></div>
+        <div class="list" style="top:36px">
+          <div class="it" style="padding:5px 9px"><i class="cb on"></i><span class="done">Знайти місце витоку</span><span></span></div>
+          <div class="it" style="padding:5px 9px"><i class="cb on"></i><span class="done">Написати тест</span><span></span></div>
+          <div class="it" style="padding:5px 9px"><i class="cb on"></i><span class="done">Виправити пул з'єднань</span><span></span></div>
+          <div class="it" style="padding:5px 9px;box-shadow:inset 0 0 0 2px var(--clawd)"><i class="cb run"></i><span>Запустити всі тести</span><span class="tag" style="color:var(--clawd)">зараз</span></div>
+          <div class="it" style="padding:5px 9px"><i class="cb"></i><span>Оновити CHANGELOG</span><span></span></div>
+          <div class="it" style="padding:5px 9px"><i class="cb"></i><span>Створити PR</span><span></span></div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>звичний чекліст, обидва списки поруч</em></span><span>Мінуси: <em>довгі назви обрізаються</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Фокус на одній</h2>
+  <p>Велика картка «Зараз» з однією справою і кнопкою «Готово», нижче дві наступні дрібно. Коли все виконано — Clawd святкує з конфеті. План Claude показується тут же як друга картка, якщо сесія активна.</p>
+  <div class="screens">
+    <div class="dev"><small>У процесі</small>
+      <div class="scr">
+        <div class="top"><b>Справи</b><span>2 з 5</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:34px;background:var(--card);border-radius:16px;padding:10px 12px;display:grid;gap:8px">
+          <span style="font-size:10px;font-weight:900;color:var(--accent);letter-spacing:.05em">ЗАРАЗ</span>
+          <b style="font-size:19px;font-weight:900;line-height:1.1">Дзвінок з командою о 17:00</b>
+          <div style="display:flex;gap:6px"><span style="flex:1;background:var(--green);color:var(--bg);border-radius:12px;padding:8px;text-align:center;font-weight:900;font-size:13px">Готово</span><span style="background:var(--card2);border-radius:12px;padding:8px 12px;font-weight:900;font-size:13px">Пізніше</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:150px;display:grid;gap:4px;font-size:12px;font-weight:800;color:var(--muted)">
+          <span>Далі: Купити подарунки</span><span>Потім: Записати демо</span>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;bottom:10px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--card);border-radius:12px;padding:5px 9px;font-size:11px;font-weight:800;display:flex;justify-content:space-between"><span><span style="color:var(--clawd)">●</span> Claude: запускає тести</span><span style="color:var(--muted)">3/6</span></div>
+      </div></div>
+    <div class="dev"><small>Усе зроблено</small>
+      <div class="scr">
+        <i class="conf" style="left:30px;top:30px;background:var(--accent);transform:rotate(20deg)"></i><i class="conf" style="left:80px;top:60px;background:var(--yellow);transform:rotate(-30deg)"></i><i class="conf" style="left:250px;top:40px;background:var(--green);transform:rotate(45deg)"></i><i class="conf" style="left:280px;top:100px;background:var(--pink)"></i><i class="conf" style="left:40px;top:130px;background:var(--blue);transform:rotate(70deg)"></i><i class="conf" style="left:200px;top:20px;background:var(--clawd)"></i>
+        <div class="head" style="left:115px;top:40px;width:90px;height:64px;border-radius:20px;gap:26px"><i class="eye h" style="width:16px"></i><i class="eye h" style="width:16px"></i></div>
+        <i style="position:absolute;left:98px;top:30px;width:14px;height:30px;border-radius:7px;background:var(--clawd);transform:rotate(-30deg)"></i><i style="position:absolute;left:208px;top:30px;width:14px;height:30px;border-radius:7px;background:var(--clawd);transform:rotate(30deg)"></i>
+        <div style="position:absolute;left:0;right:0;top:120px;text-align:center;font-size:20px;font-weight:900">Усе зроблено!</div>
+        <div style="position:absolute;left:0;right:0;top:148px;text-align:center;font-size:12px;font-weight:800;color:var(--muted)">5 справ сьогодні · серія 4 дні</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>не перевантажує, приємне завершення</em></span><span>Мінуси: <em>увесь список видно лише на телефоні</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Дві колонки</h2>
+  <p>Ліворуч мої справи, праворуч план Claude, без вкладок. Рядки компактніші, текст переноситься на два рядки. Видно обидва списки одразу.</p>
+  <div class="screens">
+    <div class="dev"><small>Обидва списки</small>
+      <div class="scr">
+        <div style="position:absolute;left:8px;top:8px;width:148px;display:grid;gap:4px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900"><span>Мої</span><span style="color:var(--muted)">2/5</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb on" style="width:16px;height:16px"></i><span class="done">Рев'ю PR #214</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb on" style="width:16px;height:16px"></i><span class="done">Оновити залежності</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb" style="width:16px;height:16px"></i><span>Дзвінок з командою 17:00</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb" style="width:16px;height:16px"></i><span>Купити подарунки</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb" style="width:16px;height:16px"></i><span>Записати демо</span></div>
+        </div>
+        <div style="position:absolute;left:160px;top:8px;bottom:8px;width:2px;background:var(--card)"></div>
+        <div style="position:absolute;left:166px;right:8px;top:8px;display:grid;gap:4px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900"><span style="color:var(--clawd)">Claude</span><span style="color:var(--muted)">3/6</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px;background:none"><i class="cb on" style="width:16px;height:16px"></i><span class="done">Знайти витік</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px;background:none"><i class="cb on" style="width:16px;height:16px"></i><span class="done">Написати тест</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px;background:none"><i class="cb on" style="width:16px;height:16px"></i><span class="done">Виправити пул</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px;box-shadow:inset 0 0 0 2px var(--clawd)"><i class="cb run" style="width:16px;height:16px"></i><span>Запустити тести</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px;background:none"><i class="cb" style="width:16px;height:16px"></i><span>CHANGELOG</span></div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Немає сесії Claude</small>
+      <div class="scr">
+        <div style="position:absolute;left:8px;top:8px;width:148px;display:grid;gap:4px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900"><span>Мої</span><span style="color:var(--muted)">2/5</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb on" style="width:16px;height:16px"></i><span class="done">Рев'ю PR #214</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb on" style="width:16px;height:16px"></i><span class="done">Оновити залежності</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb" style="width:16px;height:16px"></i><span>Дзвінок з командою 17:00</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb" style="width:16px;height:16px"></i><span>Купити подарунки</span></div>
+          <div class="it" style="grid-template-columns:18px 1fr;padding:5px 7px;font-size:11px"><i class="cb" style="width:16px;height:16px"></i><span>Записати демо</span></div>
+        </div>
+        <div style="position:absolute;left:160px;top:8px;bottom:8px;width:2px;background:var(--card)"></div>
+        <div class="head" style="left:200px;top:70px;width:76px;height:52px;border-radius:16px;gap:20px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:170px;right:8px;top:134px;text-align:center;font-size:11px;font-weight:800;color:var(--muted)">Claude зараз відпочиває. План з'явиться, коли почнеться сесія.</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>обидва списки одночасно</em></span><span>Мінуси: <em>дрібний текст 11 px</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Стікери на стіні</h2>
+  <p>Стіна кімнати Clawd зі стікерами: кожна справа — кольоровий стікер рукописним шрифтом, тап зриває стікер (з анімацією), і Clawd кидає його в кошик. План Claude — окремий аркуш на дошці.</p>
+  <div class="screens">
+    <div class="dev"><small>Стіна</small>
+      <div class="scr">
+        <div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:#181825"></div>
+        <div class="note" style="left:12px;top:12px;background:#f9e2af;transform:rotate(-3deg)">Дзвінок з командою 17:00</div>
+        <div class="note" style="left:108px;top:16px;background:#f5c2e7;transform:rotate(2deg)">Купити подарунки</div>
+        <div class="note" style="left:12px;top:92px;background:#a6e3a1;transform:rotate(2deg)">Записати демо</div>
+        <div style="position:absolute;left:206px;top:12px;width:102px;height:150px;background:#cdd6f4;border-radius:4px;padding:7px;box-sizing:border-box;color:#1e1e2e;display:grid;gap:3px;align-content:start;font-size:10px;font-weight:800;box-shadow:0 3px 0 #0004">
+          <b style="font-size:11px;color:var(--clawd)">План Claude 3/6</b>
+          <span style="text-decoration:line-through;opacity:.5">Знайти витік</span><span style="text-decoration:line-through;opacity:.5">Написати тест</span><span style="text-decoration:line-through;opacity:.5">Виправити пул</span>
+          <span style="color:var(--clawd)">▶ Запустити тести</span><span>CHANGELOG</span><span>Створити PR</span>
+        </div>
+        <div class="head" style="left:120px;top:150px;width:62px;height:44px;border-radius:14px;gap:16px"><i class="eye" style="width:9px;height:13px"></i><i class="eye" style="width:9px;height:13px"></i></div>
+        <div style="position:absolute;left:216px;top:180px;width:26px;height:30px;border-radius:2px 2px 6px 6px;background:var(--card2)"></div>
+      </div></div>
+    <div class="dev"><small>Стікер зірвано</small>
+      <div class="scr">
+        <div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:#181825"></div>
+        <div class="note" style="left:108px;top:16px;background:#f5c2e7;transform:rotate(2deg)">Купити подарунки</div>
+        <div class="note" style="left:12px;top:92px;background:#a6e3a1;transform:rotate(2deg)">Записати демо</div>
+        <div class="note" style="left:170px;top:122px;width:50px;height:40px;font-size:11px;background:#f9e2af;transform:rotate(-40deg);opacity:.9">Дзвінок…</div>
+        <div class="head" style="left:150px;top:150px;width:62px;height:44px;border-radius:14px;gap:16px"><i class="eye h" style="width:11px"></i><i class="eye h" style="width:11px"></i></div>
+        <div style="position:absolute;left:216px;top:180px;width:26px;height:30px;border-radius:2px 2px 6px 6px;background:var(--card2)"></div>
+        <div style="position:absolute;left:14px;top:186px;background:var(--card);border-radius:12px;padding:5px 9px;font-size:12px;font-weight:800">Ще одна є! 3/5</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найбільше гри, пасує до «Кімнати»</em></span><span>Мінуси: <em>влазить лише 3–4 справи</em></span></div>
+</section>
+</div>

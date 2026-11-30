@@ -1,0 +1,172 @@
+<title>Clawd OS службові стани</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per approach; each shows boot, PC offline, Wi-Fi lost, night at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1500px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.head{position:absolute;border-radius:18px;background:var(--clawd);display:flex;justify-content:center;align-items:center;z-index:2}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.eye.c{height:4px!important;border-radius:2px}
+.leg{position:absolute;width:12px;height:18px;border-radius:0 0 6px 6px;background:var(--clawd)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:#181825}
+.win{position:absolute;right:22px;top:30px;width:64px;height:54px;border-radius:10px;background:#11111b;border:4px solid var(--card2)}
+.sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted);z-index:5}
+.sb .r{display:flex;gap:6px;align-items:center}
+.bub{position:absolute;background:var(--card);border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:12px;font-weight:800;z-index:3}
+.card{position:absolute;left:16px;right:16px;background:var(--card);border-radius:18px;padding:14px;display:grid;gap:8px}
+.card b{font-size:16px;font-weight:900}
+.card span{font-size:12px;font-weight:800;color:var(--muted);line-height:1.35}
+.btn{border-radius:12px;padding:8px;text-align:center;font-weight:900;font-size:12px}
+.toast{position:absolute;left:10px;right:10px;top:26px;background:var(--card);border-radius:12px;padding:6px 10px;font-size:11px;font-weight:800;display:flex;gap:8px;align-items:center;z-index:6;border-left:4px solid var(--yellow)}
+.ic{display:inline-block;width:12px;height:12px;border-radius:3px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Службові стани</h1>
+  <p>Чотири ситуації: завантаження після вмикання, ПК-міст не на зв'язку (ліміти й сповіщення застаріли), Wi-Fi втрачено (немає погоди й часу з мережі), нічний режим (за датчиком світла або розкладом). Варіанти — три підходи до того, як ОС про це повідомляє.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Clawd розповідає сценкою</h2>
+  <p>Кожен стан — сценка в кімнаті. Завантаження: Clawd прокидається і потягується. ПК відключено: Clawd тримає висмикнутий кабель. Wi-Fi: крутить антену на голові. Ніч: спить у ліжку, екран ледь світиться. Решта екранів працює з останніми даними.</p>
+  <div class="screens">
+    <div class="dev"><small>Завантаження</small>
+      <div class="scr">
+        <div class="floor"></div>
+        <div class="head" style="left:112px;top:84px;width:96px;height:66px"><i class="eye c" style="width:16px"></i><i class="eye c" style="width:16px;margin-left:28px"></i></div>
+        <i style="position:absolute;left:96px;top:62px;width:14px;height:36px;border-radius:7px;background:var(--clawd);transform:rotate(-20deg)"></i><i style="position:absolute;left:210px;top:62px;width:14px;height:36px;border-radius:7px;background:var(--clawd);transform:rotate(20deg)"></i>
+        <i class="leg" style="left:124px;top:146px"></i><i class="leg" style="left:146px;top:146px"></i><i class="leg" style="left:166px;top:146px"></i><i class="leg" style="left:186px;top:146px"></i>
+        <div class="bub" style="left:200px;top:50px">Ааах… прокидаюсь</div>
+        <div style="position:absolute;left:100px;right:100px;bottom:28px;height:6px;border-radius:5px;background:var(--card)"><i style="display:block;width:55%;height:100%;border-radius:5px;background:var(--accent)"></i></div>
+        <div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">Clawd OS 1.0 · підключаюсь до HomeNet</div>
+      </div></div>
+    <div class="dev"><small>ПК не на зв'язку</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r" style="color:var(--yellow)">ПК ✕</span></div>
+        <div class="win"></div><div class="floor"></div>
+        <div class="head" style="left:112px;top:84px;width:96px;height:66px;gap:28px"><i class="eye" style="width:14px;height:20px"></i><i class="eye" style="width:14px;height:20px"></i></div>
+        <i class="leg" style="left:124px;top:146px"></i><i class="leg" style="left:146px;top:146px"></i><i class="leg" style="left:166px;top:146px"></i><i class="leg" style="left:186px;top:146px"></i>
+        <i style="position:absolute;left:208px;top:110px;width:14px;height:28px;border-radius:7px;background:var(--clawd);transform:rotate(-30deg)"></i>
+        <svg style="position:absolute;left:216px;top:96px" width="80" height="70" viewBox="0 0 80 70"><path d="M2 20 Q30 0 40 30 T78 60" fill="none" stroke="#585b70" stroke-width="4"/><rect x="0" y="12" width="14" height="10" rx="2" fill="#a6adc8"/></svg>
+        <div class="bub" style="left:14px;top:40px;max-width:120px">Комп'ютер мовчить. Ліміти станом на 16:02.</div>
+      </div></div>
+    <div class="dev"><small>Wi-Fi втрачено</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r" style="color:var(--red)">Wi-Fi ✕</span></div>
+        <div class="win"></div><div class="floor"></div>
+        <div class="head" style="left:112px;top:84px;width:96px;height:66px;gap:28px"><i class="eye" style="width:14px;height:20px"></i><i class="eye" style="width:14px;height:20px"></i></div>
+        <i style="position:absolute;left:158px;top:56px;width:4px;height:30px;background:var(--muted);transform:rotate(15deg)"></i><i style="position:absolute;left:162px;top:48px;width:12px;height:12px;border-radius:12px;background:var(--red)"></i>
+        <i class="leg" style="left:124px;top:146px"></i><i class="leg" style="left:146px;top:146px"></i><i class="leg" style="left:166px;top:146px"></i><i class="leg" style="left:186px;top:146px"></i>
+        <div class="bub" style="left:14px;top:40px;max-width:120px">Шукаю HomeNet… спроба 3</div>
+        <div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">Не виходить? Утримуй екран 5 с — режим налаштування</div>
+      </div></div>
+    <div class="dev"><small>Нічний режим</small>
+      <div class="scr" style="background:#0b0b12">
+        <div class="win" style="border-color:#232334"><i style="position:absolute;right:8px;top:6px;width:12px;height:12px;border-radius:12px;box-shadow:-3px 2px 0 0 #f9e2af66"></i></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:70px;background:#0f0f18"></div>
+        <div style="position:absolute;left:70px;top:150px;width:180px;height:30px;border-radius:10px;background:#232334"></div>
+        <div class="head" style="left:96px;top:118px;width:80px;height:46px;gap:22px;opacity:.55"><i class="eye h" style="width:12px;transform:scaleY(-1)"></i><i class="eye h" style="width:12px;transform:scaleY(-1)"></i></div>
+        <div style="position:absolute;left:150px;top:150px;width:100px;height:26px;border-radius:8px;background:#45475a66"></div>
+        <span style="position:absolute;left:186px;top:96px;font-weight:900;color:#a6adc855;font-size:16px">z Z</span>
+        <div style="position:absolute;left:14px;top:14px;font-size:30px;font-weight:900;color:#a6adc855">23:18</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>навіть збої — частина характеру</em></span><span>Мінуси: <em>затуляє домашній екран, ще 4 сцени малювати</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Тихі індикатори</h2>
+  <p>Нічого не перериває: проблема — це жовта або червона іконка в статусбарі і короткий тост на 3 секунди, дані показуються з позначкою «станом на 16:02». Завантаження — лише логотип і смуга. Ніч — просто тьмяний годинник.</p>
+  <div class="screens">
+    <div class="dev"><small>Завантаження</small>
+      <div class="scr">
+        <div class="head" style="left:126px;top:70px;width:68px;height:48px;border-radius:15px;gap:18px"><i class="eye" style="width:10px;height:14px"></i><i class="eye" style="width:10px;height:14px"></i></div>
+        <div style="position:absolute;left:0;right:0;top:130px;text-align:center;font-size:16px;font-weight:900">Clawd OS</div>
+        <div style="position:absolute;left:110px;right:110px;top:160px;height:4px;border-radius:4px;background:var(--card)"><i style="display:block;width:55%;height:100%;border-radius:4px;background:var(--accent)"></i></div>
+      </div></div>
+    <div class="dev"><small>ПК не на зв'язку</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r"><i class="ic" style="background:var(--yellow)"></i>ПК</span></div>
+        <div class="toast">ПК-міст не відповідає. Показую дані станом на 16:02.</div>
+        <div style="position:absolute;left:12px;top:64px;font-size:18px;font-weight:900">Ліміти Claude</div>
+        <div style="position:absolute;left:12px;right:12px;top:92px;background:var(--card);border-radius:16px;padding:8px 12px;display:grid;gap:5px;opacity:.6"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>5 годин</span><b>37%</b></div><div style="height:10px;border-radius:9px;background:var(--bg)"><i style="display:block;width:37%;height:100%;border-radius:9px;background:var(--clawd)"></i></div><span style="font-size:11px;font-weight:800;color:var(--yellow)">станом на 16:02</span></div>
+      </div></div>
+    <div class="dev"><small>Wi-Fi втрачено</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r"><i class="ic" style="background:var(--red)"></i>Wi-Fi</span></div>
+        <div class="toast" style="border-left-color:var(--red)">Немає Wi-Fi. Перепідключаюсь…</div>
+        <div style="position:absolute;left:12px;top:64px;font-size:54px;font-weight:900;letter-spacing:-2px">16:34</div>
+        <div style="position:absolute;left:14px;top:124px;font-size:12px;font-weight:800;color:var(--muted)">Пн, 30 листопада · погода недоступна</div>
+      </div></div>
+    <div class="dev"><small>Нічний режим</small>
+      <div class="scr" style="background:#000">
+        <div style="position:absolute;left:0;right:0;top:80px;text-align:center;font-size:64px;font-weight:900;color:#d9775766;letter-spacing:-2px">23:18</div>
+        <div style="position:absolute;left:0;right:0;top:156px;text-align:center;font-size:11px;font-weight:800;color:#a6adc844">будильник 7:30</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>ніщо не заважає, мінімум роботи</em></span><span>Мінуси: <em>легко не помітити проблему</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Картки з поясненням</h2>
+  <p>Проблема — це картка поверх екрана: що сталося, чому це важливо, що зробити, кнопка дії. Зрозуміло людині, яка вперше бачить пристрій (подарунок). Картку можна закрити, тоді лишається іконка в статусбарі.</p>
+  <div class="screens">
+    <div class="dev"><small>Завантаження</small>
+      <div class="scr">
+        <div class="head" style="left:40px;top:60px;width:72px;height:52px;gap:18px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:130px;top:52px;display:grid;gap:6px;font-size:12px;font-weight:800">
+          <span style="color:var(--green)">✓ Екран і тач</span><span style="color:var(--green)">✓ SD-картка · 24 фото</span><span style="color:var(--accent)">… Wi-Fi HomeNet</span><span style="color:var(--muted)">· ПК-міст</span><span style="color:var(--muted)">· Час і погода</span>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">Clawd OS 1.0</div>
+      </div></div>
+    <div class="dev"><small>ПК не на зв'язку</small>
+      <div class="scr">
+        <div style="position:absolute;inset:0;background:#11111bcc"></div>
+        <div class="card" style="top:24px;box-shadow:inset 0 0 0 2px var(--yellow)">
+          <b>Комп'ютер не на зв'язку</b>
+          <span>Ліміти і сповіщення Claude Code не оновлюються з 16:02. Перевір, чи увімкнений ПК і чи запущено Clawd Bridge.</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="btn" style="background:var(--card2)">Закрити</div><div class="btn" style="background:var(--accent);color:var(--bg)">Як виправити</div></div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Wi-Fi втрачено</small>
+      <div class="scr">
+        <div style="position:absolute;inset:0;background:#11111bcc"></div>
+        <div class="card" style="top:24px;box-shadow:inset 0 0 0 2px var(--red)">
+          <b>Немає Wi-Fi</b>
+          <span>Не можу під'єднатися до HomeNet уже 2 хв. Годинник працює, погода і Claude — ні.</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="btn" style="background:var(--card2)">Повторити</div><div class="btn" style="background:var(--accent);color:var(--bg)">Інша мережа</div></div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Нічний режим</small>
+      <div class="scr" style="background:#0b0b12">
+        <div style="position:absolute;left:0;right:0;top:56px;text-align:center;font-size:60px;font-weight:900;color:#cdd6f455;letter-spacing:-2px">23:18</div>
+        <div class="card" style="top:150px;left:60px;right:60px;padding:8px 12px;background:#18182588;gap:2px;text-align:center"><span style="font-size:11px;color:#a6adc888">Нічний режим до 7:00</span><span style="font-size:10px;color:#a6adc866">тап — розбудити на 30 с</span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>зрозуміло новачку, є що робити</em></span><span>Мінуси: <em>найменше «іграшково»</em></span></div>
+</section>
+</div>

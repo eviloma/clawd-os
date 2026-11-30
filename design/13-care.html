@@ -1,0 +1,206 @@
+<title>Clawd OS догляд за Clawd</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows the main care view and a second state (feeding / wardrobe) at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.head{position:absolute;border-radius:18px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px;position:relative}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.leg{position:absolute;width:10px;height:14px;border-radius:0 0 5px 5px;background:var(--clawd)}
+.need{display:grid;grid-template-columns:16px 1fr;gap:5px;align-items:center;font-size:10px;font-weight:900}
+.need .t{height:8px;border-radius:6px;background:var(--card)}.need .t b{display:block;height:100%;border-radius:6px}
+.act{background:var(--card);border-radius:14px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;font-weight:900;height:46px}
+.act i{font-style:normal;font-size:15px}
+.cookie{display:inline-block;width:12px;height:12px;border-radius:12px;background:#e6a96b;box-shadow:inset 2px 2px 0 #b97a42,inset -3px 1px 0 #b97a42;vertical-align:-2px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900;display:inline-flex;gap:5px;align-items:center}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.bub{background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:11px;font-weight:800}
+.item{background:var(--card);border-radius:12px;display:grid;justify-items:center;align-content:center;gap:3px;height:64px;font-size:10px;font-weight:900;position:relative}
+.item .p{font-size:10px;color:var(--muted)}
+.item.lock{opacity:.45}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 13 · Догляд за Clawd</h1>
+  <p>Одна економіка: робота з Claude, завершені Pomodoro і справи дають XP та печиво. Печиво — їжа і валюта для костюмів і меблів, ігри піднімають настрій, рівень відкриває нові речі. Clawd ніколи не «помирає», лише сумує, якщо давно не годували. Кожен варіант у двох станах.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Кімната + шкали + дії</h2>
+  <p>Класичне тамагочі: зверху три шкали (ситість, настрій, енергія) і печиво, по центру Clawd у кімнаті, знизу чотири великі кнопки дій: Годувати, Гратися, Спати, Гардероб.</p>
+  <div class="screens">
+    <div class="dev"><small>Голодний</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;top:8px;width:150px;display:grid;gap:4px">
+          <div class="need"><span><i class="cookie"></i></span><div class="t"><b style="width:22%;background:var(--red)"></b></div></div>
+          <div class="need"><span style="color:var(--pink)">♥</span><div class="t"><b style="width:64%;background:var(--pink)"></b></div></div>
+          <div class="need"><span style="color:var(--yellow)">ϟ</span><div class="t"><b style="width:80%;background:var(--yellow)"></b></div></div>
+        </div>
+        <div style="position:absolute;right:10px;top:8px;display:grid;gap:4px;justify-items:end"><span class="chip"><i class="cookie"></i>38</span><span class="chip" style="color:var(--accent)">Рів. 14</span></div>
+        <div class="floor" style="height:84px"></div>
+        <div class="head" style="left:122px;top:76px;width:76px;height:54px;gap:20px"><i class="eye" style="width:10px;height:4px;border-radius:2px"></i><i class="eye" style="width:10px;height:4px;border-radius:2px"></i></div>
+        <i class="leg" style="left:134px;top:128px"></i><i class="leg" style="left:150px;top:128px"></i><i class="leg" style="left:164px;top:128px"></i><i class="leg" style="left:178px;top:128px"></i>
+        <div class="bub" style="position:absolute;left:204px;top:66px">Їсти хочу…</div>
+        <div style="position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div class="act" style="box-shadow:inset 0 0 0 2px var(--yellow)"><i class="cookie" style="width:16px;height:16px"></i>Годувати</div>
+          <div class="act"><i style="color:var(--pink)">●</i>Гратися</div>
+          <div class="act"><i style="color:var(--blue)">☾</i>Спати</div>
+          <div class="act"><i style="color:var(--accent)">♛</i>Гардероб</div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Годування</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;top:8px;width:150px;display:grid;gap:4px">
+          <div class="need"><span><i class="cookie"></i></span><div class="t"><b style="width:62%;background:var(--green)"></b></div></div>
+          <div class="need"><span style="color:var(--pink)">♥</span><div class="t"><b style="width:70%;background:var(--pink)"></b></div></div>
+          <div class="need"><span style="color:var(--yellow)">ϟ</span><div class="t"><b style="width:80%;background:var(--yellow)"></b></div></div>
+        </div>
+        <div style="position:absolute;right:10px;top:8px;display:grid;gap:4px;justify-items:end"><span class="chip"><i class="cookie"></i>37 <span style="color:var(--red)">−1</span></span></div>
+        <div class="floor" style="height:84px"></div>
+        <div class="head" style="left:122px;top:76px;width:76px;height:54px;gap:20px"><i class="eye h" style="width:13px"></i><i class="eye h" style="width:13px"></i></div>
+        <i class="leg" style="left:134px;top:128px"></i><i class="leg" style="left:150px;top:128px"></i><i class="leg" style="left:164px;top:128px"></i><i class="leg" style="left:178px;top:128px"></i>
+        <i class="cookie" style="position:absolute;left:206px;top:84px;width:20px;height:20px;clip-path:polygon(0 0,70% 0,55% 35%,80% 50%,60% 100%,0 100%)"></i>
+        <div style="position:absolute;left:236px;top:70px;font-size:12px;font-weight:900;color:var(--green)">ням!</div>
+        <div style="position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div class="act" style="background:var(--yellow);color:var(--bg)"><i class="cookie" style="width:16px;height:16px"></i>Ще</div>
+          <div class="act"><i style="color:var(--pink)">●</i>Гратися</div>
+          <div class="act"><i style="color:var(--blue)">☾</i>Спати</div>
+          <div class="act"><i style="color:var(--accent)">♛</i>Гардероб</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>знайомий формат, все під рукою</em></span><span>Мінуси: <em>кнопки забирають третину екрана</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Кільця потреб</h2>
+  <p>Великий Clawd у центрі, навколо три кільця-потреби (як на годиннику), тап по кільцю — відповідна дія. Звідки взялось печиво показано внизу: «+3 за Pomodoro, +5 за 1 млн токенів».</p>
+  <div class="screens">
+    <div class="dev"><small>Стан</small>
+      <div class="scr">
+        <svg style="position:absolute;left:70px;top:14px" width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="82" fill="none" stroke="#313244" stroke-width="9"/>
+          <circle cx="90" cy="90" r="82" fill="none" stroke="#f38ba8" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="22 100" transform="rotate(-90 90 90)"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#313244" stroke-width="9"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#f5c2e7" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="64 100" transform="rotate(-90 90 90)"/>
+          <circle cx="90" cy="90" r="58" fill="none" stroke="#313244" stroke-width="9"/>
+          <circle cx="90" cy="90" r="58" fill="none" stroke="#f9e2af" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="80 100" transform="rotate(-90 90 90)"/>
+        </svg>
+        <div class="head" style="left:124px;top:78px;width:72px;height:52px;gap:18px"><i class="eye" style="width:10px;height:4px;border-radius:2px"></i><i class="eye" style="width:10px;height:4px;border-radius:2px"></i></div>
+        <div style="position:absolute;left:10px;top:20px;display:grid;gap:6px;font-size:11px;font-weight:900">
+          <span style="color:var(--red)">● Ситість 22%</span><span style="color:var(--pink)">● Настрій 64%</span><span style="color:var(--yellow)">● Енергія 80%</span>
+        </div>
+        <div style="position:absolute;right:10px;top:20px"><span class="chip"><i class="cookie"></i>38</span></div>
+        <div style="position:absolute;left:10px;right:10px;bottom:8px;background:var(--card);border-radius:12px;padding:5px 9px;font-size:10px;font-weight:800;color:var(--muted)">Сьогодні: <span style="color:var(--ink)">+3</span> за Pomodoro · <span style="color:var(--ink)">+5</span> за 1 млн токенів · <span style="color:var(--ink)">+2</span> за справи</div>
+      </div></div>
+    <div class="dev"><small>Тап по «Ситості»</small>
+      <div class="scr">
+        <div style="position:absolute;inset:0;opacity:.3">
+          <svg style="position:absolute;left:70px;top:14px" width="180" height="180" viewBox="0 0 180 180"><circle cx="90" cy="90" r="82" fill="none" stroke="#f38ba8" stroke-width="9"/></svg>
+        </div>
+        <div style="position:absolute;left:12px;right:12px;top:30px;background:var(--card);border-radius:18px;padding:12px;display:grid;gap:10px">
+          <b style="font-size:15px;font-weight:900">Нагодувати Clawd</b>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div class="item" style="background:var(--bg)"><i class="cookie" style="width:22px;height:22px"></i>Печиво<span class="p">1 · +20%</span></div>
+            <div class="item" style="background:var(--bg)"><i style="width:22px;height:16px;border-radius:4px;background:var(--peach)"></i>Піца<span class="p">4 · +60%</span></div>
+            <div class="item lock" style="background:var(--bg)"><i style="width:18px;height:22px;border-radius:9px 9px 4px 4px;background:var(--pink)"></i>Торт<span class="p">рів. 20</span></div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);font-weight:800">У тебе 38 печива</span>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>гарно, Clawd по центру, видно звідки печиво</em></span><span>Мінуси: <em>немає кімнати, кільця дрібні для тапу</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Кімната + гардероб</h2>
+  <p>Акцент на колекціонуванні: потреби компактно у статусбарі, Clawd у кімнаті, а другий вид — гардероб і меблі, що відкриваються рівнями і купуються за печиво. Обране одразу видно на Clawd і в «Кімнаті» на головному екрані.</p>
+  <div class="screens">
+    <div class="dev"><small>Кімната</small>
+      <div class="scr">
+        <div style="position:absolute;left:0;right:0;top:0;height:24px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:900">
+          <span><span style="color:var(--red)"><i class="cookie"></i> 22%</span> · <span style="color:var(--pink)">♥ 64%</span> · <span style="color:var(--yellow)">ϟ 80%</span></span><span class="chip" style="padding:2px 6px"><i class="cookie"></i>38</span>
+        </div>
+        <div style="position:absolute;right:24px;top:36px;width:60px;height:48px;border-radius:8px;background:#11111b;border:4px solid var(--card2)"></div>
+        <div style="position:absolute;left:24px;top:40px;width:40px;height:56px;border-radius:6px;background:#2d5a3a"></div><div style="position:absolute;left:34px;top:94px;width:20px;height:14px;background:var(--peach)"></div>
+        <div class="floor" style="height:80px"></div>
+        <div class="head" style="left:122px;top:84px;width:76px;height:54px;gap:20px"><i class="eye h" style="width:13px"></i><i class="eye h" style="width:13px"></i></div>
+        <div style="position:absolute;left:130px;top:70px;width:60px;height:18px;border-radius:30px 30px 4px 4px;background:var(--red)"></div><div style="position:absolute;left:182px;top:62px;width:12px;height:12px;border-radius:12px;background:#fff"></div>
+        <i class="leg" style="left:134px;top:136px"></i><i class="leg" style="left:150px;top:136px"></i><i class="leg" style="left:164px;top:136px"></i><i class="leg" style="left:178px;top:136px"></i>
+        <div style="position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div class="act" style="height:38px">Годувати</div><div class="act" style="height:38px">Гратися</div><div class="act" style="height:38px">Спати</div><div class="act" style="height:38px;background:var(--accent);color:var(--bg)">Речі</div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Речі</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;top:8px;display:flex;gap:4px"><span class="chip" style="background:var(--accent);color:var(--bg)">Костюми</span><span class="chip">Кімната</span></div>
+        <div style="position:absolute;right:10px;top:8px"><span class="chip"><i class="cookie"></i>38</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div class="item" style="box-shadow:inset 0 0 0 2px var(--accent)"><i style="width:26px;height:10px;border-radius:14px 14px 2px 2px;background:var(--red)"></i>Шапка Санти<span class="p" style="color:var(--accent)">вдягнено</span></div>
+          <div class="item"><i style="width:26px;height:8px;border-radius:4px;background:var(--accent)"></i>Шарф<span class="p">є</span></div>
+          <div class="item"><i style="width:24px;height:8px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)"></i>Окуляри<span class="p"><i class="cookie"></i> 15</span></div>
+          <div class="item"><i style="width:22px;height:14px;border-radius:3px;background:var(--yellow)"></i>Корона<span class="p"><i class="cookie"></i> 60</span></div>
+          <div class="item lock"><i style="width:20px;height:20px;border-radius:4px;background:var(--card2)"></i>Худі<span class="p">рів. 16</span></div>
+          <div class="item lock"><i style="width:20px;height:20px;border-radius:4px;background:var(--card2)"></i>Навушники<span class="p">рів. 18</span></div>
+          <div class="item lock"><i style="width:20px;height:20px;border-radius:4px;background:var(--card2)"></i>Плащ<span class="p">рів. 25</span></div>
+          <div class="item lock"><i style="width:20px;height:20px;border-radius:4px;background:var(--card2)"></i>???<span class="p">бейдж</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;bottom:8px;font-size:10px;font-weight:800;color:var(--muted);text-align:center">Тап: приміряти · ще тап: купити або вдягнути</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>є що збирати довго, кімната змінюється</em></span><span>Мінуси: <em>треба намалювати багато речей</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Одна підказка</h2>
+  <p>Мінімум інтерфейсу: Clawd великий, потреби як три іконки-сердечка, а внизу одна велика кнопка з тим, що зараз найважливіше («Нагодувати», «Пограти», «Вкласти спати»). Решта дій — свайпом угору.</p>
+  <div class="screens">
+    <div class="dev"><small>Голодний</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;top:10px;display:flex;gap:10px;font-size:14px;font-weight:900"><span style="color:var(--red)"><i class="cookie"></i> ▯▯</span><span style="color:var(--pink)">♥ ▮▮▯</span><span style="color:var(--yellow)">ϟ ▮▮▮</span></div>
+        <div style="position:absolute;right:10px;top:8px"><span class="chip"><i class="cookie"></i>38</span></div>
+        <div class="head" style="left:100px;top:46px;width:120px;height:86px;border-radius:26px;gap:34px"><i class="eye" style="width:16px;height:6px;border-radius:3px"></i><i class="eye" style="width:16px;height:6px;border-radius:3px"></i></div>
+        <i class="leg" style="left:118px;top:130px;width:14px;height:18px"></i><i class="leg" style="left:142px;top:130px;width:14px;height:18px"></i><i class="leg" style="left:164px;top:130px;width:14px;height:18px"></i><i class="leg" style="left:188px;top:130px;width:14px;height:18px"></i>
+        <div style="position:absolute;left:40px;right:40px;bottom:30px;background:var(--yellow);color:var(--bg);border-radius:16px;padding:11px;text-align:center;font-weight:900;font-size:15px;display:flex;justify-content:center;gap:8px;align-items:center"><i class="cookie"></i>Нагодувати</div>
+        <div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">↑ інші дії</div>
+      </div></div>
+    <div class="dev"><small>Ситий, хоче гратись</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;top:10px;display:flex;gap:10px;font-size:14px;font-weight:900"><span style="color:var(--green)"><i class="cookie"></i> ▮▮▮</span><span style="color:var(--pink)">♥ ▮▯▯</span><span style="color:var(--yellow)">ϟ ▮▮▮</span></div>
+        <div style="position:absolute;right:10px;top:8px"><span class="chip"><i class="cookie"></i>34</span></div>
+        <div class="head" style="left:100px;top:46px;width:120px;height:86px;border-radius:26px;gap:34px"><i class="eye" style="width:16px;height:22px"></i><i class="eye" style="width:16px;height:22px"></i></div>
+        <i class="leg" style="left:118px;top:130px;width:14px;height:18px"></i><i class="leg" style="left:142px;top:130px;width:14px;height:18px"></i><i class="leg" style="left:164px;top:130px;width:14px;height:18px"></i><i class="leg" style="left:188px;top:130px;width:14px;height:18px"></i>
+        <div style="position:absolute;left:228px;top:56px;width:18px;height:18px;border-radius:18px;background:var(--pink)"></div>
+        <div style="position:absolute;left:40px;right:40px;bottom:30px;background:var(--pink);color:var(--bg);border-radius:16px;padding:11px;text-align:center;font-weight:900;font-size:15px">Пограти в м'ячик</div>
+        <div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">↑ інші дії</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>дуже просто, великий Clawd</em></span><span>Мінуси: <em>свайп угору на резистивному тачі, менше контролю</em></span></div>
+</section>
+</div>

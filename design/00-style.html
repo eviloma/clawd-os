@@ -1,0 +1,222 @@
+<title>Clawd OS стиль</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Pixelify+Sans:wght@400;700&family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: gallery of 4 style directions, each = palette + two real-size 320×240 screens */
+:root{
+  --page:#141210; --panel:#1d1a17; --ink:#efe9e2; --muted:#9b918a; --line:#2f2a26; --clawd:#d97757;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:65ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.opt h2 b{color:var(--clawd)}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:70ch}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw span{width:26px;height:26px;border-radius:6px;border:1px solid #ffffff22}
+.screens{display:flex;gap:18px;flex-wrap:wrap}
+.dev{display:grid;gap:6px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0004}
+@media (min-width:980px){.scr{zoom:1.25}}
+.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.meta em{font-style:normal;color:var(--ink)}
+
+/* ========== A: Термінал ========== */
+.A{background:#0b0b0c;color:#ecebe8;font-family:'JetBrains Mono',monospace}
+.A .sb{position:absolute;inset:0 0 auto;height:18px;display:flex;justify-content:space-between;padding:4px 8px;font-size:10px;color:#8a8a8a}
+.A .eyes{position:absolute;left:0;right:0;top:62px;display:flex;justify-content:center;gap:70px}
+.A .cap{position:absolute;left:0;right:0;top:158px;text-align:center;font-size:12px;color:#e8743b}
+.A .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.A .dots i{width:4px;height:4px;background:#444}.A .dots i.on{background:#ecebe8}
+.A .grid{position:absolute;right:8px;bottom:6px;font-size:12px;color:#8a8a8a}
+.A .t{position:absolute;left:10px;top:8px;font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1}
+.A .d{position:absolute;left:12px;top:66px;font-size:10px;color:#9a9a9a}
+.A .feel{position:absolute;right:10px;top:12px;font-size:10px;text-align:right;color:#9a9a9a}
+.A .rows{position:absolute;left:10px;right:10px;top:86px;border-top:1px dotted #555;padding-top:8px;display:grid;gap:7px;font-size:10px}
+.A .r{display:grid;grid-template-columns:22px 1fr 34px;align-items:center;gap:6px}
+.A .bar{height:6px;background:repeating-linear-gradient(90deg,#2a2a2a 0 3px,transparent 3px 4px)}
+.A .bar b{display:block;height:100%;background:repeating-linear-gradient(90deg,#e8743b 0 3px,transparent 3px 4px)}
+.A .pc{text-align:right;color:#e8743b}
+.A .foot{position:absolute;left:10px;right:10px;bottom:8px;border-top:1px dotted #555;padding-top:5px;font-size:10px;display:flex;justify-content:space-between;color:#9a9a9a}
+
+/* ========== B: Піксель ========== */
+.B{background:#1b1411;color:#f4e4d4;font-family:'Pixelify Sans',monospace}
+.B .sb{position:absolute;inset:0 0 auto;height:20px;background:#2a1e18;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:11px}
+.B .crab{position:absolute;left:50%;top:40px;transform:translateX(-50%)}
+.B .cap{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:14px}
+.B .cap span{background:#d97757;color:#1b1411;padding:1px 6px}
+.B .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.B .dots i{width:6px;height:6px;background:#4a382e}.B .dots i.on{background:#d97757}
+.B .grid{position:absolute;right:8px;bottom:6px;width:16px;height:16px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.B .grid i{background:#d97757}
+.B .ttl{position:absolute;left:10px;top:28px;font-size:18px;color:#d97757}
+.B .card{position:absolute;left:10px;right:10px;border:2px solid #d97757;padding:6px 8px;display:grid;gap:4px}
+.B .seg{display:flex;gap:2px}
+.B .seg i{flex:1;height:10px;background:#3a2b23}.B .seg i.on{background:#d97757}
+.B .lbl{display:flex;justify-content:space-between;font-size:13px}
+
+/* ========== C: Іграшка ========== */
+.C{background:#1e2142;color:#f3f1ff;font-family:'Nunito',sans-serif}
+.C .sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#a9a6d6}
+.C .face{position:absolute;left:60px;right:60px;top:38px;height:120px;border-radius:28px;background:#ff8a5c;display:flex;justify-content:center;align-items:center;gap:46px}
+.C .face i{width:22px;height:30px;border-radius:12px;background:#1e2142}
+.C .cap{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:15px;font-weight:900}
+.C .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.C .dots i{width:7px;height:7px;border-radius:9px;background:#4a4d80}.C .dots i.on{width:18px;background:#ff8a5c}
+.C .grid{position:absolute;right:10px;bottom:6px;width:26px;height:26px;border-radius:9px;background:#2f3363;display:grid;place-items:center;font-weight:900;color:#ff8a5c}
+.C .ttl{position:absolute;left:12px;top:26px;font-size:20px;font-weight:900}
+.C .card{position:absolute;left:12px;right:12px;background:#2a2e5c;border-radius:16px;padding:8px 12px;display:grid;gap:5px}
+.C .track{height:10px;border-radius:9px;background:#1e2142}
+.C .track b{display:block;height:100%;border-radius:9px}
+.C .lbl{display:flex;justify-content:space-between;font-size:12px;font-weight:800}
+
+/* ========== D: Помаранчевий екран ========== */
+.D{background:#f08a5d;color:#2a140b;font-family:'Unbounded',sans-serif}
+.D .sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:9px;font-weight:500}
+.D .eyes{position:absolute;left:0;right:0;top:66px;display:flex;justify-content:center;gap:76px}
+.D .cap{position:absolute;left:0;right:0;top:162px;text-align:center;font-size:11px;font-weight:500}
+.D .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.D .dots i{width:5px;height:5px;border-radius:5px;border:1.5px solid #2a140b}.D .dots i.on{background:#2a140b}
+.D .grid{position:absolute;right:10px;bottom:7px;font-size:14px;font-weight:800}
+.D .t{position:absolute;left:12px;top:22px;font-size:44px;font-weight:800;letter-spacing:-2px}
+.D .rows{position:absolute;left:12px;right:12px;top:96px;display:grid;gap:10px}
+.D .r{display:grid;gap:4px;font-size:10px;font-weight:500}
+.D .r div{display:flex;justify-content:space-between}
+.D .track{height:12px;border:2px solid #2a140b;border-radius:8px;overflow:hidden}
+.D .track b{display:block;height:100%;background:#2a140b}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Clawd OS: загальний стиль</h1>
+  <p>Чотири візуальні напрями. Кожен показано на двох реальних екранах 320×240: «Clawd» (домашній, обличчя компаньйона) і «Ліміти Claude». Помаранчева рамка імітує корпус. Обраний напрям стане основою для всіх інших екранів.</p>
+</header>
+
+<!-- A -->
+<section class="opt">
+  <h2><b>A</b> Термінал</h2>
+  <p>Найближче до фото: чорний екран, моноширинний шрифт, пунктирні розділювачі, сегментовані смуги. Стримано, «по-розробницьки», легко рендерити на ESP32.</p>
+  <div class="sw"><span style="background:#0b0b0c"></span><span style="background:#ecebe8"></span><span style="background:#e8743b"></span><span style="background:#555"></span></div>
+  <div class="screens">
+    <div class="dev"><small>Clawd</small>
+      <div class="scr A">
+        <div class="sb"><span>●●● wifi</span><span>16:34</span></div>
+        <div class="eyes">
+          <svg width="56" height="40" viewBox="0 0 56 40"><path d="M6 34 L28 8 L50 34" fill="none" stroke="#ecebe8" stroke-width="7" stroke-linecap="square"/></svg>
+          <svg width="56" height="40" viewBox="0 0 56 40"><path d="M6 34 L28 8 L50 34" fill="none" stroke="#ecebe8" stroke-width="7" stroke-linecap="square"/></svg>
+        </div>
+        <div class="cap">&gt; все чисто, кодимо_</div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="grid">[::]</div>
+      </div></div>
+    <div class="dev"><small>Ліміти Claude</small>
+      <div class="scr A">
+        <div class="t">16:34</div>
+        <div class="feel">настрій ▮▮▯<br>сесія 1г 12хв</div>
+        <div class="d">ПН 30 ЛИСТ</div>
+        <div class="rows">
+          <div class="r"><span>5H</span><div class="bar"><b style="width:37%"></b></div><span class="pc">37%</span></div>
+          <div class="r"><span>7D</span><div class="bar"><b style="width:7%"></b></div><span class="pc">7%</span></div>
+          <div class="r"><span></span><span style="color:#9a9a9a">скидання 5H через</span><span class="pc" style="color:#ecebe8">3г12</span></div>
+        </div>
+        <div class="foot"><span>ДІМ</span><span>192.168.178.100</span></div>
+      </div></div>
+  </div>
+  <div class="meta"><span>Шрифт: <em>JetBrains Mono</em></span><span>Іконки: <em>текстові/ASCII</em></span><span>Анімації: <em>мінімальні</em></span></div>
+</section>
+
+<!-- B -->
+<section class="opt">
+  <h2><b>B</b> Піксель</h2>
+  <p>Clawd як піксельний персонаж (як у Claude Code), ретро-ігрова естетика, сегментні індикатори і рамки в 2 px. Найкраще пасує до піксельного корпусу і розважального пакета.</p>
+  <div class="sw"><span style="background:#1b1411"></span><span style="background:#2a1e18"></span><span style="background:#d97757"></span><span style="background:#f4e4d4"></span></div>
+  <div class="screens">
+    <div class="dev"><small>Clawd</small>
+      <div class="scr B">
+        <div class="sb"><span>▂▄▆ WiFi</span><span>16:34</span></div>
+        <svg class="crab" width="132" height="120" viewBox="0 0 11 10" shape-rendering="crispEdges">
+          <rect x="1" y="1" width="9" height="6" fill="#d97757"/><rect x="0" y="3" width="1" height="2" fill="#d97757"/><rect x="10" y="3" width="1" height="2" fill="#d97757"/>
+          <rect x="3" y="3" width="1" height="1" fill="#1b1411"/><rect x="7" y="3" width="1" height="1" fill="#1b1411"/>
+          <rect x="2" y="7" width="1" height="2" fill="#d97757"/><rect x="4" y="7" width="1" height="2" fill="#d97757"/><rect x="6" y="7" width="1" height="2" fill="#d97757"/><rect x="8" y="7" width="1" height="2" fill="#d97757"/>
+        </svg>
+        <div class="cap"><span>ГОТОВИЙ ДО РОБОТИ</span></div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="grid"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Ліміти Claude</small>
+      <div class="scr B">
+        <div class="sb"><span>ПН 30.11</span><span>16:34</span></div>
+        <div class="ttl">ЛІМІТИ</div>
+        <div class="card" style="top:56px"><div class="lbl"><span>5 ГОДИН</span><span>37%</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="card" style="top:112px"><div class="lbl"><span>7 ДНІВ</span><span>7%</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div style="position:absolute;left:10px;right:10px;top:176px;font-size:13px;display:flex;justify-content:space-between"><span>скидання через</span><span style="color:#d97757">3:12</span></div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="meta"><span>Шрифт: <em>Pixelify Sans</em> (є кирилиця)</span><span>Іконки: <em>піксельні 16×16</em></span><span>Анімації: <em>покадрові спрайти</em></span></div>
+</section>
+
+<!-- C -->
+<section class="opt">
+  <h2><b>C</b> Іграшка</h2>
+  <p>М'які заокруглені картки, глибокий синій фон і теплий помаранчевий Clawd. Дружньо і «по-подарунковому», схоже на сучасний розумний гаджет. Заокруглення трохи дорожчі в рендері, але LVGL їх тягне.</p>
+  <div class="sw"><span style="background:#1e2142"></span><span style="background:#2a2e5c"></span><span style="background:#ff8a5c"></span><span style="background:#7ee0b5"></span><span style="background:#f3f1ff"></span></div>
+  <div class="screens">
+    <div class="dev"><small>Clawd</small>
+      <div class="scr C">
+        <div class="sb"><span>Wi-Fi ●</span><span>16:34</span></div>
+        <div class="face"><i></i><i></i></div>
+        <div class="cap">Привіт! Кодимо сьогодні?</div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="grid">⋮⋮</div>
+      </div></div>
+    <div class="dev"><small>Ліміти Claude</small>
+      <div class="scr C">
+        <div class="sb"><span>Пн, 30 листопада</span><span>16:34</span></div>
+        <div class="ttl">Ліміти Claude</div>
+        <div class="card" style="top:60px"><div class="lbl"><span>5 годин</span><span>37%</span></div><div class="track"><b style="width:37%;background:#ff8a5c"></b></div></div>
+        <div class="card" style="top:118px"><div class="lbl"><span>7 днів</span><span>7%</span></div><div class="track"><b style="width:7%;background:#7ee0b5"></b></div></div>
+        <div style="position:absolute;left:14px;right:14px;top:180px;font-size:12px;font-weight:800;color:#a9a6d6;display:flex;justify-content:space-between"><span>Скидання 5 год</span><span style="color:#f3f1ff">через 3 год 12 хв</span></div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="meta"><span>Шрифт: <em>Nunito</em></span><span>Іконки: <em>заокруглені лінійні</em></span><span>Анімації: <em>плавні переходи, кліпання</em></span></div>
+</section>
+
+<!-- D -->
+<section class="opt">
+  <h2><b>D</b> Помаранчевий екран</h2>
+  <p>Екран у кольорі корпусу, темне «чорнило», як на першому фото з очима ^ ^. Пристрій виглядає як цілісний персонаж. Мінус: яскравий фон гірший уночі (тоді вмикається темна версія за датчиком світла).</p>
+  <div class="sw"><span style="background:#f08a5d"></span><span style="background:#2a140b"></span><span style="background:#fff3ea"></span></div>
+  <div class="screens">
+    <div class="dev"><small>Clawd</small>
+      <div class="scr D">
+        <div class="sb"><span>WI-FI</span><span>16:34</span></div>
+        <div class="eyes">
+          <svg width="58" height="40" viewBox="0 0 58 40"><path d="M6 34 L29 9 L52 34" fill="none" stroke="#2a140b" stroke-width="6"/></svg>
+          <svg width="58" height="40" viewBox="0 0 58 40"><path d="M6 34 L29 9 L52 34" fill="none" stroke="#2a140b" stroke-width="6"/></svg>
+        </div>
+        <div class="cap">все добре</div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="grid">⊞</div>
+      </div></div>
+    <div class="dev"><small>Ліміти Claude</small>
+      <div class="scr D">
+        <div class="sb"><span>ПН 30 ЛИСТ</span><span>WI-FI</span></div>
+        <div class="t">16:34</div>
+        <div class="rows">
+          <div class="r"><div><span>5 ГОД</span><span>37%</span></div><div class="track"><b style="width:37%"></b></div></div>
+          <div class="r"><div><span>7 ДНІВ</span><span>7%</span></div><div class="track"><b style="width:7%"></b></div></div>
+          <div class="r"><div><span>скидання</span><span>через 3:12</span></div></div>
+        </div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="meta"><span>Шрифт: <em>Unbounded</em></span><span>Іконки: <em>товсті лінійні</em></span><span>Анімації: <em>емоції очима</em></span></div>
+</section>
+</div>

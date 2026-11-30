@@ -1,0 +1,208 @@
+<title>Clawd OS сторінка clawd.local</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows two phone screens (main + carousel editor) at ~360×720 scaled to 250×500 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.ph{width:250px;height:500px;position:relative;overflow:hidden;border-radius:30px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 7px #313244,0 0 0 8px #0006}
+.ph .url{position:absolute;left:14px;right:14px;top:12px;height:24px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted)}
+.body{position:absolute;left:12px;right:12px;top:46px;bottom:0;display:grid;gap:8px;align-content:start}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.h{font-size:18px;font-weight:900}
+.sec{background:var(--card);border-radius:16px;padding:10px 12px;display:grid;gap:6px}
+.sec b{font-size:13px;font-weight:900}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
+.row span{color:var(--muted)}
+.inp{background:var(--bg);border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800;color:var(--ink)}
+.tg{width:34px;height:20px;border-radius:12px;background:var(--card2);position:relative;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:9px;background:var(--muted)}
+.tg.on{background:var(--accent)}.tg.on::after{left:17px;background:var(--bg)}
+.drag{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:900}
+.drag span{color:var(--muted);font-size:12px}
+.btn{border-radius:14px;padding:10px;text-align:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--panel);display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--card)}
+.tabs span{display:grid;justify-items:center;align-content:center;gap:3px;font-size:10px;font-weight:900;color:var(--muted)}
+.tabs span i{width:18px;height:18px;border-radius:6px;background:var(--card2)}
+.tabs span.on{color:var(--accent)}.tabs span.on i{background:var(--accent)}
+.mini{width:226px;height:170px;border-radius:6px;box-shadow:0 0 0 5px #e8622c;position:relative;overflow:hidden;background:var(--bg)}
+.head{position:absolute;border-radius:14px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:5px}
+.eye.h{background:none;height:0!important;border-top:4px solid var(--bg);border-radius:20px 20px 0 0}
+.bub{background:var(--card);border-radius:14px 14px 14px 4px;padding:8px 10px;font-size:12px;font-weight:800;line-height:1.35}
+.me{background:var(--accent);color:var(--bg);border-radius:14px 14px 4px 14px;padding:8px 10px;font-size:12px;font-weight:900;justify-self:end}
+.chip{display:inline-block;background:var(--card);border-radius:12px;padding:6px 10px;font-size:12px;font-weight:900}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Сторінка clawd.local</h1>
+  <p>Веб-сторінка, яку пристрій роздає сам у домашній мережі. Відкривається з телефону через QR на екрані налаштувань. Тут: карусель (порядок і видимість), Wi-Fi, місто, ICS-календар, мої справи, фото, списки для «Куль», ім'я Clawd, ПК-міст, оновлення прошивки. Кожен варіант показано двома екранами телефону: головний і редактор каруселі.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Один довгий список</h2>
+  <p>Як налаштування в телефоні: секції-картки одна під одною, тап по секції розгортає її. Найпростіше в розробці (одна HTML-сторінка в прошивці).</p>
+  <div class="screens">
+    <div class="dev"><small>Головна</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body">
+          <div style="display:flex;gap:10px;align-items:center"><div class="head" style="position:static;width:42px;height:30px;border-radius:10px;gap:10px"><i class="eye h" style="width:8px"></i><i class="eye h" style="width:8px"></i></div><div><div class="h">Clawd</div><div style="font-size:11px;color:var(--green);font-weight:800">онлайн · рівень 14</div></div></div>
+          <div class="sec"><div class="row"><b>Карусель</b><span>6 екранів ›</span></div></div>
+          <div class="sec"><div class="row"><b>Мережа</b><span>HomeNet ›</span></div></div>
+          <div class="sec"><b>Погода</b><div class="inp">Київ</div></div>
+          <div class="sec"><div class="row"><b>Календар</b><span>Google ✓ ›</span></div></div>
+          <div class="sec"><div class="row"><b>Мої справи</b><span>5 ›</span></div></div>
+          <div class="sec"><div class="row"><b>Фото</b><span>24 ›</span></div></div>
+          <div class="sec"><div class="row"><b>ПК-міст</b><span style="color:var(--green)">DESKTOP-K7 ›</span></div></div>
+          <div class="sec"><div class="row"><b>Clawd</b><span>ім'я, характер ›</span></div></div>
+        </div></div></div>
+    <div class="dev"><small>Карусель</small>
+      <div class="ph"><div class="url">clawd.local/karusel</div>
+        <div class="body">
+          <div class="h">‹ Карусель</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:800">Перетягни, щоб змінити порядок</div>
+          <div class="drag"><span>⋮⋮</span>Clawd<i class="tg on"></i></div>
+          <div class="drag"><span>⋮⋮</span>Ліміти<i class="tg on"></i></div>
+          <div class="drag" style="box-shadow:0 6px 14px #0008,inset 0 0 0 2px var(--accent);transform:translateX(6px) rotate(-1.5deg)"><span>⋮⋮</span>Годинник<i class="tg on"></i></div>
+          <div class="drag"><span>⋮⋮</span>Фокус<i class="tg on"></i></div>
+          <div class="drag"><span>⋮⋮</span>Справи<i class="tg on"></i></div>
+          <div class="drag"><span>⋮⋮</span>Мій ПК<i class="tg on"></i></div>
+          <div style="font-size:11px;color:var(--muted);font-weight:900;margin-top:4px">ЛИШЕ В СІТЦІ</div>
+          <div class="drag" style="opacity:.6"><span>⋮⋮</span>Музика<i class="tg"></i></div>
+          <div class="drag" style="opacity:.6"><span>⋮⋮</span>Фото<i class="tg"></i></div>
+          <div class="btn">Зберегти</div>
+        </div></div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>просто, все в одному місці</em></span><span>Мінуси: <em>довгий скрол, мало «характеру»</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Застосунок із вкладками</h2>
+  <p>Нижня навігація: Пристрій, Дані (справи, календар, фото, списки), Clawd (ім'я, гардероб, статистика), Система (Wi-Fi, міст, оновлення). Схоже на нативний застосунок, можна додати на домашній екран телефону.</p>
+  <div class="screens">
+    <div class="dev"><small>Вкладка «Дані»</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body" style="bottom:60px">
+          <div class="h">Дані</div>
+          <div class="sec"><div class="row"><b>Мої справи</b><span>+ додати</span></div>
+            <div class="row" style="font-size:12px"><span style="color:var(--ink)">☐ Дзвінок з командою</span></div>
+            <div class="row" style="font-size:12px"><span style="color:var(--ink)">☐ Купити подарунки</span></div>
+            <div class="inp" style="color:var(--muted)">Нова справа…</div></div>
+          <div class="sec"><div class="row"><b>Календар (ICS)</b><span style="color:var(--green)">✓</span></div><div class="inp" style="color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">https://calendar.google.com/…/basic.ics</div></div>
+          <div class="sec"><div class="row"><b>Фото</b><span>24 · 3.1 МБ</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><i style="height:36px;border-radius:6px;background:linear-gradient(#89b4fa,#f9e2af)"></i><i style="height:36px;border-radius:6px;background:linear-gradient(#45475a,#11111b)"></i><i style="height:36px;border-radius:6px;background:linear-gradient(#a6e3a1,#40a02b)"></i><i style="height:36px;border-radius:6px;border:2px dashed var(--card2);display:grid;place-items:center;font-style:normal;font-weight:900;color:var(--muted)">+</i></div></div>
+        </div>
+        <div class="tabs"><span><i></i>Пристрій</span><span class="on"><i></i>Дані</span><span><i></i>Clawd</span><span><i></i>Система</span></div>
+      </div></div>
+    <div class="dev"><small>Вкладка «Пристрій» · карусель</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body" style="bottom:60px">
+          <div class="h">Пристрій</div>
+          <div class="sec"><div class="row"><b>Яскравість</b><span>авто</span></div><div style="height:8px;border-radius:6px;background:var(--bg)"><i style="display:block;width:60%;height:100%;border-radius:6px;background:var(--accent)"></i></div></div>
+          <div class="sec" style="gap:5px"><b>Карусель</b>
+            <div class="drag" style="background:var(--bg);padding:6px 9px"><span>⋮⋮</span>Clawd<i class="tg on"></i></div>
+            <div class="drag" style="background:var(--bg);padding:6px 9px"><span>⋮⋮</span>Ліміти<i class="tg on"></i></div>
+            <div class="drag" style="background:var(--bg);padding:6px 9px"><span>⋮⋮</span>Годинник<i class="tg on"></i></div>
+            <div class="drag" style="background:var(--bg);padding:6px 9px"><span>⋮⋮</span>Фокус<i class="tg on"></i></div>
+            <div class="drag" style="background:var(--bg);padding:6px 9px;opacity:.6"><span>⋮⋮</span>Музика<i class="tg"></i></div>
+          </div>
+          <div class="sec"><div class="row"><b>Тиша вночі</b><i class="tg on"></i></div><div class="row"><span>з 23:00 до 7:30</span></div></div>
+        </div>
+        <div class="tabs"><span class="on"><i></i>Пристрій</span><span><i></i>Дані</span><span><i></i>Clawd</span><span><i></i>Система</span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>впорядковано, як справжній застосунок</em></span><span>Мінуси: <em>більше коду в прошивці</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Дзеркало пристрою</h2>
+  <p>Зверху живе дзеркало екрана пристрою (оновлюється раз на секунду), під ним стрічка мініатюр каруселі. Тап по мініатюрі показує налаштування саме цього екрана. Найнаочніше: бачиш, що змінюєш.</p>
+  <div class="screens">
+    <div class="dev"><small>Екран «Годинник»</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body">
+          <div class="mini" style="margin:4px auto 6px">
+            <div style="position:absolute;left:10px;top:8px;font-size:38px;font-weight:900;letter-spacing:-1px">13:42</div>
+            <div style="position:absolute;right:10px;top:12px;text-align:right;font-weight:900;font-size:20px">3°</div>
+            <div class="head" style="left:16px;top:84px;width:62px;height:42px;gap:16px"><i class="eye" style="width:9px;height:13px"></i><i class="eye" style="width:9px;height:13px"></i></div>
+            <div style="position:absolute;left:96px;right:10px;top:90px;background:var(--card);border-radius:10px;padding:5px 7px;font-size:10px;font-weight:800">Прохолодно, шарф!</div>
+          </div>
+          <div style="display:flex;gap:6px;overflow:hidden">
+            <span class="chip">Clawd</span><span class="chip">Ліміти</span><span class="chip" style="background:var(--accent);color:var(--bg)">Годинник</span><span class="chip">Фокус</span>
+          </div>
+          <div class="sec"><b>Місто</b><div class="inp">Київ</div></div>
+          <div class="sec"><div class="row"><b>24-годинний формат</b><i class="tg on"></i></div><div class="row"><b>Поради Clawd</b><i class="tg on"></i></div></div>
+          <div class="sec"><div class="row"><b>У каруселі</b><i class="tg on"></i></div><div class="row"><span>Позиція</span><span style="color:var(--ink)">‹ 3 ›</span></div></div>
+        </div></div></div>
+    <div class="dev"><small>Екран «Фото»</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body">
+          <div class="mini" style="margin:4px auto 6px">
+            <i style="position:absolute;left:0;right:0;bottom:0;height:46px;background:#181825"></i>
+            <div style="position:absolute;left:44px;top:12px;width:138px;height:84px;background:linear-gradient(#89b4fa 0 45%,#74c7ec 45% 70%,#f9e2af 70%);box-shadow:0 0 0 4px #8a5a3a"></div>
+            <div class="head" style="left:40px;top:110px;width:44px;height:32px;border-radius:10px;gap:11px"><i class="eye h" style="width:8px"></i><i class="eye h" style="width:8px"></i></div>
+          </div>
+          <div style="display:flex;gap:6px;overflow:hidden">
+            <span class="chip">Фокус</span><span class="chip">Справи</span><span class="chip" style="background:var(--accent);color:var(--bg)">Фото</span><span class="chip">Музика</span>
+          </div>
+          <div class="sec"><div class="row"><b>Фото на SD</b><span>24</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><i style="height:36px;border-radius:6px;background:linear-gradient(#89b4fa,#f9e2af)"></i><i style="height:36px;border-radius:6px;background:linear-gradient(#45475a,#11111b)"></i><i style="height:36px;border-radius:6px;background:linear-gradient(#a6e3a1,#40a02b)"></i><i style="height:36px;border-radius:6px;border:2px dashed var(--card2);display:grid;place-items:center;font-style:normal;font-weight:900;color:var(--muted)">+</i></div></div>
+          <div class="sec"><div class="row"><b>Міняти кожні</b><span style="color:var(--ink)">30 с</span></div><div class="row"><b>Коментарі Clawd</b><i class="tg on"></i></div></div>
+          <div class="sec"><div class="row"><b>У каруселі</b><i class="tg"></i></div></div>
+        </div></div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>наочно, налаштування поруч з екраном</em></span><span>Мінуси: <em>дзеркало навантажує ESP32, найскладніше</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Розмова з Clawd</h2>
+  <p>Продовження першого запуску: сторінка як чат, Clawd питає, ти відповідаєш кнопками або текстом. «Хочеш змінити карусель?» → список-кнопки. Мило, але повільно для частих змін; тому поруч є кнопка «Усі налаштування» (список з варіанта 1).</p>
+  <div class="screens">
+    <div class="dev"><small>Чат</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div class="h">Clawd</div><span style="font-size:11px;font-weight:900;color:var(--accent)">Усі налаштування</span></div>
+          <div class="bub">Привіт! Що налаштуємо?</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip">Карусель</span><span class="chip">Додати справу</span><span class="chip">Фото</span><span class="chip">Місто</span><span class="chip">Wi-Fi</span></div>
+          <div class="me">Додати справу</div>
+          <div class="bub">Яку? Напиши, а я повішу її на «Мої».</div>
+          <div class="me">Купити подарунки</div>
+          <div class="bub">Готово! Тепер 5 справ. Ще щось?</div>
+          <div style="position:absolute;left:0;right:0;bottom:12px" class="inp">Напиши Clawd…</div>
+        </div></div></div>
+    <div class="dev"><small>Карусель через чат</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body">
+          <div class="h">Clawd</div>
+          <div class="me">Карусель</div>
+          <div class="bub">Ось що зараз гортається. Тапни, щоб прибрати, або тримай і тягни, щоб пересунути.</div>
+          <div class="drag"><span>⋮⋮</span>Clawd<i class="tg on"></i></div>
+          <div class="drag"><span>⋮⋮</span>Ліміти<i class="tg on"></i></div>
+          <div class="drag"><span>⋮⋮</span>Годинник<i class="tg on"></i></div>
+          <div class="drag"><span>⋮⋮</span>Фокус<i class="tg on"></i></div>
+          <div class="bub">Додати ще щось? Є Музика, Фото, Ігри…</div>
+          <div style="display:flex;gap:6px"><span class="chip">+ Музика</span><span class="chip">+ Фото</span><span class="chip" style="background:var(--accent);color:var(--bg)">Готово</span></div>
+        </div></div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>характер Clawd і на телефоні</em></span><span>Мінуси: <em>повільно для частих змін</em></span></div>
+</section>
+</div>

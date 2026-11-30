@@ -1,0 +1,160 @@
+<title>Clawd OS будильник</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows alarm setup/list and the ringing state at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.al{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--card);border-radius:14px;padding:7px 12px}
+.al b{font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.al span{font-size:10px;font-weight:800;color:var(--muted)}
+.tg{width:36px;height:20px;border-radius:12px;background:var(--card2);position:relative;grid-row:span 2}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:9px;background:var(--muted)}
+.tg.on{background:var(--accent)}.tg.on::after{left:19px;background:var(--bg)}
+.drum{display:grid;justify-items:center;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15}
+.drum span{color:var(--card2);font-size:18px}.drum b{font-size:40px}
+.btn{border-radius:14px;padding:10px 0;font-weight:900;font-size:14px;text-align:center}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px;position:relative}
+.eye.w::after{content:"";position:absolute;width:30%;height:22%;border-radius:9px;background:#fff;top:18%;left:20%}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.days{display:flex;gap:3px}.days i{font-style:normal;font-size:9px;font-weight:900;width:16px;height:16px;border-radius:5px;display:grid;place-items:center;background:var(--bg);color:var(--muted)}.days i.on{background:var(--accent);color:var(--bg)}
+.bug{position:absolute;width:26px;height:20px;border-radius:13px 13px 9px 9px;background:var(--green)}
+.bug::after{content:"";position:absolute;left:6px;top:5px;width:4px;height:4px;border-radius:4px;background:var(--bg);box-shadow:10px 0 0 var(--bg)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 19 · Будильник</h1>
+  <p>Будильники ставляться прямо на пристрої (барабан годин і хвилин), повтори за днями тижня, звук через динамік, світлодіод блимає. Кожен варіант у двох станах: список або налаштування і момент, коли будильник дзвонить.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Список + великі кнопки</h2>
+  <p>Список будильників із перемикачами і днями тижня. Коли дзвонить — великий час і дві величезні кнопки «Ще 10 хв» і «Вимкнути».</p>
+  <div class="screens">
+    <div class="dev"><small>Список</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;right:12px;top:8px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px;font-weight:900">Будильники</b><span style="width:28px;height:28px;border-radius:10px;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:18px">+</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:42px;display:grid;gap:6px">
+          <div class="al"><b>7:30</b><i class="tg on"></i><span class="days"><i class="on">П</i><i class="on">В</i><i class="on">С</i><i class="on">Ч</i><i class="on">П</i><i>С</i><i>Н</i></span></div>
+          <div class="al"><b>10:00</b><i class="tg"></i><span class="days"><i>П</i><i>В</i><i>С</i><i>Ч</i><i>П</i><i class="on">С</i><i class="on">Н</i></span></div>
+          <div class="al"><b style="color:var(--muted)">13:15</b><i class="tg"></i><span>один раз · «Обід»</span></div>
+        </div>
+        <div style="position:absolute;left:12px;right:12px;bottom:10px;font-size:11px;font-weight:800;color:var(--muted)">Наступний через 8 год 12 хв</div>
+      </div></div>
+    <div class="dev"><small>Дзвонить</small>
+      <div class="scr">
+        <div style="position:absolute;left:0;right:0;top:22px;text-align:center"><div style="font-size:62px;font-weight:900;letter-spacing:-2px;line-height:1">7:30</div><div style="font-size:13px;font-weight:800;color:var(--muted)">Вівторок · 1° · дощ до обіду</div></div>
+        <div style="position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="btn" style="background:var(--card);padding:24px 0">Ще 10 хв</div>
+          <div class="btn" style="background:var(--accent);color:var(--bg);padding:24px 0">Вимкнути</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>знайомо, швидко</em></span><span>Мінуси: <em>легко вимкнути спросоння і заснути</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Clawd будить</h2>
+  <p>Налаштування — барабан годин і хвилин. Коли дзвонить, Clawd стрибає в кімнаті з дзвіночком, щоб вимкнути — утримати палець 3 секунди на кнопці (кільце заповнюється). Clawd радіє, коли ти встав.</p>
+  <div class="screens">
+    <div class="dev"><small>Налаштування</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:8px;font-size:15px;font-weight:900">Новий будильник</div>
+        <div style="position:absolute;left:40px;right:40px;top:34px;height:120px;border-radius:16px;background:var(--card);display:flex;justify-content:center;align-items:center;gap:16px">
+          <div class="drum"><span>06</span><b>07</b><span>08</span></div>
+          <b style="font-size:36px;font-weight:900">:</b>
+          <div class="drum"><span>25</span><b>30</b><span>35</span></div>
+        </div>
+        <div class="days" style="position:absolute;left:52px;top:164px;gap:6px"><i class="on" style="width:26px;height:22px;font-size:11px">П</i><i class="on" style="width:26px;height:22px;font-size:11px">В</i><i class="on" style="width:26px;height:22px;font-size:11px">С</i><i class="on" style="width:26px;height:22px;font-size:11px">Ч</i><i class="on" style="width:26px;height:22px;font-size:11px">П</i><i style="width:26px;height:22px;font-size:11px">С</i><i style="width:26px;height:22px;font-size:11px">Н</i></div>
+        <div style="position:absolute;left:12px;right:12px;bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="btn" style="background:var(--card);padding:8px 0">Скасувати</div><div class="btn" style="background:var(--accent);color:var(--bg);padding:8px 0">Зберегти</div></div>
+      </div></div>
+    <div class="dev"><small>Дзвонить</small>
+      <div class="scr">
+        <div class="floor" style="height:60px"></div>
+        <div style="position:absolute;left:12px;top:10px"><div style="font-size:40px;font-weight:900;line-height:1">7:30</div><div style="font-size:11px;font-weight:800;color:var(--muted)">Пора вставати!</div></div>
+        <div class="head" style="left:170px;top:64px;width:80px;height:58px;gap:22px"><i class="eye w" style="width:13px;height:18px"></i><i class="eye w" style="width:13px;height:18px"></i></div>
+        <i style="position:absolute;left:250px;top:44px;width:12px;height:30px;border-radius:6px;background:var(--clawd);transform:rotate(30deg)"></i>
+        <div style="position:absolute;left:254px;top:22px;width:28px;height:28px;border-radius:28px 28px 6px 6px;background:var(--yellow)"></div>
+        <span style="position:absolute;left:286px;top:20px;font-weight:900;color:var(--yellow)">)))</span>
+        <i style="position:absolute;left:184px;top:122px;width:10px;height:14px;border-radius:0 0 5px 5px;background:var(--clawd)"></i><i style="position:absolute;left:226px;top:122px;width:10px;height:14px;border-radius:0 0 5px 5px;background:var(--clawd)"></i>
+        <div style="position:absolute;left:12px;bottom:12px;width:150px;height:50px;border-radius:16px;background:var(--card);overflow:hidden;display:grid;place-items:center;font-weight:900;font-size:13px">
+          <i style="position:absolute;left:0;top:0;bottom:0;width:60%;background:var(--accent);opacity:.5"></i><span style="position:relative">Утримуй 3 с</span>
+        </div>
+        <div class="btn" style="position:absolute;right:12px;bottom:12px;width:120px;background:var(--card2);padding:15px 0">Ще 10 хв</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>мило і трохи складніше вимкнути</em></span><span>Мінуси: <em>утримання 3 с може дратувати</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Світанок</h2>
+  <p>За 15 хвилин до будильника екран і RGB-світлодіод плавно переходять від темно-синього до теплого жовтого, як схід сонця. Потім тихий звук. Ніжне пробудження без різкого дзвону.</p>
+  <div class="screens">
+    <div class="dev"><small>За 10 хв до</small>
+      <div class="scr" style="background:linear-gradient(#1e1e2e 0%,#3b2f4a 55%,#d9775766 100%)">
+        <div style="position:absolute;left:130px;top:190px;width:60px;height:60px;border-radius:60px;background:var(--peach);box-shadow:0 0 40px var(--peach)"></div>
+        <div style="position:absolute;left:0;right:0;top:40px;text-align:center"><div style="font-size:48px;font-weight:900;line-height:1;opacity:.8">7:20</div><div style="font-size:12px;font-weight:800;color:var(--muted)">світанок · будильник о 7:30</div></div>
+      </div></div>
+    <div class="dev"><small>Дзвонить</small>
+      <div class="scr" style="background:linear-gradient(#89b4fa 0%,#f9e2af 70%,#fab387 100%);color:#1e1e2e">
+        <div style="position:absolute;left:120px;top:120px;width:80px;height:80px;border-radius:80px;background:#fff6d6;box-shadow:0 0 50px #fff"></div>
+        <div style="position:absolute;left:0;right:0;top:22px;text-align:center"><div style="font-size:54px;font-weight:900;line-height:1">7:30</div><div style="font-size:13px;font-weight:800">Доброго ранку!</div></div>
+        <div style="position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="btn" style="background:#ffffff88">Ще 10 хв</div>
+          <div class="btn" style="background:#1e1e2e;color:#f9e2af">Вимкнути</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>ніжно, використовує світлодіод</em></span><span>Мінуси: <em>яскравість маленького екрана обмежена</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Злови баги, щоб вимкнути</h2>
+  <p>Антисон: щоб вимкнути будильник, треба зловити 5 багів, що бігають екраном (як у грі). Відкласти можна одним тапом, але лише двічі. Гарантовано прокидаєшся.</p>
+  <div class="screens">
+    <div class="dev"><small>Список</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:8px;font-size:15px;font-weight:900">Будильники</div>
+        <div style="position:absolute;left:10px;right:10px;top:38px;display:grid;gap:6px">
+          <div class="al"><b>7:30</b><i class="tg on"></i><span>будні · вимкнення: 5 багів</span></div>
+          <div class="al"><b>10:00</b><i class="tg"></i><span>вихідні · звичайне</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);border-radius:12px;padding:7px 10px;font-size:11px;font-weight:800;color:var(--muted)">Складність: <span style="color:var(--ink)">5 багів</span> · відкласти до <span style="color:var(--ink)">2 разів</span></div>
+      </div></div>
+    <div class="dev"><small>Дзвонить</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:8px;font-size:28px;font-weight:900">7:30</div>
+        <div style="position:absolute;right:12px;top:14px;font-size:13px;font-weight:900;color:var(--green)">Спіймано 2 / 5</div>
+        <i class="bug" style="left:60px;top:80px"></i><i class="bug" style="left:200px;top:60px;transform:rotate(30deg)"></i><i class="bug" style="left:150px;top:140px;transform:rotate(-20deg)"></i>
+        <div style="position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:800;color:var(--muted)">Clawd вірить у тебе</span><div class="btn" style="background:var(--card2);padding:8px 14px;font-size:12px">Ще 10 хв (1/2)</div></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>точно прокинешся, весело</em></span><span>Мінуси: <em>може дратувати вранці</em></span></div>
+</section>
+</div>

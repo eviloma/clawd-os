@@ -1,0 +1,239 @@
+<title>Clawd OS сітка застосунків</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows page 1 of the launcher and a second state at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.top{position:absolute;inset:0 0 auto;height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 10px}
+.top b{font-size:15px;font-weight:900}
+.x{width:24px;height:24px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-weight:900;color:var(--muted);font-size:13px}
+.pdots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.pdots i{width:6px;height:6px;border-radius:9px;background:var(--dim)}.pdots i.on{background:var(--accent)}
+/* icon glyphs: simple CSS shapes on colored tiles */
+.ico{border-radius:14px;display:grid;place-items:center;position:relative}
+.g{position:relative}
+.g-clawd{width:22px;height:15px;border-radius:5px;background:var(--bg);display:flex;justify-content:center;align-items:center;gap:6px}
+.g-clawd::before,.g-clawd::after{content:"";width:3px;height:5px;border-radius:2px;background:currentColor}
+.g-bars{display:grid;gap:3px;width:22px}.g-bars i{height:4px;border-radius:3px;background:var(--bg)}
+.g-bell{width:16px;height:16px;border-radius:9px 9px 3px 3px;background:var(--bg)}
+.g-sun{width:16px;height:16px;border-radius:20px;background:var(--bg)}
+.g-tom{width:18px;height:18px;border-radius:20px;border:4px solid var(--bg);border-top-color:transparent}
+.g-chip{width:18px;height:18px;border-radius:4px;border:3px solid var(--bg)}
+.g-check{width:14px;height:8px;border-left:4px solid var(--bg);border-bottom:4px solid var(--bg);transform:rotate(-45deg) translate(1px,-2px)}
+.g-cal{width:18px;height:16px;border-radius:4px;background:var(--bg);box-shadow:inset 0 5px 0 0 currentColor, 0 -2px 0 0 var(--bg)}
+.g-game{width:22px;height:13px;border-radius:7px;background:var(--bg)}
+.g-heart{width:12px;height:12px;background:var(--bg);transform:rotate(45deg);border-radius:3px 0 3px 3px}
+.g-pen{width:5px;height:20px;border-radius:3px;background:var(--bg);transform:rotate(35deg)}
+.g-ball{width:18px;height:18px;border-radius:20px;background:var(--bg);box-shadow:inset -4px -4px 0 #0003}
+.g-img{width:20px;height:16px;border-radius:4px;border:3px solid var(--bg)}
+.g-note{width:6px;height:16px;border-right:3px solid var(--bg)}.g-note::after{content:"";position:absolute;left:-3px;bottom:-3px;width:9px;height:7px;border-radius:9px;background:var(--bg)}
+.g-alarm{width:16px;height:16px;border-radius:20px;border:3px solid var(--bg)}
+.g-tree{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid var(--bg)}
+.g-gear{width:16px;height:16px;border-radius:20px;border:4px dotted var(--bg)}
+.lab{font-size:10px;font-weight:800;text-align:center;white-space:nowrap}
+.badge{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;border-radius:9px;background:var(--red);color:var(--bg);font-size:9px;font-weight:900;display:grid;place-items:center;padding:0 3px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 6 · Сітка застосунків</h1>
+  <p>Відкривається кнопкою в кутку каруселі, показує всі застосунки (≈19 штук), включно з вимкненими з каруселі. Тап по іконці відкриває застосунок, хрестик повертає на останній екран каруселі. Варіанти відрізняються щільністю і групуванням.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Сітка 4×2 зі сторінками</h2>
+  <p>Великі кольорові плитки з підписами, 8 на сторінку, гортання свайпом (3 сторінки). Великі цілі для резистивного тачу, бейдж на «Подіях».</p>
+  <div class="screens">
+    <div class="dev"><small>Сторінка 1</small>
+      <div class="scr">
+        <div class="top"><b>Застосунки</b><span class="x">✕</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:36px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px">
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--clawd);color:var(--clawd)"><span class="g g-clawd"></span></div><span class="lab">Clawd</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--accent)"><span class="g g-bars"><i style="width:80%"></i><i style="width:40%"></i></span></div><span class="lab">Ліміти</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--yellow)"><span class="g g-bell"></span><span class="badge">3</span></div><span class="lab">Події</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--blue)"><span class="g g-sun"></span></div><span class="lab">Погода</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--red)"><span class="g g-tom"></span></div><span class="lab">Фокус</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--teal)"><span class="g g-chip"></span></div><span class="lab">Мій ПК</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--green)"><span class="g g-check"></span></div><span class="lab">Справи</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--peach);color:var(--peach)"><span class="g g-cal"></span></div><span class="lab">Календар</span></div>
+        </div>
+        <div class="pdots"><i class="on"></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Сторінка 2</small>
+      <div class="scr">
+        <div class="top"><b>Застосунки</b><span class="x">✕</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:36px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px">
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--accent)"><span class="g g-game"></span></div><span class="lab">Ігри</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--pink)"><span class="g g-heart"></span></div><span class="lab">Догляд</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--peach)"><span class="g g-pen"></span></div><span class="lab">Малювати</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--blue)"><span class="g g-ball"></span></div><span class="lab">Куля</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--teal)"><span class="g g-img"></span></div><span class="lab">Фото</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--green)"><span class="g g-note"></span></div><span class="lab">Музика</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--yellow)"><span class="g g-alarm"></span></div><span class="lab">Будильник</span></div>
+          <div style="display:grid;gap:4px;justify-items:center"><div class="ico" style="width:56px;height:56px;background:var(--clawd)"><span class="g g-tree"></span></div><span class="lab">Новий рік</span></div>
+        </div>
+        <div class="pdots"><i></i><i class="on"></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>великі цілі, як на телефоні</em></span><span>Мінуси: <em>3 сторінки гортати</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Групи-вкладки</h2>
+  <p>Зверху вкладки за пакетами (Claude · Час · Розваги · Медіа), під ними 6 плиток. Шукати легше, бо застосунки розкладені за змістом.</p>
+  <div class="screens">
+    <div class="dev"><small>Вкладка Claude</small>
+      <div class="scr">
+        <div style="position:absolute;left:8px;right:40px;top:6px;display:flex;gap:4px">
+          <span style="background:var(--accent);color:var(--bg);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900">Claude</span>
+          <span style="background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900;color:var(--muted)">Час</span>
+          <span style="background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900;color:var(--muted)">Розваги</span>
+          <span style="background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900;color:var(--muted)">Медіа</span>
+        </div>
+        <span class="x" style="position:absolute;right:8px;top:6px">✕</span>
+        <div style="position:absolute;left:10px;right:10px;top:42px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--clawd);color:var(--clawd)"><span class="g g-clawd"></span></div><span class="lab">Clawd</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--accent)"><span class="g g-bars"><i style="width:80%"></i><i style="width:40%"></i></span></div><span class="lab">Ліміти</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--yellow)"><span class="g g-bell"></span><span class="badge">3</span></div><span class="lab">Події</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--teal)"><span class="g g-chip"></span></div><span class="lab">Мій ПК</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--green)"><span class="g g-check"></span></div><span class="lab">Справи</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--card2)"><span class="g g-gear"></span></div><span class="lab">Налаштування</span></div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Вкладка Розваги</small>
+      <div class="scr">
+        <div style="position:absolute;left:8px;right:40px;top:6px;display:flex;gap:4px">
+          <span style="background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900;color:var(--muted)">Claude</span>
+          <span style="background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900;color:var(--muted)">Час</span>
+          <span style="background:var(--accent);color:var(--bg);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900">Розваги</span>
+          <span style="background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900;color:var(--muted)">Медіа</span>
+        </div>
+        <span class="x" style="position:absolute;right:8px;top:6px">✕</span>
+        <div style="position:absolute;left:10px;right:10px;top:42px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--accent)"><span class="g g-game"></span></div><span class="lab">Ігри</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--pink)"><span class="g g-heart"></span></div><span class="lab">Догляд</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--peach)"><span class="g g-pen"></span></div><span class="lab">Малювати</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--blue)"><span class="g g-ball"></span></div><span class="lab">Куля</span></div>
+          <div class="ico" style="height:84px;background:var(--card);display:grid;gap:6px;align-content:center;justify-items:center"><div class="ico" style="width:40px;height:40px;background:var(--clawd)"><span class="g g-tree"></span></div><span class="lab">Новий рік</span></div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>логічне групування, без довгого гортання</em></span><span>Мінуси: <em>вкладки — дрібні цілі</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Список з прокруткою</h2>
+  <p>Вертикальний список рядків: іконка, назва, коротка жива підказка (37%, 3°, 18:24). Прокрутка пальцем або стрілками праворуч. Найінформативніше, але менш «іграшково».</p>
+  <div class="screens">
+    <div class="dev"><small>Верх списку</small>
+      <div class="scr">
+        <div class="top"><b>Застосунки</b><span class="x">✕</span></div>
+        <div style="position:absolute;left:10px;right:34px;top:34px;display:grid;gap:5px">
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--clawd);color:var(--clawd);transform:scale(1)"><span class="g g-clawd" style="transform:scale(.8)"></span></div><b style="font-size:13px">Clawd</b><span style="font-size:11px;color:var(--muted);font-weight:800">працює</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--accent)"><span class="g g-bars" style="width:16px"><i style="width:80%"></i><i style="width:40%"></i></span></div><b style="font-size:13px">Ліміти Claude</b><span style="font-size:11px;color:var(--clawd);font-weight:900">37%</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--yellow)"><span class="g g-bell" style="transform:scale(.8)"></span></div><b style="font-size:13px">Події</b><span class="badge" style="position:static">3</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--blue)"><span class="g g-sun" style="transform:scale(.8)"></span></div><b style="font-size:13px">Погода</b><span style="font-size:11px;color:var(--muted);font-weight:800">3°</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--red)"><span class="g g-tom" style="transform:scale(.8)"></span></div><b style="font-size:13px">Фокус</b><span style="font-size:11px;color:var(--muted);font-weight:800">18:24</span></div>
+        </div>
+        <div style="position:absolute;right:8px;top:34px;bottom:8px;width:20px;display:grid;grid-template-rows:auto 1fr auto;gap:4px;justify-items:center">
+          <span class="x" style="width:20px;height:20px;font-size:10px">▲</span>
+          <div style="width:4px;border-radius:4px;background:var(--card);position:relative"><i style="position:absolute;top:0;left:0;right:0;height:30%;border-radius:4px;background:var(--accent)"></i></div>
+          <span class="x" style="width:20px;height:20px;font-size:10px">▼</span>
+        </div>
+      </div></div>
+    <div class="dev"><small>Прокручено вниз</small>
+      <div class="scr">
+        <div class="top"><b>Застосунки</b><span class="x">✕</span></div>
+        <div style="position:absolute;left:10px;right:34px;top:34px;display:grid;gap:5px">
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--accent)"><span class="g g-game" style="transform:scale(.7)"></span></div><b style="font-size:13px">Ігри</b><span style="font-size:11px;color:var(--muted);font-weight:800">рекорд 412</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--pink)"><span class="g g-heart" style="transform:rotate(45deg) scale(.8)"></span></div><b style="font-size:13px">Догляд за Clawd</b><span style="font-size:11px;color:var(--yellow);font-weight:900">голодний</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--teal)"><span class="g g-img" style="transform:scale(.8)"></span></div><b style="font-size:13px">Фоторамка</b><span style="font-size:11px;color:var(--muted);font-weight:800">24 фото</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--clawd)"><span class="g g-tree" style="transform:scale(.8)"></span></div><b style="font-size:13px">До Нового року</b><span style="font-size:11px;color:var(--muted);font-weight:800">32 дні</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--card2)"><span class="g g-gear" style="transform:scale(.8)"></span></div><b style="font-size:13px">Налаштування</b><span></span></div>
+        </div>
+        <div style="position:absolute;right:8px;top:34px;bottom:8px;width:20px;display:grid;grid-template-rows:auto 1fr auto;gap:4px;justify-items:center">
+          <span class="x" style="width:20px;height:20px;font-size:10px">▲</span>
+          <div style="width:4px;border-radius:4px;background:var(--card);position:relative"><i style="position:absolute;bottom:0;left:0;right:0;height:30%;border-radius:4px;background:var(--accent)"></i></div>
+          <span class="x" style="width:20px;height:20px;font-size:10px">▼</span>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>живі підказки, все одним списком</em></span><span>Мінуси: <em>прокрутка на резистивному тачі менш плавна</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Полиці в кімнаті</h2>
+  <p>Застосунки стоять предметами на полицях у кімнаті Clawd (ноутбук = Ліміти, дзвіночок = Події, горщик-помідор = Фокус, приставка = Ігри…). Clawd стоїть внизу і показує на вибране. Найбільше «магії», найменш звично.</p>
+  <div class="screens">
+    <div class="dev"><small>Полиці</small>
+      <div class="scr">
+        <span class="x" style="position:absolute;right:8px;top:6px;z-index:2">✕</span>
+        <div style="position:absolute;left:0;right:0;top:66px;height:6px;background:#585b70"></div>
+        <div style="position:absolute;left:0;right:0;top:136px;height:6px;background:#585b70"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:46px;background:#181825"></div>
+        <div style="position:absolute;left:8px;right:40px;top:12px;display:flex;justify-content:space-around;align-items:flex-end;height:54px">
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--accent)"><span class="g g-bars" style="width:18px"><i style="width:80%"></i><i style="width:40%"></i></span></div><span class="lab" style="font-size:9px">Ліміти</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--yellow)"><span class="g g-bell"></span><span class="badge">3</span></div><span class="lab" style="font-size:9px">Події</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--red)"><span class="g g-tom"></span></div><span class="lab" style="font-size:9px">Фокус</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--blue)"><span class="g g-sun"></span></div><span class="lab" style="font-size:9px">Погода</span></div>
+        </div>
+        <div style="position:absolute;left:8px;right:8px;top:82px;display:flex;justify-content:space-around;align-items:flex-end;height:54px">
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--accent);box-shadow:0 0 0 3px var(--ink)"><span class="g g-game"></span></div><span class="lab" style="font-size:9px">Ігри</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--pink)"><span class="g g-heart"></span></div><span class="lab" style="font-size:9px">Догляд</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--teal)"><span class="g g-img"></span></div><span class="lab" style="font-size:9px">Фото</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--green)"><span class="g g-note"></span></div><span class="lab" style="font-size:9px">Музика</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--peach)"><span class="g g-pen"></span></div><span class="lab" style="font-size:9px">Малювати</span></div>
+        </div>
+        <div style="position:absolute;left:30px;top:160px;width:60px;height:42px;border-radius:14px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:16px"><i style="width:8px;height:12px;border-radius:4px;background:var(--bg)"></i><i style="width:8px;height:12px;border-radius:4px;background:var(--bg)"></i></div>
+        <div style="position:absolute;left:84px;top:150px;width:10px;height:22px;border-radius:5px;background:var(--clawd);transform:rotate(40deg)"></div>
+        <div style="position:absolute;left:106px;top:172px;background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:12px;font-weight:800">Ігри? Зіграймо!</div>
+        <div class="pdots" style="bottom:4px"><i class="on"></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Друга кімната</small>
+      <div class="scr">
+        <span class="x" style="position:absolute;right:8px;top:6px;z-index:2">✕</span>
+        <div style="position:absolute;left:0;right:0;top:66px;height:6px;background:#585b70"></div>
+        <div style="position:absolute;left:0;right:0;top:136px;height:6px;background:#585b70"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:46px;background:#181825"></div>
+        <div style="position:absolute;left:8px;right:40px;top:12px;display:flex;justify-content:space-around;align-items:flex-end;height:54px">
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--teal)"><span class="g g-chip"></span></div><span class="lab" style="font-size:9px">Мій ПК</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--green)"><span class="g g-check"></span></div><span class="lab" style="font-size:9px">Справи</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--peach);color:var(--peach)"><span class="g g-cal"></span></div><span class="lab" style="font-size:9px">Календар</span></div>
+        </div>
+        <div style="position:absolute;left:8px;right:8px;top:82px;display:flex;justify-content:space-around;align-items:flex-end;height:54px">
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--blue)"><span class="g g-ball"></span></div><span class="lab" style="font-size:9px">Куля</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--yellow)"><span class="g g-alarm"></span></div><span class="lab" style="font-size:9px">Будильник</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--clawd)"><span class="g g-tree"></span></div><span class="lab" style="font-size:9px">Новий рік</span></div>
+          <div style="display:grid;justify-items:center;gap:2px"><div class="ico" style="width:40px;height:40px;background:var(--card2)"><span class="g g-gear"></span></div><span class="lab" style="font-size:9px">Налашт.</span></div>
+        </div>
+        <div style="position:absolute;left:220px;top:160px;width:60px;height:42px;border-radius:14px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:16px"><i style="width:8px;height:12px;border-radius:4px;background:var(--bg)"></i><i style="width:8px;height:12px;border-radius:4px;background:var(--bg)"></i></div>
+        <div class="pdots" style="bottom:4px"><i></i><i class="on"></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>унікально, «іграшка»</em></span><span>Мінуси: <em>дрібніше, підписи 9 px</em></span></div>
+</section>
+</div>

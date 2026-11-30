@@ -1,0 +1,190 @@
+<title>Clawd OS сповіщення</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows the incoming permission request and the notification history at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+
+.sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted);z-index:3}
+.ttl{position:absolute;left:12px;top:22px;font-size:18px;font-weight:900}
+.btn{border-radius:12px;padding:8px 0;font-weight:900;font-size:13px;text-align:center}
+.yes{background:var(--accent);color:var(--bg)}.no{background:var(--card2);color:var(--ink)}.alw{background:var(--card);color:var(--muted);border:2px solid var(--card2)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--ink);background:var(--bg);border-radius:6px;padding:4px 6px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10px;font-weight:900;letter-spacing:.04em}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:8px;position:relative}
+.eye.w::after{content:"";position:absolute;width:30%;height:22%;border-radius:9px;background:#fff;top:18%;left:20%}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+/* blurred room behind */
+.room{position:absolute;inset:0;opacity:.35}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:#181825}
+.room .win{position:absolute;right:22px;top:30px;width:64px;height:54px;border-radius:10px;background:#11111b;border:4px solid var(--card2)}
+.room .body{position:absolute;left:112px;top:92px;width:96px;height:66px;border-radius:20px;background:var(--clawd)}
+/* list rows */
+.row{display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 10px}
+.row .d{width:8px;height:8px;border-radius:9px}
+.row b{font-size:12px;font-weight:900;display:block}
+.row span{font-size:10px;color:var(--muted);font-weight:800}
+.row time{font-size:10px;color:var(--muted);font-weight:800}
+.list{position:absolute;left:10px;right:10px;display:grid;gap:5px}
+.count{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--clawd);color:var(--bg);font-size:11px;font-weight:900;padding:0 5px}
+.bub{background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:11px;font-weight:800;max-width:220px}
+.bub small{display:block;font-size:9px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 3 · Сповіщення Claude Code</h1>
+  <p>Два стани: вхідний запит дозволу (з'являється поверх будь-якого екрана, пристрій сигналізує жовтим світлодіодом і звуком) та історія подій: «завершив задачу», «чекає на відповідь», «помилка», «ліміт 90%». Кнопка «Завжди» означає «дозволяти цю команду в цьому проєкті».</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Нижня шторка</h2>
+  <p>Шторка виїжджає знизу поверх затемненої кімнати, Clawd лишається видимим і дивиться на тебе. Історія — простий список карток з кольоровою крапкою стану.</p>
+  <div class="screens">
+    <div class="dev"><small>Запит дозволу</small>
+      <div class="scr">
+        <div class="room"><div class="floor"></div><div class="win"></div></div>
+        <div class="head" style="left:118px;top:24px;width:84px;height:58px;gap:24px"><i class="eye w" style="width:14px;height:20px"></i><i class="eye w" style="width:14px;height:20px"></i></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:146px;background:var(--card);border-radius:20px 20px 0 0;padding:12px;display:grid;gap:7px;align-content:start;box-shadow:0 -2px 0 var(--yellow)">
+          <div style="display:flex;justify-content:space-between"><span class="tag" style="color:var(--yellow)">ПИТАЄ ДОЗВІЛ</span><span class="tag" style="color:var(--muted)">api-server · 16:35</span></div>
+          <code>Bash: npm run migrate --force</code>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><div class="btn yes">Так</div><div class="btn alw">Завжди</div><div class="btn no">Ні</div></div>
+          <div style="font-size:10px;color:var(--muted);font-weight:800;text-align:center">ще 2 запити в черзі</div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Історія</small>
+      <div class="scr">
+        <div class="sb"><span>16:40</span><span>Очистити</span></div>
+        <div class="ttl">Події <span class="count">4</span></div>
+        <div class="list" style="top:52px">
+          <div class="row"><i class="d" style="background:var(--green)"></i><div><b>Задачу завершено</b><span>api-server · 4 файли, тести ок</span></div><time>16:38</time></div>
+          <div class="row"><i class="d" style="background:var(--yellow)"></i><div><b>Чекає на відповідь</b><span>web-app · «Який шрифт?»</span></div><time>16:21</time></div>
+          <div class="row"><i class="d" style="background:var(--red)"></i><div><b>Помилка збірки</b><span>web-app · tsc: 3 помилки</span></div><time>15:57</time></div>
+          <div class="row"><i class="d" style="background:var(--clawd)"></i><div><b>Ліміт 5 год: 80%</b><span>скидання о 19:46</span></div><time>15:40</time></div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>знайомий патерн, контекст не губиться</em></span><span>Мінуси: <em>команда в один рядок, довгі обрізаються</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Повноекранний діалог</h2>
+  <p>Запит займає весь екран: зверху маленький стривожений Clawd і назва проєкту, по центру повна команда у два-три рядки, внизу дві великі кнопки (зручно тиснути на резистивному тачі). «Завжди» — довгим натиском на «Так». Історія згрупована по проєктах.</p>
+  <div class="screens">
+    <div class="dev"><small>Запит дозволу</small>
+      <div class="scr">
+        <div class="head" style="left:12px;top:12px;width:48px;height:36px;gap:10px;border-radius:12px"><i class="eye w" style="width:8px;height:12px;border-radius:5px"></i><i class="eye w" style="width:8px;height:12px;border-radius:5px"></i></div>
+        <div style="position:absolute;left:70px;top:14px;display:grid;gap:1px"><span class="tag" style="color:var(--yellow)">МОЖНА ЗАПУСТИТИ?</span><b style="font-size:16px;font-weight:900">api-server</b></div>
+        <div style="position:absolute;left:12px;right:12px;top:60px;background:var(--card);border-radius:14px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.45">
+          <span style="color:var(--accent)">Bash</span><br>npm run migrate --force &amp;&amp; npm run seed -- --env=staging
+        </div>
+        <div style="position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="btn yes" style="padding:14px 0;font-size:15px">Так</div><div class="btn no" style="padding:14px 0;font-size:15px">Ні</div></div>
+        <div style="position:absolute;left:12px;right:12px;bottom:62px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">утримуй «Так» = дозволяти завжди</div>
+      </div></div>
+    <div class="dev"><small>Історія</small>
+      <div class="scr">
+        <div class="sb"><span>16:40</span><span>Події</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:26px;display:grid;gap:8px">
+          <div style="background:var(--card);border-radius:14px;padding:8px 10px;display:grid;gap:4px">
+            <div style="display:flex;justify-content:space-between"><b style="font-size:13px;font-weight:900">api-server</b><span class="tag" style="color:var(--green)">ГОТОВО</span></div>
+            <span style="font-size:11px;color:var(--muted);font-weight:800">16:38 задачу завершено · 16:35 дозволено migrate</span>
+          </div>
+          <div style="background:var(--card);border-radius:14px;padding:8px 10px;display:grid;gap:4px;box-shadow:inset 0 0 0 2px var(--yellow)">
+            <div style="display:flex;justify-content:space-between"><b style="font-size:13px;font-weight:900">web-app</b><span class="tag" style="color:var(--yellow)">ЧЕКАЄ</span></div>
+            <span style="font-size:11px;color:var(--muted);font-weight:800">16:21 питає: «Який шрифт для заголовків?»</span>
+            <span style="font-size:11px;color:var(--red);font-weight:800">15:57 помилка збірки · tsc: 3</span>
+          </div>
+          <div style="background:var(--card);border-radius:14px;padding:8px 10px;display:flex;justify-content:space-between"><b style="font-size:13px;font-weight:900">dotfiles</b><span class="tag" style="color:var(--muted)">НЕАКТИВНИЙ</span></div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>повна команда видна, великі кнопки</em></span><span>Мінуси: <em>повністю перекриває Clawd</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Банер зверху</h2>
+  <p>Ненав'язливо: банер спускається зверху, тап по ньому розгортає кнопки. Якщо проігнорувати, банер ховається в лічильник у статусбарі. Історія — хронологічна стрічка з вертикальною лінією часу.</p>
+  <div class="screens">
+    <div class="dev"><small>Запит дозволу (розгорнуто)</small>
+      <div class="scr">
+        <div class="room" style="opacity:.55"><div class="floor"></div><div class="win"></div><div class="body"></div></div>
+        <div style="position:absolute;left:8px;right:8px;top:8px;background:var(--card);border-radius:16px;padding:9px 10px;display:grid;gap:7px;border-left:4px solid var(--yellow)">
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="head" style="position:static;width:30px;height:22px;border-radius:7px;gap:6px"><i class="eye w" style="width:5px;height:8px;border-radius:3px"></i><i class="eye w" style="width:5px;height:8px;border-radius:3px"></i></div>
+            <div style="display:grid"><b style="font-size:12px;font-weight:900">Дозвіл · api-server</b><span style="font-size:10px;color:var(--muted);font-weight:800">щойно</span></div>
+          </div>
+          <code>Bash: npm run migrate --force</code>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><div class="btn yes" style="padding:6px 0">Так</div><div class="btn alw" style="padding:6px 0">Завжди</div><div class="btn no" style="padding:6px 0">Ні</div></div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Історія</small>
+      <div class="scr">
+        <div class="sb"><span>Сьогодні</span><span>16:40</span></div>
+        <div style="position:absolute;left:24px;top:30px;bottom:10px;width:2px;background:var(--card2)"></div>
+        <div style="position:absolute;left:14px;right:10px;top:28px;display:grid;gap:9px">
+          <div style="display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start"><i style="width:12px;height:12px;border-radius:9px;background:var(--green);margin:2px 0 0 4px;box-shadow:0 0 0 3px var(--bg)"></i><div><b style="font-size:12px;font-weight:900">16:38 · api-server готово</b><div style="font-size:10px;color:var(--muted);font-weight:800">4 файли змінено, тести ок</div></div></div>
+          <div style="display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start"><i style="width:12px;height:12px;border-radius:9px;background:var(--accent);margin:2px 0 0 4px;box-shadow:0 0 0 3px var(--bg)"></i><div><b style="font-size:12px;font-weight:900">16:35 · дозволено migrate</b><div style="font-size:10px;color:var(--muted);font-weight:800">з пристрою</div></div></div>
+          <div style="display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start"><i style="width:12px;height:12px;border-radius:9px;background:var(--yellow);margin:2px 0 0 4px;box-shadow:0 0 0 3px var(--bg)"></i><div><b style="font-size:12px;font-weight:900">16:21 · web-app питає</b><div style="font-size:10px;color:var(--muted);font-weight:800">«Який шрифт для заголовків?»</div></div></div>
+          <div style="display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start"><i style="width:12px;height:12px;border-radius:9px;background:var(--red);margin:2px 0 0 4px;box-shadow:0 0 0 3px var(--bg)"></i><div><b style="font-size:12px;font-weight:900">15:57 · помилка збірки</b><div style="font-size:10px;color:var(--muted);font-weight:800">web-app · tsc: 3 помилки</div></div></div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>не перериває, видно хронологію</em></span><span>Мінуси: <em>дрібні кнопки для резистивного тачу</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Clawd з табличкою</h2>
+  <p>Подія — це сцена в кімнаті: Clawd підбігає до тебе і тримає табличку з командою, кнопки — це «так»/«ні» лапками. Історія у вигляді чату: Clawd розповідає, що сталося, бульбашками.</p>
+  <div class="screens">
+    <div class="dev"><small>Запит дозволу</small>
+      <div class="scr">
+        <div style="position:absolute;left:0;right:0;bottom:0;height:60px;background:#181825"></div>
+        <div style="position:absolute;left:30px;right:30px;top:14px;background:#f5e0c3;color:#3b2a1e;border-radius:10px;padding:8px 10px;box-shadow:0 4px 0 #b9936b;display:grid;gap:3px">
+          <span style="font-size:10px;font-weight:900;color:#8a5a3a">api-server хоче запустити:</span>
+          <span style="font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700">npm run migrate --force</span>
+        </div>
+        <i style="position:absolute;left:100px;top:72px;width:6px;height:40px;background:#b9936b"></i><i style="position:absolute;left:214px;top:72px;width:6px;height:40px;background:#b9936b"></i>
+        <div class="head" style="left:110px;top:100px;width:100px;height:66px;border-radius:20px;gap:30px"><i class="eye w" style="width:15px;height:22px"></i><i class="eye w" style="width:15px;height:22px"></i></div>
+        <i style="position:absolute;left:94px;top:100px;width:16px;height:26px;border-radius:8px;background:var(--clawd)"></i><i style="position:absolute;left:210px;top:100px;width:16px;height:26px;border-radius:8px;background:var(--clawd)"></i>
+        <div class="btn yes" style="position:absolute;left:12px;bottom:12px;width:86px">Так</div>
+        <div class="btn alw" style="position:absolute;left:117px;bottom:12px;width:86px">Завжди</div>
+        <div class="btn no" style="position:absolute;right:12px;bottom:12px;width:86px">Ні</div>
+      </div></div>
+    <div class="dev"><small>Історія</small>
+      <div class="scr">
+        <div class="sb"><span>Що було сьогодні</span><span>16:40</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:26px;display:grid;gap:6px">
+          <div style="display:flex;gap:6px;align-items:flex-end"><div class="head" style="position:static;width:26px;height:20px;border-radius:7px;gap:5px;flex:none"><i class="eye h" style="width:6px;border-top-width:3px"></i><i class="eye h" style="width:6px;border-top-width:3px"></i></div><div class="bub"><small>16:38</small>api-server готовий! 4 файли, тести зелені</div></div>
+          <div style="display:flex;gap:6px;align-items:flex-end"><div class="head" style="position:static;width:26px;height:20px;border-radius:7px;gap:5px;flex:none"><i class="eye" style="width:5px;height:7px;border-radius:3px"></i><i class="eye" style="width:5px;height:7px;border-radius:3px"></i></div><div class="bub" style="box-shadow:inset 3px 0 0 var(--yellow)"><small>16:21</small>web-app питає, який шрифт для заголовків</div></div>
+          <div style="display:flex;gap:6px;align-items:flex-end"><div class="head" style="position:static;width:26px;height:20px;border-radius:7px;gap:5px;flex:none"><i class="eye" style="width:5px;height:3px;border-radius:2px"></i><i class="eye" style="width:5px;height:3px;border-radius:2px"></i></div><div class="bub" style="box-shadow:inset 3px 0 0 var(--red)"><small>15:57</small>Ой, збірка web-app впала: 3 помилки tsc</div></div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найбільше характеру, пасує до «Кімнати»</em></span><span>Мінуси: <em>менше тексту влазить у табличку</em></span></div>
+</section>
+</div>

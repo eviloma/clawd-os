@@ -1,0 +1,195 @@
+<title>Clawd OS годинник і погода</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows a cloudy day and a rainy evening at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --sky:#89dceb; --blue:#89b4fa; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:4}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}.dots i.on{width:18px;background:var(--clawd)}
+.gridbtn{position:absolute;right:8px;bottom:4px;width:24px;height:24px;border-radius:9px;background:var(--card);display:grid;grid-template-columns:repeat(2,5px);gap:3px;place-content:center;z-index:4}
+.gridbtn i{width:5px;height:5px;border-radius:2px;background:var(--clawd)}
+.time{font-weight:900;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:16px}
+.hr{display:grid;gap:2px;justify-items:center;font-size:11px;font-weight:800}
+.hr small{font-size:10px;color:var(--muted)}
+/* icons */
+.cloud{position:relative;width:34px;height:16px;border-radius:12px;background:var(--ink)}
+.cloud::before{content:"";position:absolute;left:7px;top:-9px;width:18px;height:18px;border-radius:20px;background:inherit}
+.sun{width:18px;height:18px;border-radius:20px;background:var(--yellow);box-shadow:0 0 0 4px #f9e2af44}
+.rain{display:flex;gap:4px;margin-top:3px;justify-content:center}.rain i{width:2px;height:7px;border-radius:2px;background:var(--blue);transform:skewX(-15deg)}
+.ic{display:grid;justify-items:center;transform:scale(.6);height:22px;align-content:center}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 4 · Годинник і погода</h1>
+  <p>Час синхронізується через NTP, погода з Open-Meteo (без ключа, місто задається при налаштуванні). Кожен варіант у двох станах: хмарний день і дощовий вечір. Цей екран також може бути «нічним годинником» з притлумленою яскравістю.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Великий час + погодинна смуга</h2>
+  <p>Класика: величезні цифри, дата, поточна погода праворуч, знизу картка з прогнозом на найближчі години. Видно з іншого кінця столу.</p>
+  <div class="screens">
+    <div class="dev"><small>Хмарний день</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:12px;top:14px;font-size:68px">13:42</div>
+        <div class="sub" style="position:absolute;left:14px;top:86px">Понеділок, 30 листопада</div>
+        <div style="position:absolute;right:14px;top:22px;display:grid;justify-items:end;gap:4px"><div class="cloud"></div><b style="font-size:22px;font-weight:900;margin-top:4px">3°</b><span class="sub" style="font-size:10px">Київ</span></div>
+        <div class="card" style="position:absolute;left:10px;right:10px;top:116px;height:84px;display:flex;justify-content:space-around;align-items:center">
+          <div class="hr"><small>14</small><div class="ic"><div class="cloud"></div></div>3°</div>
+          <div class="hr"><small>15</small><div class="ic"><div class="sun"></div></div>4°</div>
+          <div class="hr"><small>16</small><div class="ic"><div class="sun"></div></div>4°</div>
+          <div class="hr"><small>17</small><div class="ic"><div class="cloud"></div></div>2°</div>
+          <div class="hr"><small>18</small><div class="ic"><div class="cloud"></div><div class="rain"><i></i><i></i></div></div>1°</div>
+        </div>
+        <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Дощовий вечір</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:12px;top:14px;font-size:68px">19:05</div>
+        <div class="sub" style="position:absolute;left:14px;top:86px">Понеділок, 30 листопада</div>
+        <div style="position:absolute;right:14px;top:22px;display:grid;justify-items:end;gap:4px"><div class="cloud" style="background:var(--muted)"></div><div class="rain"><i></i><i></i><i></i></div><b style="font-size:22px;font-weight:900">1°</b></div>
+        <div class="card" style="position:absolute;left:10px;right:10px;top:116px;height:84px;display:flex;justify-content:space-around;align-items:center">
+          <div class="hr"><small>20</small><div class="ic"><div class="cloud" style="background:var(--muted)"></div><div class="rain"><i></i><i></i></div></div>1°</div>
+          <div class="hr"><small>21</small><div class="ic"><div class="cloud" style="background:var(--muted)"></div><div class="rain"><i></i><i></i></div></div>0°</div>
+          <div class="hr"><small>22</small><div class="ic"><div class="cloud" style="background:var(--muted)"></div></div>0°</div>
+          <div class="hr"><small>23</small><div class="ic"><div class="cloud" style="background:var(--muted)"></div></div>-1°</div>
+          <div class="hr"><small>00</small><div class="ic"><div class="cloud" style="background:var(--muted)"></div></div>-1°</div>
+        </div>
+        <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>максимально читабельно</em></span><span>Мінуси: <em>стандартно, без Clawd</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Вид з вікна</h2>
+  <p>Весь екран — небо за вікном: колір змінюється з часом доби, хмари пливуть, дощ падає анімацією. Час і температура лежать поверх неба. Продовжує «Кімнату Clawd».</p>
+  <div class="screens">
+    <div class="dev"><small>Хмарний день</small>
+      <div class="scr" style="background:linear-gradient(#5b7bb8,#89b4fa)">
+        <div class="cloud" style="position:absolute;left:30px;top:150px;transform:scale(2.2);background:#e6e9f5"></div>
+        <div class="cloud" style="position:absolute;left:210px;top:120px;transform:scale(1.6);background:#cfd6ee"></div>
+        <div class="sun" style="position:absolute;right:40px;top:40px;width:30px;height:30px"></div>
+        <div class="time" style="position:absolute;left:14px;top:16px;font-size:58px;color:#fff">13:42</div>
+        <div style="position:absolute;left:16px;top:78px;color:#fff;font-weight:900;font-size:14px">Пн, 30 лист · 3° хмарно</div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--card2)"></div>
+        <div class="dots" style="bottom:4px"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Дощовий вечір</small>
+      <div class="scr" style="background:linear-gradient(#11111b,#313244)">
+        <div class="cloud" style="position:absolute;left:40px;top:120px;transform:scale(2.4);background:#45475a"></div>
+        <div class="cloud" style="position:absolute;left:220px;top:96px;transform:scale(1.8);background:#585b70"></div>
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 14px,#89b4fa55 14px 15px);"></div>
+        <div class="time" style="position:absolute;left:14px;top:16px;font-size:58px">19:05</div>
+        <div style="position:absolute;left:16px;top:78px;font-weight:900;font-size:14px">Пн, 30 лист · 1° дощ</div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--card2)"></div>
+        <div class="dots" style="bottom:4px"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>атмосферно, живий екран</em></span><span>Мінуси: <em>прогнозу немає, градієнти треба малювати смугами</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Дві колонки + 5 днів</h2>
+  <p>Ліворуч час і дата, праворуч картка поточної погоди з відчувається/вітром. Знизу прогноз на 5 днів з мін/макс. Найбільше інформації.</p>
+  <div class="screens">
+    <div class="dev"><small>Хмарний день</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:12px;top:18px;font-size:50px">13:42</div>
+        <div class="sub" style="position:absolute;left:14px;top:72px">Пн, 30 листопада</div>
+        <div class="card" style="position:absolute;right:10px;top:12px;width:112px;height:92px;padding:8px 10px;display:grid;gap:2px;align-content:start">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:24px;font-weight:900">3°</b><div style="transform:scale(.8)"><div class="cloud"></div></div></div>
+          <span style="font-size:11px;font-weight:800">Хмарно</span>
+          <span style="font-size:10px;color:var(--muted);font-weight:800">відч. -1° · 4 м/с</span>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:114px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
+          <div class="card hr" style="padding:6px 0"><small>ВТ</small><div class="ic"><div class="sun"></div></div><span>5°</span><small>-1°</small></div>
+          <div class="card hr" style="padding:6px 0"><small>СР</small><div class="ic"><div class="cloud"></div></div><span>4°</span><small>0°</small></div>
+          <div class="card hr" style="padding:6px 0"><small>ЧТ</small><div class="ic"><div class="cloud"></div><div class="rain"><i></i><i></i></div></div><span>2°</span><small>-2°</small></div>
+          <div class="card hr" style="padding:6px 0"><small>ПТ</small><div class="ic"><div class="cloud"></div></div><span>0°</span><small>-4°</small></div>
+          <div class="card hr" style="padding:6px 0"><small>СБ</small><div class="ic"><div class="sun"></div></div><span>1°</span><small>-5°</small></div>
+        </div>
+        <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Дощовий вечір</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:12px;top:18px;font-size:50px">19:05</div>
+        <div class="sub" style="position:absolute;left:14px;top:72px">Пн, 30 листопада</div>
+        <div class="card" style="position:absolute;right:10px;top:12px;width:112px;height:92px;padding:8px 10px;display:grid;gap:2px;align-content:start;box-shadow:inset 0 0 0 2px var(--blue)">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:24px;font-weight:900">1°</b><div style="transform:scale(.8)"><div class="cloud" style="background:var(--muted)"></div><div class="rain"><i></i><i></i><i></i></div></div></div>
+          <span style="font-size:11px;font-weight:800">Дощ</span>
+          <span style="font-size:10px;color:var(--muted);font-weight:800">відч. -3° · 7 м/с</span>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:114px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
+          <div class="card hr" style="padding:6px 0"><small>ВТ</small><div class="ic"><div class="sun"></div></div><span>5°</span><small>-1°</small></div>
+          <div class="card hr" style="padding:6px 0"><small>СР</small><div class="ic"><div class="cloud"></div></div><span>4°</span><small>0°</small></div>
+          <div class="card hr" style="padding:6px 0"><small>ЧТ</small><div class="ic"><div class="cloud"></div><div class="rain"><i></i><i></i></div></div><span>2°</span><small>-2°</small></div>
+          <div class="card hr" style="padding:6px 0"><small>ПТ</small><div class="ic"><div class="cloud"></div></div><span>0°</span><small>-4°</small></div>
+          <div class="card hr" style="padding:6px 0"><small>СБ</small><div class="ic"><div class="sun"></div></div><span>1°</span><small>-5°</small></div>
+        </div>
+        <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>прогноз на тиждень</em></span><span>Мінуси: <em>дрібні цифри, щільно</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Clawd-синоптик</h2>
+  <p>Clawd одягається за погодою (шарф у мороз, парасолька в дощ, окуляри в сонце) і дає коротку пораду. Час великий ліворуч, температура і прогноз «далі» праворуч.</p>
+  <div class="screens">
+    <div class="dev"><small>Хмарний день</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:12px;top:14px;font-size:54px">13:42</div>
+        <div class="sub" style="position:absolute;left:14px;top:72px">Пн, 30 листопада</div>
+        <div style="position:absolute;right:14px;top:20px;text-align:right"><b style="font-size:30px;font-weight:900">3°</b><div class="sub">хмарно</div><div class="sub" style="font-size:10px">далі: сонце, 4°</div></div>
+        <div class="head" style="left:28px;top:112px;width:86px;height:58px;gap:24px;border-radius:18px"><i class="eye" style="width:12px;height:17px"></i><i class="eye" style="width:12px;height:17px"></i></div>
+        <div style="position:absolute;left:22px;top:160px;width:98px;height:12px;border-radius:6px;background:var(--accent)"></div>
+        <div style="position:absolute;left:92px;top:166px;width:12px;height:24px;border-radius:4px;background:var(--accent)"></div>
+        <div class="card" style="position:absolute;left:134px;right:12px;top:118px;padding:8px 10px;font-size:12px;font-weight:800;border-radius:14px 14px 14px 4px">Прохолодно. Шарф не завадить!</div>
+        <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Дощовий вечір</small>
+      <div class="scr">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 16px,#89b4fa33 16px 17px);"></div>
+        <div class="time" style="position:absolute;left:12px;top:14px;font-size:54px">19:05</div>
+        <div class="sub" style="position:absolute;left:14px;top:72px">Пн, 30 листопада</div>
+        <div style="position:absolute;right:14px;top:20px;text-align:right"><b style="font-size:30px;font-weight:900">1°</b><div class="sub">дощ</div><div class="sub" style="font-size:10px">до 22:00</div></div>
+        <div style="position:absolute;left:20px;top:100px;width:104px;height:52px;border-radius:52px 52px 0 0;background:var(--blue)"></div>
+        <div style="position:absolute;left:70px;top:150px;width:4px;height:30px;background:var(--muted)"></div>
+        <div class="head" style="left:30px;top:146px;width:84px;height:50px;gap:24px;border-radius:16px"><i class="eye" style="width:12px;height:6px;border-radius:3px"></i><i class="eye" style="width:12px;height:6px;border-radius:3px"></i></div>
+        <div class="card" style="position:absolute;left:134px;right:12px;top:118px;padding:8px 10px;font-size:12px;font-weight:800;border-radius:14px 14px 14px 4px">Дощ до 22:00. Парасолька обов'язкова.</div>
+        <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>характер + практична порада</em></span><span>Мінуси: <em>прогноз лише «далі», потрібні спрайти одягу</em></span></div>
+</section>
+</div>

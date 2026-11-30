@@ -1,0 +1,148 @@
+<title>Clawd OS фоторамка</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Caveat:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows a photo being viewed and a second state at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif; --hand:'Caveat','Nunito',cursive;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+/* placeholder "photos": painted scenes standing in for the recipient's real photos */
+.ph-mount{background:linear-gradient(#f5a97f 0%,#f9e2af 38%,transparent 38%),linear-gradient(160deg,transparent 52%,#45475a 52%,#45475a 70%,transparent 70%),linear-gradient(200deg,transparent 46%,#585b70 46%),#313244;position:relative}
+.ph-mount::after{content:"";position:absolute;width:12%;aspect-ratio:1;border-radius:50%;background:#fff6;left:68%;top:12%}
+.ph-sea{background:linear-gradient(#89b4fa 0 45%,#74c7ec 45% 70%,#f9e2af 70%)}
+.ph-city{background:linear-gradient(#1e1e2e 0 55%,transparent 55%),repeating-linear-gradient(90deg,#45475a 0 18px,#313244 18px 30px,#585b70 30px 42px);position:relative}
+.ph-city::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 25%,#f9e2af 0 6%,transparent 7%)}
+.ph-forest{background:linear-gradient(#a6e3a1 0 30%,transparent 30%),repeating-linear-gradient(90deg,#40a02b 0 14px,#2d5a3a 14px 28px)}
+.cap{font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000a}
+.head{position:absolute;border-radius:14px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:5px}
+.eye.h{background:none;height:0!important;border-top:4px solid var(--bg);border-radius:20px 20px 0 0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.pd{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+.pd i{width:5px;height:5px;border-radius:5px;background:#fff6}.pd i.on{width:14px;background:#fff}
+.ex{position:absolute;right:6px;top:6px;font-size:9px;font-weight:900;color:#fff;background:#0006;border-radius:6px;padding:1px 5px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 17 · Фоторамка</h1>
+  <p>Фото зберігаються на SD-картці, додаються з телефону через clawd.local (пристрій сам зменшує їх до 320×240). Слайд-шоу міняє фото кожні N секунд, тап — пауза, свайп — наступне. Замість справжніх фото тут намальовані сцени-приклади.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Повноекранне слайд-шоу</h2>
+  <p>Фото на весь екран, підпис і дата знизу на напівпрозорій смузі, крапки прогресу. Тап показує панель: пауза, сітка всіх фото, видалити.</p>
+  <div class="screens">
+    <div class="dev"><small>Перегляд</small>
+      <div class="scr ph-mount">
+        <span class="ex">приклад</span>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,#000a);padding:0 12px;display:flex;align-items:center"><span class="cap">Карпати · серпень 2025</span></div>
+        <div class="pd"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Панель після тапу</small>
+      <div class="scr ph-mount">
+        <div style="position:absolute;inset:0;background:#0007"></div>
+        <div style="position:absolute;left:0;right:0;top:0;height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:12px;font-weight:900"><span>2 / 24</span><span>кожні 30 с</span></div>
+        <div style="position:absolute;left:40px;right:40px;top:96px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div style="height:48px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:13px">‖ Пауза</div>
+          <div style="height:48px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:13px">▦ Усі</div>
+          <div style="height:48px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:13px;color:var(--red)">Видалити</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>фото на максимум</em></span><span>Мінуси: <em>немає Clawd, звичайна фоторамка</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Картина в кімнаті</h2>
+  <p>Фото висить у великій рамці на стіні кімнати, Clawd сидить на дивані і дивиться, іноді коментує («Яке море!»). Тап по рамці — фото на весь екран.</p>
+  <div class="screens">
+    <div class="dev"><small>Кімната</small>
+      <div class="scr">
+        <div class="floor" style="height:64px"></div>
+        <div class="ph-sea" style="position:absolute;left:60px;top:16px;width:200px;height:120px;box-shadow:0 0 0 6px #8a5a3a,0 0 0 8px #5c3b26"></div>
+        <div style="position:absolute;left:30px;top:170px;width:110px;height:30px;border-radius:12px 12px 4px 4px;background:var(--card2)"></div>
+        <div class="head" style="left:58px;top:136px;width:58px;height:42px;border-radius:14px;gap:15px"><i class="eye h" style="width:10px"></i><i class="eye h" style="width:10px"></i></div>
+        <div style="position:absolute;left:130px;top:150px;background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:11px;font-weight:800">Яке море! Хочу туди.</div>
+        <div style="position:absolute;right:10px;bottom:10px;font-size:10px;font-weight:800;color:var(--muted)">Одеса · 2024</div>
+      </div></div>
+    <div class="dev"><small>Наступне фото</small>
+      <div class="scr">
+        <div class="floor" style="height:64px"></div>
+        <div class="ph-city" style="position:absolute;left:60px;top:16px;width:200px;height:120px;box-shadow:0 0 0 6px #8a5a3a,0 0 0 8px #5c3b26"></div>
+        <div style="position:absolute;left:30px;top:170px;width:110px;height:30px;border-radius:12px 12px 4px 4px;background:var(--card2)"></div>
+        <div class="head" style="left:58px;top:136px;width:58px;height:42px;border-radius:14px;gap:15px"><i class="eye" style="width:9px;height:13px"></i><i class="eye" style="width:9px;height:13px"></i></div>
+        <div style="position:absolute;left:130px;top:150px;background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:11px;font-weight:800">О, нічне місто.</div>
+        <div style="position:absolute;right:10px;bottom:10px;font-size:10px;font-weight:800;color:var(--muted)">Львів · 2023</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>фото стають частиною світу Clawd</em></span><span>Мінуси: <em>фото менше (200×120)</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Полароїди</h2>
+  <p>Фото у білій рамці полароїда з рукописним підписом, трохи нахилене; позаду видно стос наступних. Свайп «скидає» верхнє фото. Тепло і по-подарунковому.</p>
+  <div class="screens">
+    <div class="dev"><small>Стос</small>
+      <div class="scr">
+        <div style="position:absolute;left:78px;top:18px;width:164px;height:196px;background:#eff1f5;border-radius:3px;transform:rotate(6deg);box-shadow:0 4px 10px #0006"></div>
+        <div style="position:absolute;left:78px;top:18px;width:164px;height:196px;background:#eff1f5;border-radius:3px;transform:rotate(-4deg);box-shadow:0 4px 10px #0006;padding:10px 10px 0;box-sizing:border-box">
+          <div class="ph-forest" style="width:100%;height:136px"></div>
+          <div style="font-family:var(--hand);font-size:20px;font-weight:700;color:#4c4f69;text-align:center;margin-top:6px">похід, жовтень</div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Скидання свайпом</small>
+      <div class="scr">
+        <div style="position:absolute;left:78px;top:18px;width:164px;height:196px;background:#eff1f5;border-radius:3px;transform:rotate(6deg);box-shadow:0 4px 10px #0006;padding:10px 10px 0;box-sizing:border-box">
+          <div class="ph-sea" style="width:100%;height:136px"></div>
+          <div style="font-family:var(--hand);font-size:20px;font-weight:700;color:#4c4f69;text-align:center;margin-top:6px">море!!</div>
+        </div>
+        <div style="position:absolute;left:230px;top:40px;width:164px;height:196px;background:#eff1f5;border-radius:3px;transform:rotate(24deg);box-shadow:0 4px 10px #0006;padding:10px 10px 0;box-sizing:border-box;opacity:.85">
+          <div class="ph-forest" style="width:100%;height:136px"></div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найтепліше, рукописні підписи</em></span><span>Мінуси: <em>фото ~144×136, підписи треба вводити з телефону</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Фото + годинник</h2>
+  <p>Фото фоном на весь екран, поверх великий час, дата і погода, як заставка на телефоні. Подвійна користь: рамка і годинник одночасно. Вночі фото притемнюється.</p>
+  <div class="screens">
+    <div class="dev"><small>День</small>
+      <div class="scr ph-mount">
+        <div style="position:absolute;inset:0;background:linear-gradient(#0000 40%,#0009)"></div>
+        <div style="position:absolute;left:14px;bottom:30px;color:#fff;text-shadow:0 2px 6px #000a"><div style="font-size:52px;font-weight:900;line-height:1;letter-spacing:-2px">13:42</div><div style="font-size:13px;font-weight:800">Пн, 30 листопада · 3° хмарно</div></div>
+        <div style="position:absolute;right:12px;bottom:12px" class="cap">Карпати · 2025</div>
+      </div></div>
+    <div class="dev"><small>Ніч</small>
+      <div class="scr ph-city">
+        <div style="position:absolute;inset:0;background:#000a"></div>
+        <div style="position:absolute;left:0;right:0;top:70px;text-align:center;color:#cdd6f4"><div style="font-size:60px;font-weight:900;line-height:1;letter-spacing:-2px;opacity:.85">23:18</div><div style="font-size:12px;font-weight:800;color:var(--muted)">-1° · будильник 7:30</div></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>і рамка, і годинник, гарно стоїть на столі</em></span><span>Мінуси: <em>дублює екран годинника</em></span></div>
+</section>
+</div>

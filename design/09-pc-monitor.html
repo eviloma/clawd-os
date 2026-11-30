@@ -1,0 +1,203 @@
+<title>Clawd OS монітор ПК</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows idle PC and PC under heavy load at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;inset:0 0 auto;height:22px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted)}
+.dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}.dots i.on{width:18px;background:var(--clawd)}
+.card{background:var(--card);border-radius:14px;padding:8px 10px;display:grid;gap:4px;align-content:start}
+.k{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.05em;display:flex;justify-content:space-between}
+.v{font-size:22px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.v small{font-size:11px;color:var(--muted);font-weight:800}
+.track{height:7px;border-radius:6px;background:var(--bg)}.track b{display:block;height:100%;border-radius:6px}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 9 · Монітор ПК</h1>
+  <p>ПК-міст раз на секунду надсилає: завантаження CPU, GPU, RAM, температури, мережу і найважчий процес. Кожен варіант у двох станах: ПК відпочиває і йде важка збірка або гра.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Чотири картки</h2>
+  <p>Сітка 2×2: CPU, GPU, RAM, мережа. Велике число, смуга і дрібна деталь (температура, частота, швидкість). Колір смуги змінюється від зеленого до червоного.</p>
+  <div class="screens">
+    <div class="dev"><small>Спокій</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК · DESKTOP-K7</span><span>16:34</span></div>
+        <div style="position:absolute;left:8px;right:8px;top:24px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="card"><div class="k"><span>CPU</span><span>48°</span></div><div class="v">12<small>%</small></div><div class="track"><b style="width:12%;background:var(--green)"></b></div></div>
+          <div class="card"><div class="k"><span>GPU</span><span>41°</span></div><div class="v">4<small>%</small></div><div class="track"><b style="width:4%;background:var(--green)"></b></div></div>
+          <div class="card"><div class="k"><span>RAM</span><span>32 ГБ</span></div><div class="v">11.4<small> ГБ</small></div><div class="track"><b style="width:36%;background:var(--accent)"></b></div></div>
+          <div class="card"><div class="k"><span>МЕРЕЖА</span><span>↓ ↑</span></div><div class="v" style="font-size:16px">1.2 <small>МБ/с</small></div><div style="font-size:10px;color:var(--muted);font-weight:800">↑ 84 КБ/с</div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+    <div class="dev"><small>Важка збірка</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК · cargo build</span><span>16:41</span></div>
+        <div style="position:absolute;left:8px;right:8px;top:24px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="card" style="box-shadow:inset 0 0 0 2px var(--red)"><div class="k"><span>CPU</span><span style="color:var(--red)">87°</span></div><div class="v" style="color:var(--red)">96<small>%</small></div><div class="track"><b style="width:96%;background:var(--red)"></b></div></div>
+          <div class="card"><div class="k"><span>GPU</span><span>44°</span></div><div class="v">9<small>%</small></div><div class="track"><b style="width:9%;background:var(--green)"></b></div></div>
+          <div class="card"><div class="k"><span>RAM</span><span>32 ГБ</span></div><div class="v" style="color:var(--yellow)">27.1<small> ГБ</small></div><div class="track"><b style="width:85%;background:var(--yellow)"></b></div></div>
+          <div class="card"><div class="k"><span>МЕРЕЖА</span><span>↓ ↑</span></div><div class="v" style="font-size:16px">34 <small>МБ/с</small></div><div style="font-size:10px;color:var(--muted);font-weight:800">↑ 120 КБ/с</div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>усе важливе одразу, легко читати</em></span><span>Мінуси: <em>немає історії</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Кільця CPU і GPU</h2>
+  <p>Два великі кільця з відсотком і температурою, під ними смуга RAM і рядок «найважчий процес». Гарно виглядає здалеку.</p>
+  <div class="screens">
+    <div class="dev"><small>Спокій</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК</span><span>16:34</span></div>
+        <svg style="position:absolute;left:16px;top:24px" width="290" height="120" viewBox="0 0 290 120">
+          <circle cx="70" cy="60" r="48" fill="none" stroke="#313244" stroke-width="12"/>
+          <circle cx="70" cy="60" r="48" fill="none" stroke="#a6e3a1" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="12 100" transform="rotate(-90 70 60)"/>
+          <text x="70" y="60" text-anchor="middle" fill="#cdd6f4" font-family="Nunito" font-weight="900" font-size="24">12%</text>
+          <text x="70" y="78" text-anchor="middle" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="11">CPU · 48°</text>
+          <circle cx="220" cy="60" r="48" fill="none" stroke="#313244" stroke-width="12"/>
+          <circle cx="220" cy="60" r="48" fill="none" stroke="#a6e3a1" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="4 100" transform="rotate(-90 220 60)"/>
+          <text x="220" y="60" text-anchor="middle" fill="#cdd6f4" font-family="Nunito" font-weight="900" font-size="24">4%</text>
+          <text x="220" y="78" text-anchor="middle" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="11">GPU · 41°</text>
+        </svg>
+        <div class="card" style="position:absolute;left:10px;right:10px;top:150px"><div class="k"><span>RAM 11.4 / 32 ГБ</span><span>найважче: Chrome</span></div><div class="track"><b style="width:36%;background:var(--accent)"></b></div></div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+    <div class="dev"><small>Гра</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК</span><span>21:12</span></div>
+        <svg style="position:absolute;left:16px;top:24px" width="290" height="120" viewBox="0 0 290 120">
+          <circle cx="70" cy="60" r="48" fill="none" stroke="#313244" stroke-width="12"/>
+          <circle cx="70" cy="60" r="48" fill="none" stroke="#f9e2af" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="58 100" transform="rotate(-90 70 60)"/>
+          <text x="70" y="60" text-anchor="middle" fill="#cdd6f4" font-family="Nunito" font-weight="900" font-size="24">58%</text>
+          <text x="70" y="78" text-anchor="middle" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="11">CPU · 71°</text>
+          <circle cx="220" cy="60" r="48" fill="none" stroke="#313244" stroke-width="12"/>
+          <circle cx="220" cy="60" r="48" fill="none" stroke="#f38ba8" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="98 100" transform="rotate(-90 220 60)"/>
+          <text x="220" y="60" text-anchor="middle" fill="#f38ba8" font-family="Nunito" font-weight="900" font-size="24">98%</text>
+          <text x="220" y="78" text-anchor="middle" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="11">GPU · 79°</text>
+        </svg>
+        <div class="card" style="position:absolute;left:10px;right:10px;top:150px"><div class="k"><span>RAM 19.8 / 32 ГБ</span><span>найважче: Cyberpunk</span></div><div class="track"><b style="width:62%;background:var(--accent)"></b></div></div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>ефектно, видно здалеку</em></span><span>Мінуси: <em>мережі немає, кільця дорожчі в рендері</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Живі графіки</h2>
+  <p>Графіки за останні 60 секунд: CPU і RAM лініями з заливкою, GPU третьою тонкою лінією. Праворуч поточні значення. Для тих, хто любить бачити піки.</p>
+  <div class="screens">
+    <div class="dev"><small>Спокій</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК · 60 с</span><span>16:34</span></div>
+        <svg style="position:absolute;left:8px;top:28px" width="216" height="170" viewBox="0 0 216 170">
+          <rect x="0" y="0" width="216" height="170" rx="12" fill="#313244"/>
+          <line x1="8" y1="42" x2="208" y2="42" stroke="#45475a" stroke-dasharray="2 4"/><line x1="8" y1="85" x2="208" y2="85" stroke="#45475a" stroke-dasharray="2 4"/><line x1="8" y1="128" x2="208" y2="128" stroke="#45475a" stroke-dasharray="2 4"/>
+          <path d="M8 104 L30 102 L52 104 L74 103 L96 104 L118 103 L140 104 L162 104 L184 104 L208 104 L208 162 L8 162 Z" fill="#cba6f7" opacity=".18"/>
+          <path d="M8 104 L30 102 L52 104 L74 103 L96 104 L118 103 L140 104 L162 104 L184 104 L208 104" fill="none" stroke="#cba6f7" stroke-width="2"/>
+          <path d="M8 150 L30 146 L52 140 L74 152 L96 148 L118 120 L140 146 L162 150 L184 144 L208 147 L208 162 L8 162 Z" fill="#d97757" opacity=".25"/>
+          <path d="M8 150 L30 146 L52 140 L74 152 L96 148 L118 120 L140 146 L162 150 L184 144 L208 147" fill="none" stroke="#d97757" stroke-width="2.5"/>
+          <path d="M8 158 L208 157" fill="none" stroke="#94e2d5" stroke-width="1.5"/>
+        </svg>
+        <div style="position:absolute;left:232px;right:10px;top:30px;display:grid;gap:10px">
+          <div><div class="k"><span style="color:var(--clawd)">CPU</span></div><div class="v">12%</div></div>
+          <div><div class="k"><span style="color:var(--accent)">RAM</span></div><div class="v">36%</div></div>
+          <div><div class="k"><span style="color:var(--teal)">GPU</span></div><div class="v">4%</div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+    <div class="dev"><small>Важка збірка</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК · 60 с</span><span>16:41</span></div>
+        <svg style="position:absolute;left:8px;top:28px" width="216" height="170" viewBox="0 0 216 170">
+          <rect x="0" y="0" width="216" height="170" rx="12" fill="#313244"/>
+          <line x1="8" y1="42" x2="208" y2="42" stroke="#45475a" stroke-dasharray="2 4"/><line x1="8" y1="85" x2="208" y2="85" stroke="#45475a" stroke-dasharray="2 4"/><line x1="8" y1="128" x2="208" y2="128" stroke="#45475a" stroke-dasharray="2 4"/>
+          <path d="M8 104 L30 98 L52 80 L74 60 L96 46 L118 38 L140 34 L162 32 L184 30 L208 30 L208 162 L8 162 Z" fill="#cba6f7" opacity=".18"/>
+          <path d="M8 104 L30 98 L52 80 L74 60 L96 46 L118 38 L140 34 L162 32 L184 30 L208 30" fill="none" stroke="#cba6f7" stroke-width="2"/>
+          <path d="M8 150 L30 40 L52 14 L74 12 L96 16 L118 12 L140 14 L162 12 L184 14 L208 13 L208 162 L8 162 Z" fill="#f38ba8" opacity=".25"/>
+          <path d="M8 150 L30 40 L52 14 L74 12 L96 16 L118 12 L140 14 L162 12 L184 14 L208 13" fill="none" stroke="#f38ba8" stroke-width="2.5"/>
+          <path d="M8 158 L208 152" fill="none" stroke="#94e2d5" stroke-width="1.5"/>
+        </svg>
+        <div style="position:absolute;left:232px;right:10px;top:30px;display:grid;gap:10px">
+          <div><div class="k"><span style="color:var(--red)">CPU</span></div><div class="v" style="color:var(--red)">96%</div></div>
+          <div><div class="k"><span style="color:var(--accent)">RAM</span></div><div class="v">85%</div></div>
+          <div><div class="k"><span style="color:var(--teal)">GPU</span></div><div class="v">9%</div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>видно історію і піки</em></span><span>Мінуси: <em>немає температур і процесу</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Clawd біля системника</h2>
+  <p>Clawd стоїть біля корпусу ПК з вентилятором: у спокої дрімає, під навантаженням вентилятор крутиться швидше, Clawd обмахується і пітніє. Праворуч три ключові числа.</p>
+  <div class="screens">
+    <div class="dev"><small>Спокій</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК</span><span>16:34</span></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:48px;background:#181825"></div>
+        <div style="position:absolute;left:96px;top:70px;width:66px;height:124px;border-radius:8px;background:var(--card2)"><div style="position:absolute;left:13px;top:16px;width:40px;height:40px;border-radius:40px;border:4px dashed var(--muted);box-sizing:border-box"></div><i style="position:absolute;left:12px;top:72px;width:6px;height:6px;border-radius:6px;background:var(--green)"></i></div>
+        <div class="head" style="left:14px;top:130px;width:70px;height:50px;border-radius:16px;gap:18px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:54px;top:110px;font-size:13px;font-weight:900;color:var(--muted)">z z</div>
+        <div style="position:absolute;left:178px;right:10px;top:30px;display:grid;gap:7px">
+          <div class="card"><div class="k"><span>CPU</span><span>48°</span></div><div class="v">12%</div></div>
+          <div class="card"><div class="k"><span>GPU</span><span>41°</span></div><div class="v">4%</div></div>
+          <div class="card"><div class="k"><span>RAM</span></div><div class="v">36%</div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+    <div class="dev"><small>Важка збірка</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК · cargo build</span><span>16:41</span></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:48px;background:#181825"></div>
+        <div style="position:absolute;left:96px;top:70px;width:66px;height:124px;border-radius:8px;background:var(--card2);box-shadow:0 0 18px #f38ba855"><div style="position:absolute;left:13px;top:16px;width:40px;height:40px;border-radius:40px;border:4px dotted var(--red);box-sizing:border-box"></div><i style="position:absolute;left:12px;top:72px;width:6px;height:6px;border-radius:6px;background:var(--red)"></i></div>
+        <div style="position:absolute;left:166px;top:84px;font-size:14px;font-weight:900;color:var(--red)">~</div><div style="position:absolute;left:170px;top:100px;font-size:14px;font-weight:900;color:var(--red)">~</div>
+        <div class="head" style="left:14px;top:130px;width:70px;height:50px;border-radius:16px;gap:18px"><i class="eye" style="width:10px;height:4px;border-radius:2px"></i><i class="eye" style="width:10px;height:4px;border-radius:2px"></i></div>
+        <div style="position:absolute;left:78px;top:124px;width:7px;height:10px;border-radius:50% 50% 50% 0;background:#89dceb;transform:rotate(-45deg)"></div>
+        <div style="position:absolute;left:8px;top:112px;width:12px;height:28px;border-radius:6px;background:var(--clawd);transform:rotate(-35deg)"></div>
+        <div style="position:absolute;left:178px;right:10px;top:30px;display:grid;gap:7px">
+          <div class="card" style="box-shadow:inset 0 0 0 2px var(--red)"><div class="k"><span>CPU</span><span style="color:var(--red)">87°</span></div><div class="v" style="color:var(--red)">96%</div></div>
+          <div class="card"><div class="k"><span>GPU</span><span>44°</span></div><div class="v">9%</div></div>
+          <div class="card"><div class="k"><span>RAM</span></div><div class="v" style="color:var(--yellow)">85%</div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>у стилі інших екранів, стан видно без цифр</em></span><span>Мінуси: <em>менше даних (без мережі)</em></span></div>
+</section>
+</div>

@@ -1,0 +1,214 @@
+<title>Clawd OS ліміти Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant, each shows the screen in normal and near-limit state at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --mint:#a6e3a1; --amber:#f9e2af; --rose:#f38ba8; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted)}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}.dots i.on{width:18px;background:var(--clawd)}
+.gridbtn{position:absolute;right:8px;bottom:4px;width:24px;height:24px;border-radius:9px;background:var(--card);display:grid;grid-template-columns:repeat(2,5px);gap:3px;place-content:center}
+.gridbtn i{width:5px;height:5px;border-radius:2px;background:var(--clawd)}
+.ttl{position:absolute;left:12px;top:22px;font-size:18px;font-weight:900}
+.mini{position:absolute;width:40px;height:30px;border-radius:10px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:9px}
+.mini i{width:6px;height:9px;border-radius:4px;background:var(--bg)}
+.mini.sad i{height:3px;border-radius:2px;transform:rotate(-12deg)}.mini.sad i+i{transform:rotate(12deg)}
+.mini.sweat::after{content:"";position:absolute;right:-3px;top:-2px;width:7px;height:9px;border-radius:50% 50% 50% 0;background:#89dceb;transform:rotate(-45deg)}
+.card{position:absolute;background:var(--card);border-radius:16px;padding:8px 12px;display:grid;gap:5px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800}
+.lbl b{font-size:16px;font-weight:900}
+.track{height:10px;border-radius:9px;background:var(--bg);position:relative}
+.track b{display:block;height:100%;border-radius:9px}
+.track .pace{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink);border-radius:2px}
+.sub{font-size:11px;font-weight:800;color:var(--muted)}
+.big{font-weight:900;line-height:1}
+.pill{display:inline-block;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:900}
+.ok{background:#2c3b2f;color:var(--mint)}.warn{background:#3d3628;color:var(--amber)}.bad{background:#3e2733;color:var(--rose)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 2 · Ліміти Claude</h1>
+  <p>Дані з ПК-моста: використання 5-годинного вікна і 7-денного ліміту у відсотках, час скидання, темп. Кожен варіант показано у двох станах: звичайний день і «майже вичерпано». Маленький Clawd у кутку реагує на рівень ліміту.</p>
+</header>
+
+<!-- V1 bars -->
+<section class="opt">
+  <h2><b>1</b> Дві смуги + темп</h2>
+  <p>Розвиток того, що на фото: дві картки зі смугами. Біла риска на смузі показує «рівномірний темп»: якщо заливка правіше за риску, ти витрачаєш швидше, ніж треба.</p>
+  <div class="screens">
+    <div class="dev"><small>Звичайно</small>
+      <div class="scr">
+        <div class="sb"><span>Пн, 30 листопада</span><span>16:34</span></div>
+        <div class="ttl">Ліміти Claude</div>
+        <div class="mini" style="right:12px;top:24px"><i></i><i></i></div>
+        <div class="card" style="left:12px;right:12px;top:60px"><div class="lbl"><span>5 годин</span><b>37%</b></div><div class="track"><b style="width:37%;background:var(--clawd)"></b><i class="pace" style="left:36%"></i></div><div class="sub">скидання о 19:46 · через 3 год 12 хв</div></div>
+        <div class="card" style="left:12px;right:12px;top:136px"><div class="lbl"><span>7 днів</span><b>7%</b></div><div class="track"><b style="width:7%;background:var(--accent)"></b><i class="pace" style="left:14%"></i></div><div class="sub">скидання в чт о 09:00</div></div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Майже вичерпано</small>
+      <div class="scr">
+        <div class="sb"><span>Пн, 30 листопада</span><span>18:58</span></div>
+        <div class="ttl">Ліміти Claude</div>
+        <div class="mini sad sweat" style="right:12px;top:24px"><i></i><i></i></div>
+        <div class="card" style="left:12px;right:12px;top:60px;box-shadow:inset 0 0 0 2px var(--rose)"><div class="lbl"><span>5 годин</span><b style="color:var(--rose)">92%</b></div><div class="track"><b style="width:92%;background:var(--rose)"></b><i class="pace" style="left:84%"></i></div><div class="sub">скидання о 19:46 · через 48 хв</div></div>
+        <div class="card" style="left:12px;right:12px;top:136px"><div class="lbl"><span>7 днів</span><b style="color:var(--amber)">64%</b></div><div class="track"><b style="width:64%;background:var(--amber)"></b><i class="pace" style="left:14%"></i></div><div class="sub">скидання в чт о 09:00</div></div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>знайомо, точно, легко читається</em></span><span>Мінуси: <em>найменш «іграшковий»</em></span></div>
+</section>
+
+<!-- V2 rings -->
+<section class="opt">
+  <h2><b>2</b> Кільця</h2>
+  <p>Два концентричні кільця: зовнішнє 5 годин, внутрішнє 7 днів, у центрі відсоток 5H. Праворуч легенда і час скидання. Схоже на кільця активності в годиннику.</p>
+  <div class="screens">
+    <div class="dev"><small>Звичайно</small>
+      <div class="scr">
+        <div class="sb"><span>Ліміти Claude</span><span>16:34</span></div>
+        <svg style="position:absolute;left:14px;top:30px" width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="72" fill="none" stroke="#313244" stroke-width="16"/>
+          <circle cx="85" cy="85" r="72" fill="none" stroke="#d97757" stroke-width="16" stroke-linecap="round" stroke-dasharray="167 453" transform="rotate(-90 85 85)"/>
+          <circle cx="85" cy="85" r="50" fill="none" stroke="#313244" stroke-width="16"/>
+          <circle cx="85" cy="85" r="50" fill="none" stroke="#cba6f7" stroke-width="16" stroke-linecap="round" stroke-dasharray="22 314" transform="rotate(-90 85 85)"/>
+          <text x="85" y="92" text-anchor="middle" fill="#cdd6f4" font-family="Nunito" font-weight="900" font-size="26">37%</text>
+        </svg>
+        <div style="position:absolute;left:196px;top:42px;display:grid;gap:12px;width:114px">
+          <div><span class="pill" style="background:var(--clawd);color:#1e1e2e">5 год</span><div class="big" style="font-size:20px;margin-top:3px">37%</div><div class="sub">через 3:12</div></div>
+          <div><span class="pill" style="background:var(--accent);color:#1e1e2e">7 днів</span><div class="big" style="font-size:20px;margin-top:3px">7%</div><div class="sub">чт 09:00</div></div>
+        </div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Майже вичерпано</small>
+      <div class="scr">
+        <div class="sb"><span>Ліміти Claude</span><span>18:58</span></div>
+        <svg style="position:absolute;left:14px;top:30px" width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="72" fill="none" stroke="#313244" stroke-width="16"/>
+          <circle cx="85" cy="85" r="72" fill="none" stroke="#f38ba8" stroke-width="16" stroke-linecap="round" stroke-dasharray="416 453" transform="rotate(-90 85 85)"/>
+          <circle cx="85" cy="85" r="50" fill="none" stroke="#313244" stroke-width="16"/>
+          <circle cx="85" cy="85" r="50" fill="none" stroke="#f9e2af" stroke-width="16" stroke-linecap="round" stroke-dasharray="201 314" transform="rotate(-90 85 85)"/>
+          <text x="85" y="92" text-anchor="middle" fill="#f38ba8" font-family="Nunito" font-weight="900" font-size="26">92%</text>
+        </svg>
+        <div style="position:absolute;left:196px;top:42px;display:grid;gap:12px;width:114px">
+          <div><span class="pill bad">5 год</span><div class="big" style="font-size:20px;margin-top:3px">92%</div><div class="sub">через 0:48</div></div>
+          <div><span class="pill warn">7 днів</span><div class="big" style="font-size:20px;margin-top:3px">64%</div><div class="sub">чт 09:00</div></div>
+        </div>
+        <div class="mini sad sweat" style="left:244px;top:168px;transform:scale(.8)"><i></i><i></i></div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>гарно і компактно, видно з відстані</em></span><span>Мінуси: <em>темп не показано, дуги дорожчі в рендері</em></span></div>
+</section>
+
+<!-- V3 gauge + forecast -->
+<section class="opt">
+  <h2><b>3</b> Шкала + прогноз</h2>
+  <p>Велика півкругла шкала для 5 годин і людський прогноз: «при такому темпі вистачить до 19:20». 7 днів — компактна смуга знизу. Акцент на питанні «чи встигну?».</p>
+  <div class="screens">
+    <div class="dev"><small>Звичайно</small>
+      <div class="scr">
+        <div class="sb"><span>Ліміти Claude</span><span>16:34</span></div>
+        <svg style="position:absolute;left:50%;top:22px;transform:translateX(-50%)" width="200" height="112" viewBox="0 0 200 112">
+          <path d="M16 100 A84 84 0 0 1 184 100" fill="none" stroke="#313244" stroke-width="18" stroke-linecap="round"/>
+          <path d="M16 100 A84 84 0 0 1 184 100" fill="none" stroke="#d97757" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="37 100"/>
+          <text x="100" y="86" text-anchor="middle" fill="#cdd6f4" font-family="Nunito" font-weight="900" font-size="34">37%</text>
+          <text x="100" y="106" text-anchor="middle" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="11">5 ГОДИН</text>
+        </svg>
+        <div style="position:absolute;left:12px;right:12px;top:140px;text-align:center"><span class="pill ok">Вистачить до скидання о 19:46</span></div>
+        <div class="card" style="left:12px;right:12px;top:166px;padding:6px 12px;gap:4px"><div class="lbl"><span>7 днів · 7%</span><span class="sub">чт 09:00</span></div><div class="track" style="height:7px"><b style="width:7%;background:var(--accent)"></b></div></div>
+        <div class="dots" style="bottom:5px"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Майже вичерпано</small>
+      <div class="scr">
+        <div class="sb"><span>Ліміти Claude</span><span>18:58</span></div>
+        <svg style="position:absolute;left:50%;top:22px;transform:translateX(-50%)" width="200" height="112" viewBox="0 0 200 112">
+          <path d="M16 100 A84 84 0 0 1 184 100" fill="none" stroke="#313244" stroke-width="18" stroke-linecap="round"/>
+          <path d="M16 100 A84 84 0 0 1 184 100" fill="none" stroke="#f38ba8" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="92 100"/>
+          <text x="100" y="86" text-anchor="middle" fill="#f38ba8" font-family="Nunito" font-weight="900" font-size="34">92%</text>
+          <text x="100" y="106" text-anchor="middle" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="11">5 ГОДИН</text>
+        </svg>
+        <div style="position:absolute;left:12px;right:12px;top:140px;text-align:center"><span class="pill bad">Скінчиться ~19:10, скидання о 19:46</span></div>
+        <div class="card" style="left:12px;right:12px;top:166px;padding:6px 12px;gap:4px"><div class="lbl"><span>7 днів · 64%</span><span class="sub">чт 09:00</span></div><div class="track" style="height:7px"><b style="width:64%;background:var(--amber)"></b></div></div>
+        <div class="dots" style="bottom:5px"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>відповідає на «чи встигну?»</em></span><span>Мінуси: <em>7 днів другорядні</em></span></div>
+</section>
+
+<!-- V4 timeline -->
+<section class="opt">
+  <h2><b>4</b> Хронологія вікна</h2>
+  <p>Графік накопичення використання за поточне 5-годинне вікно з міткою «зараз» і пунктирним прогнозом до кінця вікна. Знизу 7 днів по днях тижня стовпчиками. Найбільше даних, для тих, хто любить цифри.</p>
+  <div class="screens">
+    <div class="dev"><small>Звичайно</small>
+      <div class="scr">
+        <div class="sb"><span>5 год · 37%</span><span>скидання 19:46</span></div>
+        <svg style="position:absolute;left:10px;top:24px" width="300" height="112" viewBox="0 0 300 112">
+          <line x1="0" y1="10" x2="300" y2="10" stroke="#f38ba8" stroke-dasharray="3 4" stroke-width="1"/>
+          <text x="296" y="22" text-anchor="end" fill="#f38ba8" font-family="Nunito" font-weight="800" font-size="9">100%</text>
+          <line x1="0" y1="100" x2="300" y2="100" stroke="#45475a"/>
+          <path d="M0 100 L30 98 L60 90 L90 84 L120 78 L150 70 L176 67 L176 100 Z" fill="#d97757" opacity=".25"/>
+          <path d="M0 100 L30 98 L60 90 L90 84 L120 78 L150 70 L176 67" fill="none" stroke="#d97757" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M176 67 L300 40" fill="none" stroke="#d97757" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="176" cy="67" r="5" fill="#d97757" stroke="#1e1e2e" stroke-width="2"/>
+          <text x="176" y="56" text-anchor="middle" fill="#cdd6f4" font-family="Nunito" font-weight="900" font-size="11">зараз</text>
+          <text x="0" y="111" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="9">14:46</text>
+          <text x="300" y="111" text-anchor="end" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="9">19:46</text>
+        </svg>
+        <div style="position:absolute;left:12px;top:146px;font-size:11px;font-weight:800;color:var(--muted)">7 ДНІВ · 7%</div>
+        <div style="position:absolute;left:12px;right:44px;top:162px;height:44px;display:flex;align-items:flex-end;gap:6px">
+          <i style="flex:1;height:30%;background:var(--accent);border-radius:4px"></i><i style="flex:1;height:55%;background:var(--accent);border-radius:4px"></i><i style="flex:1;height:20%;background:var(--accent);border-radius:4px"></i><i style="flex:1;height:8%;background:var(--card2);border-radius:4px"></i><i style="flex:1;height:8%;background:var(--card2);border-radius:4px"></i><i style="flex:1;height:8%;background:var(--card2);border-radius:4px"></i><i style="flex:1;height:8%;background:var(--card2);border-radius:4px"></i>
+        </div>
+        <div style="position:absolute;left:12px;right:44px;top:208px;display:flex;gap:6px;font-size:9px;font-weight:800;color:var(--muted)"><span style="flex:1;text-align:center">ПТ</span><span style="flex:1;text-align:center">СБ</span><span style="flex:1;text-align:center">ПН</span><span style="flex:1;text-align:center">ВТ</span><span style="flex:1;text-align:center">СР</span><span style="flex:1;text-align:center">ЧТ</span><span style="flex:1;text-align:center">—</span></div>
+        <div class="mini" style="right:6px;top:170px;width:32px;height:26px"><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Майже вичерпано</small>
+      <div class="scr">
+        <div class="sb"><span style="color:var(--rose)">5 год · 92%</span><span>скидання 19:46</span></div>
+        <svg style="position:absolute;left:10px;top:24px" width="300" height="112" viewBox="0 0 300 112">
+          <line x1="0" y1="10" x2="300" y2="10" stroke="#f38ba8" stroke-dasharray="3 4" stroke-width="1"/>
+          <line x1="0" y1="100" x2="300" y2="100" stroke="#45475a"/>
+          <path d="M0 100 L40 90 L80 70 L120 52 L160 40 L200 30 L250 17 L250 100 Z" fill="#f38ba8" opacity=".25"/>
+          <path d="M0 100 L40 90 L80 70 L120 52 L160 40 L200 30 L250 17" fill="none" stroke="#f38ba8" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M250 17 L272 10" fill="none" stroke="#f38ba8" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="272" cy="10" r="4" fill="#f38ba8"/>
+          <text x="262" y="30" text-anchor="end" fill="#f38ba8" font-family="Nunito" font-weight="900" font-size="11">~19:10 кінець</text>
+          <circle cx="250" cy="17" r="5" fill="#f38ba8" stroke="#1e1e2e" stroke-width="2"/>
+          <text x="0" y="111" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="9">14:46</text>
+          <text x="300" y="111" text-anchor="end" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="9">19:46</text>
+        </svg>
+        <div style="position:absolute;left:12px;top:146px;font-size:11px;font-weight:800;color:var(--amber)">7 ДНІВ · 64%</div>
+        <div style="position:absolute;left:12px;right:44px;top:162px;height:44px;display:flex;align-items:flex-end;gap:6px">
+          <i style="flex:1;height:60%;background:var(--amber);border-radius:4px"></i><i style="flex:1;height:85%;background:var(--amber);border-radius:4px"></i><i style="flex:1;height:100%;background:var(--amber);border-radius:4px"></i><i style="flex:1;height:8%;background:var(--card2);border-radius:4px"></i><i style="flex:1;height:8%;background:var(--card2);border-radius:4px"></i><i style="flex:1;height:8%;background:var(--card2);border-radius:4px"></i><i style="flex:1;height:8%;background:var(--card2);border-radius:4px"></i>
+        </div>
+        <div style="position:absolute;left:12px;right:44px;top:208px;display:flex;gap:6px;font-size:9px;font-weight:800;color:var(--muted)"><span style="flex:1;text-align:center">ПТ</span><span style="flex:1;text-align:center">СБ</span><span style="flex:1;text-align:center">ПН</span><span style="flex:1;text-align:center">ВТ</span><span style="flex:1;text-align:center">СР</span><span style="flex:1;text-align:center">ЧТ</span><span style="flex:1;text-align:center">—</span></div>
+        <div class="mini sad sweat" style="right:6px;top:170px;width:32px;height:26px"><i></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>видно історію і прогноз</em></span><span>Мінуси: <em>міст на ПК має зберігати історію, дрібний текст</em></span></div>
+</section>
+</div>

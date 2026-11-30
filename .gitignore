@@ -1,0 +1,19 @@
+# Build outputs
+.pio/
+build/
+assets/build/
+node_modules/
+dist/
+
+# Local Claude Code settings
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# Spike runtime files
+spikes/permission-race/spike.log
+spikes/permission-race/decision.json
+spikes/permission-race/test.txt
+
+# OS
+.DS_Store
+Thumbs.db

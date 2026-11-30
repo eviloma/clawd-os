@@ -1,0 +1,98 @@
+<title>Clawd OS специфікація</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: single spec document — foundation cards, then one block per screen with the chosen mock embedded at real size */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7;
+  --green:#a6e3a1; --mint:#a6e3a1; --yellow:#f9e2af; --amber:#f9e2af; --red:#f38ba8; --rose:#f38ba8;
+  --teal:#94e2d5; --blue:#89b4fa; --sky:#89dceb; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  --hand:'Caveat','Nunito',cursive; --mono:'JetBrains Mono',ui-monospace,monospace; --px:'Nunito',monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.doc{max-width:1180px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+.hero h1{font-family:var(--head);font-weight:800;font-size:clamp(26px,5vw,44px);margin:0 0 10px;text-wrap:balance}
+.hero h1 span{color:var(--clawd)}
+.hero p{color:var(--muted);margin:0;max-width:68ch;line-height:1.55;font-size:15px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+h2.part{font-family:var(--head);font-weight:800;font-size:24px;margin:0;padding-top:8px;border-top:1px solid var(--line);padding-block-start:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.fact b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fact span{font-size:14px;line-height:1.5}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw div{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.sw i{width:34px;height:34px;border-radius:9px;border:1px solid #ffffff1a}
+.sw span{font-size:12px;line-height:1.3}.sw code{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rules{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rules li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.5;font-size:14px}
+.rules li b{color:var(--clawd)}
+.screen{display:grid;gap:12px}
+.screen-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.screen-head .n{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.screen-head h3{font-family:var(--head);font-size:20px;margin:0}
+.screen-head a{font-size:12px;color:var(--accent);margin-left:auto}
+.screen-head .pill{font-size:11px;font-weight:600;border-radius:20px;padding:2px 9px;background:#cba6f722;color:var(--accent)}
+.screen > p{margin:0;color:var(--muted);max-width:72ch;line-height:1.5}
+.dropped{display:flex;gap:8px;flex-wrap:wrap}
+.dropped span{background:var(--panel);border:1px dashed var(--card2);border-radius:20px;padding:5px 12px;font-size:13px;color:var(--muted);text-decoration:line-through}
+.embed{min-width:0;overflow-x:auto}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+{{STYLES}}
+</style>
+
+<div class="doc">
+<section class="hero">
+  <div class="eyebrow">Специфікація дизайну · версія 1 · 30.11.2026</div>
+  <h1>Clawd OS — <span>міні-компаньйон</span> на ESP32</h1>
+  <p>Подарунок на Таємного Санту для людини, яка активно працює з Claude Code. Пристрій у помаранчевому корпусі-Clawd показує ліміти Claude, сповіщення і запити дозволу, допомагає з фокусом, а між справами живе своїм життям у маленькій кімнаті. На цій сторінці зібрано лише остаточні рішення; усі розглянуті варіанти лишились в окремих макетах за посиланнями.</p>
+</section>
+
+<h2 class="part">Основа</h2>
+<div class="grid">
+  <div class="fact"><b>Залізо</b><span>ESP32-2432S028R, ILI9341 320×240, резистивний тач XPT2046, RGB-світлодіод, датчик світла, вихід на динамік, SD-картка.</span></div>
+  <div class="fact"><b>Зв'язок</b><span>Wi-Fi основний, USB-serial резервний. ПК-міст на хуках Claude Code передає ліміти, події, план задач, статистику, монітор ПК і музику.</span></div>
+  <div class="fact"><b>Мова</b><span>Українська. Технічні мітки (5H, 7D, CPU) як є. Шрифти з кирилицею вшиваються в прошивку.</span></div>
+  <div class="fact"><b>Навігація</b><span>Свайп-карусель + кнопка списку всіх застосунків. Порядок і видимість змінюються на clawd.local.</span></div>
+  <div class="fact"><b>Карусель за замовчуванням</b><span>Clawd → Ліміти → Годинник і погода → Фокус → Справи.</span></div>
+  <div class="fact"><b>Налаштування</b><span>На пристрої — яскравість, гучність, «не турбувати», авто-ніч і QR. Усе інше — на сторінці clawd.local з телефону.</span></div>
+</div>
+
+<h2 class="part">Візуальна мова</h2>
+<div class="grid">
+  <div class="fact"><b>Стиль</b><span>«Іграшка»: заокруглені картки, м'які форми, Clawd — помаранчевий персонаж з очима кольору фону. Майже всі екрани — сцени в кімнаті Clawd.</span></div>
+  <div class="fact"><b>Шрифт</b><span>Nunito (800–900) на пристрої. Caveat — лише для рукописних листів і підписів.</span></div>
+  <div class="fact"><b>Тема</b><span>Лише темна Catppuccin Mocha + Claude. Датчик світла керує тільки яскравістю підсвітки і нічним режимом.</span></div>
+</div>
+<div class="sw">
+  <div><i style="background:#1e1e2e"></i><span>Фон<br><code>#1e1e2e</code></span></div>
+  <div><i style="background:#313244"></i><span>Картки, кнопки<br><code>#313244</code></span></div>
+  <div><i style="background:#45475a"></i><span>Треки, крапки, рамки<br><code>#45475a</code></span></div>
+  <div><i style="background:#d97757"></i><span>Clawd, смуга 5 год<br><code>#d97757</code></span></div>
+  <div><i style="background:#cba6f7"></i><span>Акцент, 7 днів, перемикачі<br><code>#cba6f7</code></span></div>
+  <div><i style="background:#cdd6f4"></i><span>Текст<br><code>#cdd6f4</code></span></div>
+  <div><i style="background:#a6adc8"></i><span>Другорядний текст<br><code>#a6adc8</code></span></div>
+  <div><i style="background:#a6e3a1"></i><span>Добре, готово<br><code>#a6e3a1</code></span></div>
+  <div><i style="background:#f9e2af"></i><span>Увага, чекає<br><code>#f9e2af</code></span></div>
+  <div><i style="background:#f38ba8"></i><span>Помилка, ліміт майже вичерпано<br><code>#f38ba8</code></span></div>
+</div>
+
+<h2 class="part">Правила системи</h2>
+<ul class="rules">
+  <li><b>Економіка.</b> Робота з Claude (токени, сесії), завершені Pomodoro і справи дають XP та печиво. Печиво — їжа Clawd і валюта для костюмів і меблів. Ігри піднімають настрій і дають до 10 печива на день. Рівні відкривають нові речі. Clawd ніколи не «помирає», лише сумує.</li>
+  <li><b>Запити дозволу Claude Code</b> з'являються поверх будь-якого екрана (сценка «Clawd з табличкою»): Так / Завжди / Ні. Жовтий світлодіод і звук.</li>
+  <li><b>Сезони.</b> Вид за вікном і одна сезонна річ змінюються з порою року; Clawd автоматично вдягає сезонний одяг, лише якщо власник нічого не вибрав у гардеробі. Новий сезонний предмет з'являється в гардеробі з позначкою «нове». Опівночі 1 січня — салют поверх будь-якого екрана.</li>
+  <li><b>Службові стани.</b> На домашньому екрані — сценки Clawd (висмикнутий кабель = ПК не на зв'язку, антена = немає Wi-Fi, ліжко = ніч). На інших екранах — тиха іконка в статусбарі і позначка «станом на 16:02» біля застарілих даних. Завантаження — чекліст підсистем.</li>
+  <li><b>Джерела даних.</b> Погода — Open-Meteo. Календар — ICS-посилання. Фото — SD-картка, завантаження з clawd.local. Музика — медіасесія Windows через міст. Статистика — локальні журнали Claude Code.</li>
+</ul>
+
+<h2 class="part">Екрани</h2>
+{{SCREENS}}
+
+<h2 class="part">Прибрано з першої версії</h2>
+<div class="dropped"><span>Малювалка</span><span>Відлік до Нового року</span><span>Адвент-календар</span><span>Денна тема Latte</span></div>
+</div>
+{{SCRIPTS}}

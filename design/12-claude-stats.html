@@ -1,0 +1,211 @@
+<title>Clawd OS статистика Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows two views of the stats at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.top{position:absolute;inset:0 0 auto;height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 10px}
+.top b{font-size:15px;font-weight:900}
+.tabs{display:flex;gap:4px}
+.tabs span{border-radius:10px;padding:3px 9px;font-size:11px;font-weight:900;background:var(--card);color:var(--muted)}
+.tabs span.on{background:var(--accent);color:var(--bg)}
+.card{background:var(--card);border-radius:14px;padding:8px 10px;display:grid;gap:2px;align-content:start}
+.k{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.05em}
+.v{font-size:22px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.v small{font-size:11px;color:var(--muted);font-weight:800}
+.d{font-size:10px;font-weight:900}
+.up{color:var(--green)}.dn{color:var(--red)}
+.bars{display:flex;align-items:flex-end;gap:6px}
+.bars i{flex:1;border-radius:5px 5px 2px 2px;background:var(--card2)}
+.lbls{display:flex;gap:6px;font-size:9px;font-weight:800;color:var(--muted)}.lbls span{flex:1;text-align:center}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:2px}
+.heat i{border-radius:2px;background:var(--card)}
+.h1{background:#d9775744!important}.h2{background:#d9775788!important}.h3{background:#d97757cc!important}.h4{background:#d97757!important}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.badge{display:grid;justify-items:center;gap:3px;font-size:9px;font-weight:900;text-align:center}
+.badge i{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:900;color:var(--bg)}
+.badge.lock i{background:var(--card)!important;color:var(--card2)}
+.badge.lock{color:var(--card2)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 12 · Статистика Claude</h1>
+  <p>Міст підраховує з локальних журналів Claude Code: сесії, токени, години роботи, змінені рядки, умовну вартість за цінами API (на підписці це «скільки б коштувало»), серію днів поспіль. Кожен варіант показано двома видами.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Плитки + тиждень</h2>
+  <p>Чотири плитки за сьогодні з порівнянням із середнім, нижче стовпчики за 7 днів. Вкладки «Сьогодні / Тиждень / Місяць» змінюють період.</p>
+  <div class="screens">
+    <div class="dev"><small>Сьогодні</small>
+      <div class="scr">
+        <div class="top"><div class="tabs"><span class="on">Сьогодні</span><span>Тиждень</span><span>Місяць</span></div></div>
+        <div style="position:absolute;left:8px;right:8px;top:32px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div class="card"><span class="k">ТОКЕНИ</span><span class="v">1.8<small> млн</small></span><span class="d up">▲ 24% до сер.</span></div>
+          <div class="card"><span class="k">СЕСІЇ</span><span class="v">7</span><span class="d" style="color:var(--muted)">3 проєкти</span></div>
+          <div class="card"><span class="k">ЧАС З CLAUDE</span><span class="v">4<small> год</small> 12<small> хв</small></span><span class="d up">▲ 40 хв</span></div>
+          <div class="card"><span class="k">≈ ВАРТІСТЬ API</span><span class="v">$11.40</span><span class="d dn">▼ 8%</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:170px;height:42px" class="bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:55%"></i><i style="height:20%"></i><i style="height:35%"></i><i style="height:80%;background:var(--clawd)"></i></div>
+        <div class="lbls" style="position:absolute;left:10px;right:10px;top:216px"><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>НД</span><span style="color:var(--clawd)">ПН</span></div>
+      </div></div>
+    <div class="dev"><small>Тиждень</small>
+      <div class="scr">
+        <div class="top"><div class="tabs"><span>Сьогодні</span><span class="on">Тиждень</span><span>Місяць</span></div></div>
+        <div style="position:absolute;left:8px;right:8px;top:32px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div class="card"><span class="k">ТОКЕНИ</span><span class="v">9.6<small> млн</small></span><span class="d up">▲ 12%</span></div>
+          <div class="card"><span class="k">СЕРІЯ</span><span class="v">12<small> днів</small></span><span class="d" style="color:var(--yellow)">рекорд 19</span></div>
+          <div class="card"><span class="k">РЯДКІВ ЗМІНЕНО</span><span class="v">+4 210</span><span class="d dn">−1 380</span></div>
+          <div class="card"><span class="k">ТОП ПРОЄКТ</span><span class="v" style="font-size:16px">api-server</span><span class="d" style="color:var(--muted)">46% часу</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:170px;height:42px" class="bars"><i style="height:50%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:55%;background:var(--accent)"></i></div>
+        <div class="lbls" style="position:absolute;left:10px;right:10px;top:216px"><span>Т44</span><span>Т45</span><span>Т46</span><span>Т47</span><span style="color:var(--accent)">Т48</span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>багато цифр, звичний дашборд</em></span><span>Мінуси: <em>сухувато для «іграшки»</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Великий графік</h2>
+  <p>Одна метрика на весь екран: велике число і стовпчики за 14 днів. Тап по числу перемикає метрику (токени → сесії → час → вартість), стрілки праворуч — період.</p>
+  <div class="screens">
+    <div class="dev"><small>Токени</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:12px;display:grid;gap:0">
+          <span class="k">ТОКЕНИ · 14 ДНІВ</span>
+          <span class="v" style="font-size:34px">18.2<small style="font-size:14px"> млн</small></span>
+          <span class="d up">▲ 9% до попередніх 14</span>
+        </div>
+        <div style="position:absolute;right:10px;top:12px;display:flex;gap:4px"><span class="tabs"><span>‹</span><span>›</span></span></div>
+        <div class="bars" style="position:absolute;left:12px;right:12px;top:92px;height:110px;gap:4px"><i style="height:30%"></i><i style="height:45%"></i><i style="height:20%"></i><i style="height:10%"></i><i style="height:50%"></i><i style="height:62%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:55%"></i><i style="height:20%"></i><i style="height:35%"></i><i style="height:15%"></i><i style="height:80%;background:var(--clawd)"></i></div>
+        <div class="lbls" style="position:absolute;left:12px;right:12px;top:208px;gap:4px"><span>17</span><span></span><span></span><span></span><span></span><span></span><span>23</span><span></span><span></span><span></span><span></span><span></span><span></span><span style="color:var(--clawd)">30</span></div>
+        <div style="position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:4px"><i style="width:14px;height:5px;border-radius:4px;background:var(--clawd)"></i><i style="width:5px;height:5px;border-radius:4px;background:var(--dim)"></i><i style="width:5px;height:5px;border-radius:4px;background:var(--dim)"></i><i style="width:5px;height:5px;border-radius:4px;background:var(--dim)"></i></div>
+      </div></div>
+    <div class="dev"><small>Час з Claude</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:12px;display:grid;gap:0">
+          <span class="k">ЧАС З CLAUDE · 14 ДНІВ</span>
+          <span class="v" style="font-size:34px">41<small style="font-size:14px"> год</small></span>
+          <span class="d" style="color:var(--muted)">≈ 2 год 56 хв на день</span>
+        </div>
+        <div style="position:absolute;right:10px;top:12px;display:flex;gap:4px"><span class="tabs"><span>‹</span><span>›</span></span></div>
+        <div class="bars" style="position:absolute;left:12px;right:12px;top:92px;height:110px;gap:4px"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:5%"></i><i style="height:60%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:60%"></i><i style="height:40%"></i><i style="height:50%"></i><i style="height:15%"></i><i style="height:25%"></i><i style="height:20%"></i><i style="height:84%;background:var(--accent)"></i></div>
+        <div class="lbls" style="position:absolute;left:12px;right:12px;top:208px;gap:4px"><span>17</span><span></span><span></span><span></span><span></span><span></span><span>23</span><span></span><span></span><span></span><span></span><span></span><span></span><span style="color:var(--accent)">30</span></div>
+        <div style="position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:4px"><i style="width:5px;height:5px;border-radius:4px;background:var(--dim)"></i><i style="width:5px;height:5px;border-radius:4px;background:var(--dim)"></i><i style="width:14px;height:5px;border-radius:4px;background:var(--accent)"></i><i style="width:5px;height:5px;border-radius:4px;background:var(--dim)"></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>читабельно здалеку, одна думка за раз</em></span><span>Мінуси: <em>треба тапати, щоб побачити все</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Теплова карта активності</h2>
+  <p>Як графік внесків на GitHub: 20 тижнів квадратиками у помаранчевих відтінках, над ним серія і загальний підсумок. Другий вид — розподіл за годинами доби («ти сова чи жайворонок»).</p>
+  <div class="screens">
+    <div class="dev"><small>20 тижнів</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:10px;right:12px;display:flex;justify-content:space-between;align-items:flex-end">
+          <div><span class="k">СЕРІЯ</span><div class="v">12 <small>днів поспіль</small></div></div>
+          <div style="text-align:right"><span class="k">ЗА 20 ТИЖНІВ</span><div class="v" style="font-size:16px">94 <small>дні активні</small></div></div>
+        </div>
+        <div class="heat" style="position:absolute;left:12px;right:12px;top:62px;height:118px;grid-template-columns:repeat(20,1fr)">
+          <i></i><i class="h1"></i><i class="h2"></i><i></i><i class="h1"></i><i></i><i></i>
+          <i class="h1"></i><i class="h2"></i><i class="h1"></i><i class="h3"></i><i class="h1"></i><i></i><i></i>
+          <i class="h2"></i><i class="h3"></i><i class="h2"></i><i class="h1"></i><i class="h2"></i><i class="h1"></i><i></i>
+          <i></i><i class="h1"></i><i class="h1"></i><i class="h2"></i><i class="h1"></i><i></i><i class="h1"></i>
+          <i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h2"></i><i class="h3"></i><i class="h1"></i><i></i>
+          <i class="h1"></i><i class="h2"></i><i class="h1"></i><i class="h2"></i><i class="h1"></i><i></i><i></i>
+          <i class="h3"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h2"></i><i class="h1"></i><i class="h1"></i>
+          <i class="h2"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h1"></i><i></i><i></i>
+          <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h2"></i><i class="h1"></i><i class="h1"></i><i></i>
+          <i class="h3"></i><i class="h4"></i><i class="h3"></i><i class="h2"></i><i class="h3"></i><i></i><i></i>
+          <i class="h2"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h2"></i><i class="h1"></i><i></i>
+          <i class="h1"></i><i class="h2"></i><i></i><i class="h1"></i><i class="h2"></i><i></i><i></i>
+          <i class="h2"></i><i class="h3"></i><i class="h2"></i><i class="h4"></i><i class="h3"></i><i class="h2"></i><i class="h1"></i>
+          <i class="h3"></i><i class="h2"></i><i class="h3"></i><i class="h2"></i><i class="h1"></i><i></i><i class="h1"></i>
+          <i class="h1"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h2"></i><i class="h1"></i><i></i>
+          <i class="h4"></i><i class="h3"></i><i class="h4"></i><i class="h3"></i><i class="h2"></i><i></i><i class="h1"></i>
+          <i class="h2"></i><i class="h3"></i><i class="h3"></i><i class="h2"></i><i class="h3"></i><i class="h1"></i><i class="h1"></i>
+          <i class="h3"></i><i class="h4"></i><i class="h3"></i><i class="h4"></i><i class="h3"></i><i class="h2"></i><i class="h2"></i>
+          <i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h3"></i><i class="h3"></i><i class="h2"></i><i class="h1"></i>
+          <i class="h4" style="box-shadow:0 0 0 2px var(--ink)"></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div style="position:absolute;left:12px;right:12px;top:190px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;color:var(--muted)"><span>липень</span><span style="display:flex;gap:3px;align-items:center">менше <i style="width:9px;height:9px;border-radius:2px;background:var(--card)"></i><i class="h1" style="width:9px;height:9px;border-radius:2px"></i><i class="h2" style="width:9px;height:9px;border-radius:2px"></i><i class="h3" style="width:9px;height:9px;border-radius:2px"></i><i class="h4" style="width:9px;height:9px;border-radius:2px"></i> більше</span><span>листопад</span></div>
+      </div></div>
+    <div class="dev"><small>Години доби</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:10px;right:12px"><span class="k">КОЛИ ТИ КОДИШ З CLAUDE</span><div class="v" style="font-size:18px">Пік о 22:00 · <span style="color:var(--accent)">сова</span></div></div>
+        <div class="bars" style="position:absolute;left:12px;right:12px;top:66px;height:120px;gap:2px"><i style="height:20%"></i><i style="height:10%"></i><i style="height:4%"></i><i style="height:2%"></i><i style="height:2%"></i><i style="height:2%"></i><i style="height:2%"></i><i style="height:4%"></i><i style="height:15%"></i><i style="height:35%"></i><i style="height:50%"></i><i style="height:55%"></i><i style="height:30%"></i><i style="height:45%"></i><i style="height:60%"></i><i style="height:55%"></i><i style="height:50%"></i><i style="height:40%"></i><i style="height:30%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:85%"></i><i style="height:100%;background:var(--accent)"></i><i style="height:60%"></i></div>
+        <div class="lbls" style="position:absolute;left:12px;right:12px;top:192px"><span style="text-align:left">00</span><span>06</span><span>12</span><span>18</span><span style="text-align:right">23</span></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>гарно, мотивує тримати серію</em></span><span>Мінуси: <em>клітинки дрібні (≈12 px)</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Рівень і досягнення</h2>
+  <p>Статистика як гра: Clawd росте рівнями за токени і сесії, смуга досвіду до наступного рівня, ключові цифри дрібно. Другий вид — сітка бейджів («Нічна сова», «100 сесій», «Серія 30 днів»), закриті сірі.</p>
+  <div class="screens">
+    <div class="dev"><small>Рівень</small>
+      <div class="scr">
+        <div class="head" style="left:14px;top:20px;width:86px;height:62px;border-radius:20px;gap:24px"><i class="eye h" style="width:14px"></i><i class="eye h" style="width:14px"></i></div>
+        <div style="position:absolute;left:30px;top:8px;width:54px;height:14px;border-radius:3px;background:var(--yellow);clip-path:polygon(0 100%,0 30%,25% 70%,50% 0,75% 70%,100% 30%,100% 100%)"></div>
+        <div style="position:absolute;left:112px;top:20px;right:12px;display:grid;gap:4px">
+          <span class="k">РІВЕНЬ</span>
+          <span class="v" style="font-size:30px">14 <small style="font-size:13px">Майстер промптів</small></span>
+          <div style="height:10px;border-radius:6px;background:var(--card)"><b style="display:block;width:68%;height:100%;border-radius:6px;background:var(--accent)"></b></div>
+          <span class="d" style="color:var(--muted)">680 / 1000 XP до рівня 15</span>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:104px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+          <div class="card"><span class="k">СЕРІЯ</span><span class="v" style="font-size:18px">12 дн</span></div>
+          <div class="card"><span class="k">СЕСІЙ</span><span class="v" style="font-size:18px">312</span></div>
+          <div class="card"><span class="k">ТОКЕНИ</span><span class="v" style="font-size:18px">84 млн</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:172px;background:var(--card);border-radius:12px;padding:6px 10px;font-size:11px;font-weight:800;display:flex;justify-content:space-between"><span>Сьогодні +120 XP</span><span style="color:var(--yellow)">новий бейдж!</span></div>
+      </div></div>
+    <div class="dev"><small>Бейджі</small>
+      <div class="scr">
+        <div class="top"><b>Бейджі</b><span style="font-size:11px;color:var(--muted);font-weight:800">7 з 16</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:34px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 4px">
+          <div class="badge"><i style="background:var(--accent)">☾</i>Нічна сова</div>
+          <div class="badge"><i style="background:var(--clawd)">100</i>100 сесій</div>
+          <div class="badge"><i style="background:var(--yellow)">7</i>Тиждень поспіль</div>
+          <div class="badge"><i style="background:var(--green)">✓</i>Тести зелені</div>
+          <div class="badge"><i style="background:var(--blue)">10M</i>10 млн токенів</div>
+          <div class="badge"><i style="background:var(--pink)">♥</i>Перший день</div>
+          <div class="badge"><i style="background:var(--teal)">PR</i>50 PR</div>
+          <div class="badge lock"><i>30</i>Серія 30</div>
+          <div class="badge lock"><i>☀</i>Жайворонок</div>
+          <div class="badge lock"><i>1B</i>Мільярд</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найбільш «іграшково», мотивує</em></span><span>Мінуси: <em>менше сирих цифр, треба вигадати систему XP</em></span></div>
+</section>
+</div>

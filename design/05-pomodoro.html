@@ -1,0 +1,181 @@
+<title>Clawd OS Pomodoro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows a running focus session and a break at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}.dots i.on{width:18px;background:var(--clawd)}
+.time{font-weight:900;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.lbl{font-size:11px;font-weight:900;letter-spacing:.06em}
+.btn{border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:13px}
+.play{background:var(--accent);color:var(--bg)}.ghost{background:var(--card);color:var(--ink)}
+.tom{display:flex;gap:5px}.tom i{width:12px;height:12px;border-radius:9px;background:var(--card2)}.tom i.on{background:var(--clawd)}.tom i.now{background:none;box-shadow:inset 0 0 0 3px var(--clawd)}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.pause{display:flex;gap:4px}.pause i{width:4px;height:12px;border-radius:2px;background:currentColor}
+.tri{width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 5 · Pomodoro</h1>
+  <p>Фокус 25 хв, перерва 5 хв, кожна 4-та перерва 15 хв (налаштовується). Під час фокусу RGB-світлодіод світиться тьмяним помаранчевим, на перерві бірюзовим; наприкінці короткий звук. Кожен варіант у двох станах: фокус триває і перерва.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Кільце-таймер</h2>
+  <p>Велике кільце, що зменшується, час по центру, праворуч кнопки і чотири «помідорки» сесій. Найзрозуміліший формат.</p>
+  <div class="screens">
+    <div class="dev"><small>Фокус</small>
+      <div class="scr">
+        <svg style="position:absolute;left:14px;top:22px" width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="76" fill="none" stroke="#313244" stroke-width="14"/>
+          <circle cx="90" cy="90" r="76" fill="none" stroke="#d97757" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="73 100" transform="rotate(-90 90 90)"/>
+          <text x="90" y="92" text-anchor="middle" fill="#cdd6f4" font-family="Nunito" font-weight="900" font-size="38">18:24</text>
+          <text x="90" y="116" text-anchor="middle" fill="#a6adc8" font-family="Nunito" font-weight="800" font-size="12">ФОКУС</text>
+        </svg>
+        <div style="position:absolute;left:210px;top:30px;display:grid;gap:10px;width:96px">
+          <div class="btn ghost" style="height:44px;color:var(--ink)"><span class="pause"><i></i><i></i></span></div>
+          <div class="btn ghost" style="height:36px;font-size:12px;color:var(--muted)">Пропустити</div>
+          <div style="display:grid;gap:5px;justify-items:center;margin-top:6px"><span class="lbl" style="color:var(--muted)">СЕСІЯ 2 / 4</span><div class="tom"><i class="on"></i><i class="now"></i><i></i><i></i></div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Перерва</small>
+      <div class="scr">
+        <svg style="position:absolute;left:14px;top:22px" width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="76" fill="none" stroke="#313244" stroke-width="14"/>
+          <circle cx="90" cy="90" r="76" fill="none" stroke="#94e2d5" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="58 100" transform="rotate(-90 90 90)"/>
+          <text x="90" y="92" text-anchor="middle" fill="#cdd6f4" font-family="Nunito" font-weight="900" font-size="38">2:54</text>
+          <text x="90" y="116" text-anchor="middle" fill="#94e2d5" font-family="Nunito" font-weight="800" font-size="12">ПЕРЕРВА</text>
+        </svg>
+        <div style="position:absolute;left:210px;top:30px;display:grid;gap:10px;width:96px">
+          <div class="btn ghost" style="height:44px"><span class="pause"><i></i><i></i></span></div>
+          <div class="btn ghost" style="height:36px;font-size:12px;color:var(--muted)">До роботи</div>
+          <div style="display:grid;gap:5px;justify-items:center;margin-top:6px"><span class="lbl" style="color:var(--muted)">СЕСІЯ 2 / 4</span><div class="tom"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>звично і чітко</em></span><span>Мінуси: <em>без Clawd</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Clawd працює</h2>
+  <p>Сцена з кімнати: під час фокусу Clawd сидить за ноутбуком і стукає клавішами, на перерві п'є чай і потягується. Час над ним, прогрес — смуга-«стіл» під ним.</p>
+  <div class="screens">
+    <div class="dev"><small>Фокус</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:0;right:0;top:14px;text-align:center;font-size:44px">18:24</div>
+        <div class="lbl" style="position:absolute;left:0;right:0;top:60px;text-align:center;color:var(--clawd)">ФОКУС · 2 / 4</div>
+        <div class="head" style="left:80px;top:96px;width:82px;height:56px;gap:22px"><i class="eye" style="width:11px;height:15px"></i><i class="eye" style="width:11px;height:15px"></i></div>
+        <div style="position:absolute;left:170px;top:112px;width:56px;height:34px;border-radius:5px 5px 0 0;background:#585b70"><div style="position:absolute;inset:4px;border-radius:2px;background:var(--accent);opacity:.7"></div></div>
+        <div style="position:absolute;left:40px;right:40px;top:148px;height:10px;border-radius:6px;background:var(--card2)"><div style="width:73%;height:100%;border-radius:6px;background:var(--clawd)"></div></div>
+        <div class="btn ghost" style="position:absolute;left:96px;width:56px;top:178px;height:36px"><span class="pause"><i></i><i></i></span></div>
+        <div class="btn ghost" style="position:absolute;left:168px;width:56px;top:178px;height:36px;font-size:16px">⟲</div>
+      </div></div>
+    <div class="dev"><small>Перерва</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:0;right:0;top:14px;text-align:center;font-size:44px">2:54</div>
+        <div class="lbl" style="position:absolute;left:0;right:0;top:60px;text-align:center;color:var(--teal)">ПЕРЕРВА · ВІДПОЧИНЬ</div>
+        <div class="head" style="left:110px;top:94px;width:82px;height:56px;gap:22px"><i class="eye h" style="width:14px"></i><i class="eye h" style="width:14px"></i></div>
+        <div style="position:absolute;left:196px;top:112px;width:22px;height:24px;border-radius:2px 2px 8px 8px;background:var(--teal)"></div>
+        <div style="position:absolute;left:216px;top:117px;width:8px;height:10px;border-radius:0 6px 6px 0;border:3px solid var(--teal);border-left:0"></div>
+        <div style="position:absolute;left:200px;top:96px;font-size:12px;color:var(--muted);font-weight:900">~ ~</div>
+        <div style="position:absolute;left:40px;right:40px;top:148px;height:10px;border-radius:6px;background:var(--card2)"><div style="width:58%;height:100%;border-radius:6px;background:var(--teal)"></div></div>
+        <div class="btn ghost" style="position:absolute;left:70px;right:70px;top:178px;height:36px">До роботи</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>живо, пасує до «Кімнати» і тамагочі</em></span><span>Мінуси: <em>треба анімації Clawd</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Мінімальний</h2>
+  <p>Тільки величезні цифри на весь екран і тонка смуга прогресу внизу. Тап у будь-якому місці — пауза. Не відволікає, добре видно збоку.</p>
+  <div class="screens">
+    <div class="dev"><small>Фокус</small>
+      <div class="scr">
+        <div class="lbl" style="position:absolute;left:14px;top:14px;color:var(--clawd)">ФОКУС</div>
+        <div class="tom" style="position:absolute;right:14px;top:14px"><i class="on"></i><i class="now"></i><i></i><i></i></div>
+        <div class="time" style="position:absolute;left:0;right:0;top:62px;text-align:center;font-size:96px;letter-spacing:-4px">18:24</div>
+        <div style="position:absolute;left:14px;right:14px;bottom:30px;height:6px;border-radius:6px;background:var(--card)"><div style="width:73%;height:100%;border-radius:6px;background:var(--clawd)"></div></div>
+        <div class="lbl" style="position:absolute;left:0;right:0;bottom:10px;text-align:center;color:var(--muted)">тап = пауза</div>
+      </div></div>
+    <div class="dev"><small>Перерва</small>
+      <div class="scr" style="background:#1a2a2c">
+        <div class="lbl" style="position:absolute;left:14px;top:14px;color:var(--teal)">ПЕРЕРВА</div>
+        <div class="tom" style="position:absolute;right:14px;top:14px"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="time" style="position:absolute;left:0;right:0;top:62px;text-align:center;font-size:96px;letter-spacing:-4px;color:var(--teal)">2:54</div>
+        <div style="position:absolute;left:14px;right:14px;bottom:30px;height:6px;border-radius:6px;background:var(--card)"><div style="width:58%;height:100%;border-radius:6px;background:var(--teal)"></div></div>
+        <div class="lbl" style="position:absolute;left:0;right:0;bottom:10px;text-align:center;color:var(--muted)">тап = пауза</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>видно здалеку, нуль шуму</em></span><span>Мінуси: <em>кнопки приховані</em></span></div>
+</section>
+
+<!-- V4 -->
+<section class="opt">
+  <h2><b>4</b> Пісочний годинник</h2>
+  <p>Піксельний пісок пересипається в пісочному годиннику (фізика частинок, кожна хвилина — шар). Час збоку, сесії помідорками. Можна перевернути годинник свайпом для перезапуску.</p>
+  <div class="screens">
+    <div class="dev"><small>Фокус</small>
+      <div class="scr">
+        <svg style="position:absolute;left:28px;top:18px" width="110" height="200" viewBox="0 0 110 200">
+          <rect x="6" y="2" width="98" height="10" rx="5" fill="#45475a"/><rect x="6" y="188" width="98" height="10" rx="5" fill="#45475a"/>
+          <path d="M14 12 L96 12 L96 30 Q96 70 60 96 L60 104 Q96 130 96 170 L96 188 L14 188 L14 170 Q14 130 50 104 L50 96 Q14 70 14 30 Z" fill="#313244" stroke="#585b70" stroke-width="3"/>
+          <path d="M24 52 L86 52 Q82 72 58 92 L52 92 Q28 72 24 52 Z" fill="#d97757"/>
+          <rect x="54" y="92" width="2" height="60" fill="#d97757"/>
+          <path d="M22 186 L88 186 L88 172 Q70 150 55 150 Q40 150 22 172 Z" fill="#d97757"/>
+        </svg>
+        <div style="position:absolute;left:160px;top:42px;display:grid;gap:8px">
+          <span class="lbl" style="color:var(--clawd)">ФОКУС</span>
+          <div class="time" style="font-size:52px">18:24</div>
+          <div class="tom"><i class="on"></i><i class="now"></i><i></i><i></i></div>
+          <div style="display:flex;gap:8px;margin-top:10px"><div class="btn ghost" style="width:52px;height:36px"><span class="pause"><i></i><i></i></span></div><div class="btn ghost" style="width:52px;height:36px;font-size:16px">⟲</div></div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Перерва</small>
+      <div class="scr">
+        <svg style="position:absolute;left:28px;top:18px" width="110" height="200" viewBox="0 0 110 200">
+          <rect x="6" y="2" width="98" height="10" rx="5" fill="#45475a"/><rect x="6" y="188" width="98" height="10" rx="5" fill="#45475a"/>
+          <path d="M14 12 L96 12 L96 30 Q96 70 60 96 L60 104 Q96 130 96 170 L96 188 L14 188 L14 170 Q14 130 50 104 L50 96 Q14 70 14 30 Z" fill="#313244" stroke="#585b70" stroke-width="3"/>
+          <path d="M34 72 L76 72 Q72 84 58 92 L52 92 Q38 84 34 72 Z" fill="#94e2d5"/>
+          <rect x="54" y="92" width="2" height="44" fill="#94e2d5"/>
+          <path d="M18 186 L92 186 L92 160 Q72 134 55 134 Q38 134 18 160 Z" fill="#94e2d5"/>
+        </svg>
+        <div style="position:absolute;left:160px;top:42px;display:grid;gap:8px">
+          <span class="lbl" style="color:var(--teal)">ПЕРЕРВА</span>
+          <div class="time" style="font-size:52px">2:54</div>
+          <div class="tom"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          <div class="btn ghost" style="height:36px;margin-top:10px;padding:0 14px">До роботи</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>гіпнотично, «іграшково»</em></span><span>Мінуси: <em>симуляція піску навантажує CPU (можна спростити)</em></span></div>
+</section>
+</div>

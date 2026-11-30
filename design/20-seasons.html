@@ -1,0 +1,136 @@
+<title>Clawd OS сезонні сцени</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per variant; each shows the home room in winter, spring, summer, autumn at real 320×240, plus the NY overlay */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1500px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted);z-index:5}
+.head{position:absolute;border-radius:20px;background:var(--clawd);display:flex;justify-content:center;align-items:center;z-index:3}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.leg{position:absolute;width:12px;height:18px;border-radius:0 0 6px 6px;background:var(--clawd);z-index:2}
+.win{position:absolute;right:22px;top:30px;width:64px;height:54px;border-radius:10px;border:4px solid var(--card2);overflow:hidden}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:5}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}.dots i.on{width:18px;background:var(--clawd)}
+.fw{position:absolute;border-radius:50%;border:3px dotted}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Подарунковий пакет · Сезонні сцени</h1>
+  <p>Окремого застосунку немає: кімната Clawd на домашньому екрані змінюється з порою року і на свята (Різдво, Новий рік, День закоханих, Великдень, Хелловін, день народження власника). Опівночі 1 січня на будь-якому екрані з'являється салют. Варіанти відрізняються глибиною змін; кожен показано у 4 сезонах.</p>
+</header>
+
+<section class="opt">
+  <h2><b>1</b> Лише вікно і дрібниці</h2>
+  <p>Кімната та сама, змінюється вид за вікном (сніг, цвіт, сонце, листя) і одна-дві речі: ялинка взимку, вазон навесні, вентилятор улітку, гарбуз восени. Мінімум графіки, легко підтримувати.</p>
+  <div class="screens" data-variant="1"></div>
+  <div class="notes"><span>Плюси: <em>мало малювати, кімната впізнавана</em></span><span>Мінуси: <em>зміни ледь помітні</em></span></div>
+</section>
+
+<section class="opt">
+  <h2><b>2</b> Повна зміна кімнати</h2>
+  <p>Змінюється все: колір стін і підлоги, світло, декор, вид за вікном. Взимку гірлянди і ялинка, навесні світлі стіни і квіти, улітку тепле світло і пляжний м'яч, восени теплі тони і листя на підлозі.</p>
+  <div class="screens" data-variant="2"></div>
+  <div class="notes"><span>Плюси: <em>найбільше «вау», щосезону нова кімната</em></span><span>Мінуси: <em>4 повні набори графіки + свята</em></span></div>
+</section>
+
+<section class="opt">
+  <h2><b>3</b> Вікно + сезонний одяг Clawd</h2>
+  <p>Як варіант 1, але Clawd сам одягається за сезоном: шапка Санти і шарф, вінок з квітів, сонцезахисні окуляри, кашкет з листям. Одяг стає безкоштовною сезонною річчю в гардеробі, яку можна зняти.</p>
+  <div class="screens" data-variant="3"></div>
+  <div class="notes"><span>Плюси: <em>помітно і мило, працює з гардеробом</em></span><span>Мінуси: <em>костюм перекриває вибраний у гардеробі (треба правило пріоритету)</em></span></div>
+</section>
+
+<section class="opt">
+  <h2>Північ 1 січня (спільно для всіх варіантів)</h2>
+  <p>О 00:00 поверх будь-якого екрана салют, «З Новим 2027!», звук і переливання RGB-світлодіода протягом хвилини. Тап закриває.</p>
+  <div class="screens">
+    <div class="dev"><small>00:00 поверх годинника</small>
+      <div class="scr" style="background:#11111b">
+        <div class="fw" style="left:20px;top:20px;width:90px;height:90px;border-color:var(--yellow);border-width:4px"></div>
+        <div class="fw" style="left:200px;top:30px;width:100px;height:100px;border-color:var(--pink);border-width:4px"></div>
+        <div class="fw" style="left:120px;top:120px;width:70px;height:70px;border-color:var(--accent);border-width:4px"></div>
+        <div class="head" style="left:130px;top:150px;width:60px;height:44px;border-radius:14px;gap:16px"><i class="eye h" style="width:11px"></i><i class="eye h" style="width:11px"></i></div>
+        <div style="position:absolute;left:0;right:0;top:70px;text-align:center"><div style="font-size:52px;font-weight:900;line-height:1;text-shadow:0 0 20px #cba6f7">2027</div><div style="font-size:15px;font-weight:900;color:var(--yellow)">З Новим роком!</div></div>
+      </div></div>
+  </div>
+</section>
+</div>
+
+<script>
+// Render the room for each variant × season.
+(function(){
+  var S=[
+    {k:'w',n:'Зима',sky:'#11111b',wall:'#1e1e2e',floor:'#181825'},
+    {k:'sp',n:'Весна',sky:'#89b4fa',wall:'#232634',floor:'#1b2b25'},
+    {k:'su',n:'Літо',sky:'#74c7ec',wall:'#2a2533',floor:'#2b2620'},
+    {k:'a',n:'Осінь',sky:'#45475a',wall:'#2a2226',floor:'#2a1f1a'}
+  ];
+  function winInner(s){
+    if(s.k==='w') return '<i style="position:absolute;inset:0;background:#11111b"></i>'+[[10,10],[30,22],[44,8],[18,34],[40,36]].map(function(p){return '<i style="position:absolute;left:'+p[0]+'px;top:'+p[1]+'px;width:4px;height:4px;border-radius:4px;background:#fff"></i>'}).join('')+'<i style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#eff1f5"></i>';
+    if(s.k==='sp') return '<i style="position:absolute;inset:0;background:#89b4fa"></i>'+[[8,30],[22,20],[38,32],[46,16]].map(function(p){return '<i style="position:absolute;left:'+p[0]+'px;top:'+p[1]+'px;width:8px;height:8px;border-radius:8px;background:#f5c2e7"></i>'}).join('')+'<i style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#a6e3a1"></i>';
+    if(s.k==='su') return '<i style="position:absolute;inset:0;background:#74c7ec"></i><i style="position:absolute;left:34px;top:6px;width:16px;height:16px;border-radius:16px;background:#f9e2af;box-shadow:0 0 8px #f9e2af"></i><i style="position:absolute;left:0;right:0;bottom:0;height:12px;background:#89b4fa"></i>';
+    return '<i style="position:absolute;inset:0;background:#585b70"></i>'+[[8,12],[28,26],[44,10],[20,36]].map(function(p){return '<i style="position:absolute;left:'+p[0]+'px;top:'+p[1]+'px;width:7px;height:5px;border-radius:5px 0;background:#fab387;transform:rotate(30deg)"></i>'}).join('')+'<i style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#d97757"></i>';
+  }
+  function prop(s,v){
+    var o='';
+    if(s.k==='w'){
+      o+='<i style="position:absolute;left:24px;top:76px;width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:64px solid #40a02b"></i><i style="position:absolute;left:46px;top:138px;width:12px;height:12px;background:#8a5a3a"></i><i style="position:absolute;left:44px;top:110px;width:6px;height:6px;border-radius:6px;background:#f38ba8"></i><i style="position:absolute;left:58px;top:124px;width:6px;height:6px;border-radius:6px;background:#f9e2af"></i>';
+      if(v===2) o+='<div style="position:absolute;left:0;right:0;top:22px;height:10px;display:flex;justify-content:space-around">'+'<i style="width:6px;height:8px;border-radius:4px;background:#f9e2af"></i><i style="width:6px;height:8px;border-radius:4px;background:#f38ba8"></i><i style="width:6px;height:8px;border-radius:4px;background:#a6e3a1"></i><i style="width:6px;height:8px;border-radius:4px;background:#89b4fa"></i><i style="width:6px;height:8px;border-radius:4px;background:#f9e2af"></i><i style="width:6px;height:8px;border-radius:4px;background:#cba6f7"></i>'+'</div>';
+    } else if(s.k==='sp'){
+      o+='<i style="position:absolute;left:36px;top:122px;width:26px;height:24px;border-radius:2px 2px 8px 8px;background:#fab387"></i><i style="position:absolute;left:46px;top:96px;width:4px;height:28px;background:#40a02b"></i><i style="position:absolute;left:38px;top:88px;width:20px;height:14px;border-radius:14px;background:#f5c2e7"></i>';
+      if(v===2) o+='<i style="position:absolute;left:250px;top:150px;width:18px;height:12px;border-radius:12px;background:#f5c2e7"></i><i style="position:absolute;left:270px;top:160px;width:14px;height:10px;border-radius:12px;background:#f9e2af"></i>';
+    } else if(s.k==='su'){
+      o+='<i style="position:absolute;left:30px;top:100px;width:36px;height:36px;border-radius:36px;border:4px solid #585b70;box-sizing:border-box"></i><i style="position:absolute;left:46px;top:136px;width:4px;height:18px;background:#585b70"></i>';
+      if(v===2) o+='<i style="position:absolute;left:240px;top:150px;width:26px;height:26px;border-radius:26px;background:conic-gradient(#f38ba8 0 25%,#f9e2af 0 50%,#89b4fa 0 75%,#eff1f5 0);z-index:2"></i>';
+    } else {
+      o+='<i style="position:absolute;left:30px;top:124px;width:34px;height:26px;border-radius:14px;background:#fab387"></i><i style="position:absolute;left:44px;top:118px;width:5px;height:8px;background:#40a02b"></i>';
+      if(v===2) o+=[[90,190],[240,184],[200,200],[120,206]].map(function(p){return '<i style="position:absolute;left:'+p[0]+'px;top:'+p[1]+'px;width:10px;height:7px;border-radius:7px 0;background:#d97757;transform:rotate(20deg);z-index:2"></i>'}).join('');
+    }
+    return o;
+  }
+  function outfit(s){
+    if(s.k==='w') return '<i style="position:absolute;left:122px;top:82px;width:60px;height:20px;border-radius:30px 30px 3px 3px;background:#f38ba8;z-index:4"></i><i style="position:absolute;left:120px;top:98px;width:64px;height:6px;border-radius:4px;background:#fff;z-index:4"></i><i style="position:absolute;left:176px;top:76px;width:10px;height:10px;border-radius:10px;background:#fff;z-index:4"></i><i style="position:absolute;left:114px;top:146px;width:94px;height:10px;border-radius:6px;background:#cba6f7;z-index:4"></i>';
+    if(s.k==='sp') return '<div style="position:absolute;left:118px;top:88px;width:84px;height:12px;display:flex;justify-content:space-between;z-index:4"><i style="width:12px;height:12px;border-radius:12px;background:#f5c2e7"></i><i style="width:12px;height:12px;border-radius:12px;background:#f9e2af"></i><i style="width:12px;height:12px;border-radius:12px;background:#cba6f7"></i><i style="width:12px;height:12px;border-radius:12px;background:#f5c2e7"></i><i style="width:12px;height:12px;border-radius:12px;background:#89b4fa"></i></div>';
+    if(s.k==='su') return '<i style="position:absolute;left:126px;top:112px;width:28px;height:12px;border-radius:4px 4px 10px 10px;background:#11111b;z-index:4"></i><i style="position:absolute;left:166px;top:112px;width:28px;height:12px;border-radius:4px 4px 10px 10px;background:#11111b;z-index:4"></i><i style="position:absolute;left:152px;top:114px;width:16px;height:3px;background:#11111b;z-index:4"></i>';
+    return '<i style="position:absolute;left:124px;top:86px;width:64px;height:16px;border-radius:20px 20px 0 0;background:#fab387;z-index:4"></i><i style="position:absolute;left:176px;top:98px;width:24px;height:6px;border-radius:4px;background:#fab387;z-index:4"></i><i style="position:absolute;left:140px;top:80px;width:9px;height:6px;border-radius:6px 0;background:#d97757;transform:rotate(20deg);z-index:4"></i>';
+  }
+  document.querySelectorAll('[data-variant]').forEach(function(box){
+    var v=+box.getAttribute('data-variant'),h='';
+    S.forEach(function(s){
+      var wall=v===2?s.wall:'#1e1e2e', floor=v===2?s.floor:'#181825';
+      var light=v===2&&s.k==='su'?'<i style="position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,#f9e2af22,transparent 60%)"></i>':'';
+      h+='<div class="dev"><small>'+s.n+'</small><div class="scr" style="background:'+wall+'">'+light+
+        '<div class="sb"><span>16:34</span><span>5H 37%</span></div>'+
+        '<div class="win">'+winInner(s)+'</div>'+
+        '<i style="position:absolute;left:0;right:0;bottom:0;height:70px;background:'+floor+'"></i>'+
+        prop(s,v)+
+        '<div class="head" style="left:112px;top:92px;width:96px;height:66px;gap:28px"><i class="eye h" style="width:18px"></i><i class="eye h" style="width:18px"></i></div>'+
+        '<i class="leg" style="left:124px;top:154px"></i><i class="leg" style="left:146px;top:154px"></i><i class="leg" style="left:166px;top:154px"></i><i class="leg" style="left:186px;top:154px"></i>'+
+        (v===3?outfit(s):'')+
+        '<div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div></div>';
+    });
+    box.innerHTML=h;
+  });
+})();
+</script>

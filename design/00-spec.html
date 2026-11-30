@@ -1,0 +1,1706 @@
+<title>Clawd OS специфікація</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: single spec document — foundation cards, then one block per screen with the chosen mock embedded at real size */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7;
+  --green:#a6e3a1; --mint:#a6e3a1; --yellow:#f9e2af; --amber:#f9e2af; --red:#f38ba8; --rose:#f38ba8;
+  --teal:#94e2d5; --blue:#89b4fa; --sky:#89dceb; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  --hand:'Caveat','Nunito',cursive; --mono:'JetBrains Mono',ui-monospace,monospace; --px:'Nunito',monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.doc{max-width:1180px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+.hero h1{font-family:var(--head);font-weight:800;font-size:clamp(26px,5vw,44px);margin:0 0 10px;text-wrap:balance}
+.hero h1 span{color:var(--clawd)}
+.hero p{color:var(--muted);margin:0;max-width:68ch;line-height:1.55;font-size:15px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+h2.part{font-family:var(--head);font-weight:800;font-size:24px;margin:0;padding-top:8px;border-top:1px solid var(--line);padding-block-start:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.fact b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fact span{font-size:14px;line-height:1.5}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw div{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.sw i{width:34px;height:34px;border-radius:9px;border:1px solid #ffffff1a}
+.sw span{font-size:12px;line-height:1.3}.sw code{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rules{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rules li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.5;font-size:14px}
+.rules li b{color:var(--clawd)}
+.screen{display:grid;gap:12px}
+.screen-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.screen-head .n{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.screen-head h3{font-family:var(--head);font-size:20px;margin:0}
+.screen-head a{font-size:12px;color:var(--accent);margin-left:auto}
+.screen-head .pill{font-size:11px;font-weight:600;border-radius:20px;padding:2px 9px;background:#cba6f722;color:var(--accent)}
+.screen > p{margin:0;color:var(--muted);max-width:72ch;line-height:1.5}
+.dropped{display:flex;gap:8px;flex-wrap:wrap}
+.dropped span{background:var(--panel);border:1px dashed var(--card2);border-radius:20px;padding:5px 12px;font-size:13px;color:var(--muted);text-decoration:line-through}
+.embed{min-width:0;overflow-x:auto}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 01-clawd-home.html */
+.s01 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s01 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s01 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s01 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s01 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s01 .dev{display:grid;gap:8px}
+.s01 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s01 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s01 .scr{zoom:1.25}
+}
+.s01 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s01 .notes em{font-style:normal;color:var(--ink)}
+.s01 .sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted)}
+.s01 .sb .r{display:flex;gap:6px;align-items:center}
+.s01 .wifi{display:inline-flex;gap:1px;align-items:flex-end;height:9px}
+.s01 .wifi i{width:2px;background:var(--muted);border-radius:1px}
+.s01 .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.s01 .dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}
+.s01 .dots i.on{width:18px;background:var(--clawd)}
+.s01 .gridbtn{position:absolute;right:8px;bottom:5px;width:28px;height:28px;border-radius:10px;background:var(--card);display:grid;grid-template-columns:repeat(2,6px);gap:3px;place-content:center}
+.s01 .gridbtn i{width:6px;height:6px;border-radius:2px;background:var(--clawd)}
+.s01 .eye{width:22px;height:30px;border-radius:12px;background:var(--bg)}
+.s01 .eye.happy{height:0;width:26px;border-radius:0;background:none;border-top:7px solid var(--bg);border-radius:20px 20px 0 0;transform:translateY(-4px)}
+.s01 .eye.wide{width:26px;height:34px;border-radius:14px;position:relative}
+.s01 .eye.wide::after{content:"";position:absolute;width:8px;height:8px;border-radius:9px;background:#fff;top:6px;left:5px}
+.s01 .bubble{background:var(--card);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800;position:relative}
+.s01 .bubble.alert{background:var(--amber);color:#1e1e2e}
+.s01 .chip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border-radius:20px;padding:2px 8px;font-size:11px;font-weight:800}
+.s01 .btn{border-radius:12px;padding:7px 0;font-weight:900;font-size:13px;text-align:center}
+.s01 .v1 .face{position:absolute;left:60px;right:60px;top:32px;height:120px;border-radius:30px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:46px}
+.s01 .v1 .say{position:absolute;left:0;right:0;top:164px;display:flex;justify-content:center}
+.s01 .v1 .face .arm{position:absolute;top:44px;width:14px;height:30px;background:var(--clawd);border-radius:6px}
+.s01 .v2 .eyes{position:absolute;left:0;right:0;top:46px;display:flex;justify-content:center;gap:80px}
+.s01 .v2 .eyes .eye{width:44px;height:64px;border-radius:24px;background:var(--clawd)}
+.s01 .v2 .eyes .eye.happy{width:52px;height:0;background:none;border-top:12px solid var(--clawd);border-radius:30px 30px 0 0;transform:translateY(20px)}
+.s01 .v2 .eyes .eye.wide{width:50px;height:70px;border-radius:26px;background:var(--clawd)}
+.s01 .v2 .eyes .eye.wide::after{width:14px;height:14px;top:10px;left:10px;background:#fff}
+.s01 .v2 .mouth{position:absolute;left:50%;top:128px;transform:translateX(-50%);width:26px;height:10px;border-bottom:5px solid var(--clawd);border-radius:0 0 20px 20px}
+.s01 .v2 .mouth.o{width:16px;height:16px;border:5px solid var(--clawd);border-radius:20px}
+.s01 .v2 .line{position:absolute;left:0;right:0;top:162px;text-align:center;font-size:14px;font-weight:800;color:var(--muted)}
+.s01 .v3 .face{position:absolute;left:10px;top:28px;width:150px;height:118px;border-radius:26px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:34px}
+.s01 .v3 .side{position:absolute;right:10px;top:28px;width:142px;display:grid;gap:6px}
+.s01 .v3 .w{background:var(--card);border-radius:14px;padding:6px 10px;display:grid;gap:2px}
+.s01 .v3 .w small{font-size:10px;color:var(--muted);font-weight:800}
+.s01 .v3 .w b{font-size:18px;font-weight:900;line-height:1.1}
+.s01 .v3 .mini{height:6px;border-radius:6px;background:var(--bg)}
+.s01 .v3 .mini i{display:block;height:100%;border-radius:6px}
+.s01 .v3 .say{position:absolute;left:10px;right:10px;top:156px}
+.s01 .v4 .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:#181825}
+.s01 .v4 .win{position:absolute;right:22px;top:30px;width:64px;height:54px;border-radius:10px;background:#11111b;border:4px solid var(--card2)}
+.s01 .v4 .win i{position:absolute;width:3px;height:3px;background:#fff;border-radius:2px}
+.s01 .v4 .moon{position:absolute;right:10px;top:8px;width:14px;height:14px;border-radius:20px;box-shadow:-4px 3px 0 0 var(--amber)}
+.s01 .v4 .lamp{position:absolute;left:24px;top:20px;width:2px;height:40px;background:var(--card2)}
+.s01 .v4 .lamp::after{content:"";position:absolute;left:-12px;top:40px;width:26px;height:14px;border-radius:14px 14px 4px 4px;background:var(--amber)}
+.s01 .v4 .body{position:absolute;left:112px;top:92px;width:96px;height:66px;border-radius:20px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:28px}
+.s01 .v4 .body .eye{width:14px;height:20px}
+.s01 .v4 .body .eye.happy{width:18px;border-top-width:5px}
+.s01 .v4 .leg{position:absolute;top:154px;width:12px;height:18px;border-radius:0 0 6px 6px;background:var(--clawd)}
+.s01 .v4 .arm{position:absolute;top:110px;width:14px;height:24px;border-radius:7px;background:var(--clawd)}
+.s01 .v4 .desk{position:absolute;left:206px;top:136px;width:70px;height:8px;border-radius:4px;background:var(--card2)}
+.s01 .v4 .laptop{position:absolute;left:220px;top:112px;width:40px;height:24px;border-radius:4px 4px 0 0;background:#585b70}
+.s01 .v4 .laptop::after{content:"";position:absolute;inset:4px;border-radius:2px;background:var(--accent);opacity:.7}
+.s01 .v4 .say{position:absolute;left:66px;top:56px}
+.s01 .v4 .say::after{content:"";position:absolute;left:60px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--card)}
+.s01 .v4 .say.alert::after{border-top-color:var(--amber)}
+.s01 .v4 .zz{position:absolute;left:198px;top:74px;font-weight:900;color:var(--muted);font-size:14px}
+.s01 .perm{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);border-radius:16px;padding:8px 10px;display:grid;gap:6px;border:2px solid var(--amber)}
+.s01 .perm .t{font-size:11px;color:var(--amber);font-weight:900}
+.s01 .perm code{font-family:ui-monospace,monospace;font-size:11px;color:var(--ink);background:var(--bg);border-radius:6px;padding:3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.s01 .perm .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* 02-limits.html */
+.s02 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s02 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s02 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s02 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s02 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s02 .dev{display:grid;gap:8px}
+.s02 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s02 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s02 .scr{zoom:1.25}
+}
+.s02 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s02 .notes em{font-style:normal;color:var(--ink)}
+.s02 .sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted)}
+.s02 .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.s02 .dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}
+.s02 .dots i.on{width:18px;background:var(--clawd)}
+.s02 .gridbtn{position:absolute;right:8px;bottom:4px;width:24px;height:24px;border-radius:9px;background:var(--card);display:grid;grid-template-columns:repeat(2,5px);gap:3px;place-content:center}
+.s02 .gridbtn i{width:5px;height:5px;border-radius:2px;background:var(--clawd)}
+.s02 .ttl{position:absolute;left:12px;top:22px;font-size:18px;font-weight:900}
+.s02 .mini{position:absolute;width:40px;height:30px;border-radius:10px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:9px}
+.s02 .mini i{width:6px;height:9px;border-radius:4px;background:var(--bg)}
+.s02 .mini.sad i{height:3px;border-radius:2px;transform:rotate(-12deg)}
+.s02 .mini.sad i+i{transform:rotate(12deg)}
+.s02 .mini.sweat::after{content:"";position:absolute;right:-3px;top:-2px;width:7px;height:9px;border-radius:50% 50% 50% 0;background:#89dceb;transform:rotate(-45deg)}
+.s02 .card{position:absolute;background:var(--card);border-radius:16px;padding:8px 12px;display:grid;gap:5px}
+.s02 .lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800}
+.s02 .lbl b{font-size:16px;font-weight:900}
+.s02 .track{height:10px;border-radius:9px;background:var(--bg);position:relative}
+.s02 .track b{display:block;height:100%;border-radius:9px}
+.s02 .track .pace{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink);border-radius:2px}
+.s02 .sub{font-size:11px;font-weight:800;color:var(--muted)}
+.s02 .big{font-weight:900;line-height:1}
+.s02 .pill{display:inline-block;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:900}
+.s02 .ok{background:#2c3b2f;color:var(--mint)}
+.s02 .warn{background:#3d3628;color:var(--amber)}
+.s02 .bad{background:#3e2733;color:var(--rose)}
+/* 03-notifications.html */
+.s03 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s03 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s03 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s03 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s03 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s03 .dev{display:grid;gap:8px}
+.s03 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s03 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s03 .scr{zoom:1.25}
+}
+.s03 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s03 .notes em{font-style:normal;color:var(--ink)}
+.s03 .sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted);z-index:3}
+.s03 .ttl{position:absolute;left:12px;top:22px;font-size:18px;font-weight:900}
+.s03 .btn{border-radius:12px;padding:8px 0;font-weight:900;font-size:13px;text-align:center}
+.s03 .yes{background:var(--accent);color:var(--bg)}
+.s03 .no{background:var(--card2);color:var(--ink)}
+.s03 .alw{background:var(--card);color:var(--muted);border:2px solid var(--card2)}
+.s03 code{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--ink);background:var(--bg);border-radius:6px;padding:4px 6px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s03 .tag{font-size:10px;font-weight:900;letter-spacing:.04em}
+.s03 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s03 .eye{background:var(--bg);border-radius:8px;position:relative}
+.s03 .eye.w::after{content:"";position:absolute;width:30%;height:22%;border-radius:9px;background:#fff;top:18%;left:20%}
+.s03 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s03 .room{position:absolute;inset:0;opacity:.35}
+.s03 .room .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:#181825}
+.s03 .room .win{position:absolute;right:22px;top:30px;width:64px;height:54px;border-radius:10px;background:#11111b;border:4px solid var(--card2)}
+.s03 .room .body{position:absolute;left:112px;top:92px;width:96px;height:66px;border-radius:20px;background:var(--clawd)}
+.s03 .row{display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 10px}
+.s03 .row .d{width:8px;height:8px;border-radius:9px}
+.s03 .row b{font-size:12px;font-weight:900;display:block}
+.s03 .row span{font-size:10px;color:var(--muted);font-weight:800}
+.s03 .row time{font-size:10px;color:var(--muted);font-weight:800}
+.s03 .list{position:absolute;left:10px;right:10px;display:grid;gap:5px}
+.s03 .count{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--clawd);color:var(--bg);font-size:11px;font-weight:900;padding:0 5px}
+.s03 .bub{background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:11px;font-weight:800;max-width:220px}
+.s03 .bub small{display:block;font-size:9px;color:var(--muted)}
+/* 04-clock-weather.html */
+.s04 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s04 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s04 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s04 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s04 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s04 .dev{display:grid;gap:8px}
+.s04 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s04 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s04 .scr{zoom:1.25}
+}
+.s04 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s04 .notes em{font-style:normal;color:var(--ink)}
+.s04 .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:4}
+.s04 .dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}
+.s04 .dots i.on{width:18px;background:var(--clawd)}
+.s04 .gridbtn{position:absolute;right:8px;bottom:4px;width:24px;height:24px;border-radius:9px;background:var(--card);display:grid;grid-template-columns:repeat(2,5px);gap:3px;place-content:center;z-index:4}
+.s04 .gridbtn i{width:5px;height:5px;border-radius:2px;background:var(--clawd)}
+.s04 .time{font-weight:900;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.s04 .sub{font-size:12px;font-weight:800;color:var(--muted)}
+.s04 .card{background:var(--card);border-radius:16px}
+.s04 .hr{display:grid;gap:2px;justify-items:center;font-size:11px;font-weight:800}
+.s04 .hr small{font-size:10px;color:var(--muted)}
+.s04 .cloud{position:relative;width:34px;height:16px;border-radius:12px;background:var(--ink)}
+.s04 .cloud::before{content:"";position:absolute;left:7px;top:-9px;width:18px;height:18px;border-radius:20px;background:inherit}
+.s04 .sun{width:18px;height:18px;border-radius:20px;background:var(--yellow);box-shadow:0 0 0 4px #f9e2af44}
+.s04 .rain{display:flex;gap:4px;margin-top:3px;justify-content:center}
+.s04 .rain i{width:2px;height:7px;border-radius:2px;background:var(--blue);transform:skewX(-15deg)}
+.s04 .ic{display:grid;justify-items:center;transform:scale(.6);height:22px;align-content:center}
+.s04 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s04 .eye{background:var(--bg);border-radius:6px}
+.s04 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+/* 05-pomodoro.html */
+.s05 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s05 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s05 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s05 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s05 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s05 .dev{display:grid;gap:8px}
+.s05 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s05 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s05 .scr{zoom:1.25}
+}
+.s05 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s05 .notes em{font-style:normal;color:var(--ink)}
+.s05 .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.s05 .dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}
+.s05 .dots i.on{width:18px;background:var(--clawd)}
+.s05 .time{font-weight:900;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.s05 .lbl{font-size:11px;font-weight:900;letter-spacing:.06em}
+.s05 .btn{border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:13px}
+.s05 .play{background:var(--accent);color:var(--bg)}
+.s05 .ghost{background:var(--card);color:var(--ink)}
+.s05 .tom{display:flex;gap:5px}
+.s05 .tom i{width:12px;height:12px;border-radius:9px;background:var(--card2)}
+.s05 .tom i.on{background:var(--clawd)}
+.s05 .tom i.now{background:none;box-shadow:inset 0 0 0 3px var(--clawd)}
+.s05 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s05 .eye{background:var(--bg);border-radius:6px}
+.s05 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s05 .pause{display:flex;gap:4px}
+.s05 .pause i{width:4px;height:12px;border-radius:2px;background:currentColor}
+.s05 .tri{width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+/* 06-app-grid.html */
+.s06 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s06 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s06 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s06 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s06 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s06 .dev{display:grid;gap:8px}
+.s06 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s06 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s06 .scr{zoom:1.25}
+}
+.s06 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s06 .notes em{font-style:normal;color:var(--ink)}
+.s06 .top{position:absolute;inset:0 0 auto;height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 10px}
+.s06 .top b{font-size:15px;font-weight:900}
+.s06 .x{width:24px;height:24px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-weight:900;color:var(--muted);font-size:13px}
+.s06 .pdots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.s06 .pdots i{width:6px;height:6px;border-radius:9px;background:var(--dim)}
+.s06 .pdots i.on{background:var(--accent)}
+.s06 .ico{border-radius:14px;display:grid;place-items:center;position:relative}
+.s06 .g{position:relative}
+.s06 .g-clawd{width:22px;height:15px;border-radius:5px;background:var(--bg);display:flex;justify-content:center;align-items:center;gap:6px}
+.s06 .g-clawd::before,.s06 .g-clawd::after{content:"";width:3px;height:5px;border-radius:2px;background:currentColor}
+.s06 .g-bars{display:grid;gap:3px;width:22px}
+.s06 .g-bars i{height:4px;border-radius:3px;background:var(--bg)}
+.s06 .g-bell{width:16px;height:16px;border-radius:9px 9px 3px 3px;background:var(--bg)}
+.s06 .g-sun{width:16px;height:16px;border-radius:20px;background:var(--bg)}
+.s06 .g-tom{width:18px;height:18px;border-radius:20px;border:4px solid var(--bg);border-top-color:transparent}
+.s06 .g-chip{width:18px;height:18px;border-radius:4px;border:3px solid var(--bg)}
+.s06 .g-check{width:14px;height:8px;border-left:4px solid var(--bg);border-bottom:4px solid var(--bg);transform:rotate(-45deg) translate(1px,-2px)}
+.s06 .g-cal{width:18px;height:16px;border-radius:4px;background:var(--bg);box-shadow:inset 0 5px 0 0 currentColor, 0 -2px 0 0 var(--bg)}
+.s06 .g-game{width:22px;height:13px;border-radius:7px;background:var(--bg)}
+.s06 .g-heart{width:12px;height:12px;background:var(--bg);transform:rotate(45deg);border-radius:3px 0 3px 3px}
+.s06 .g-pen{width:5px;height:20px;border-radius:3px;background:var(--bg);transform:rotate(35deg)}
+.s06 .g-ball{width:18px;height:18px;border-radius:20px;background:var(--bg);box-shadow:inset -4px -4px 0 #0003}
+.s06 .g-img{width:20px;height:16px;border-radius:4px;border:3px solid var(--bg)}
+.s06 .g-note{width:6px;height:16px;border-right:3px solid var(--bg)}
+.s06 .g-note::after{content:"";position:absolute;left:-3px;bottom:-3px;width:9px;height:7px;border-radius:9px;background:var(--bg)}
+.s06 .g-alarm{width:16px;height:16px;border-radius:20px;border:3px solid var(--bg)}
+.s06 .g-tree{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid var(--bg)}
+.s06 .g-gear{width:16px;height:16px;border-radius:20px;border:4px dotted var(--bg)}
+.s06 .lab{font-size:10px;font-weight:800;text-align:center;white-space:nowrap}
+.s06 .badge{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;border-radius:9px;background:var(--red);color:var(--bg);font-size:9px;font-weight:900;display:grid;place-items:center;padding:0 3px}
+/* 07-settings.html */
+.s07 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s07 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s07 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s07 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s07 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s07 .dev{display:grid;gap:8px}
+.s07 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s07 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s07 .scr{zoom:1.25}
+}
+.s07 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s07 .notes em{font-style:normal;color:var(--ink)}
+.s07 .top{position:absolute;inset:0 0 auto;height:30px;display:flex;gap:8px;align-items:center;padding:0 10px}
+.s07 .top b{font-size:15px;font-weight:900;flex:1}
+.s07 .x{width:24px;height:24px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-weight:900;color:var(--muted);font-size:12px;flex:none}
+.s07 .list{position:absolute;left:10px;right:34px;top:34px;display:grid;gap:5px}
+.s07 .row{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 9px;min-height:22px}
+.s07 .row b{font-size:13px;font-weight:900}
+.s07 .row span{font-size:11px;color:var(--muted);font-weight:800}
+.s07 .dot{width:22px;height:22px;border-radius:8px}
+.s07 .tg{width:32px;height:18px;border-radius:12px;background:var(--card2);position:relative}
+.s07 .tg::after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:9px;background:var(--muted)}
+.s07 .tg.on{background:var(--accent)}
+.s07 .tg.on::after{left:17px;background:var(--bg)}
+.s07 .scroll{position:absolute;right:8px;top:34px;bottom:8px;width:20px;display:grid;grid-template-rows:auto 1fr auto;gap:4px;justify-items:center}
+.s07 .scroll .x{width:20px;height:20px;font-size:9px}
+.s07 .scroll div{width:4px;border-radius:4px;background:var(--card);position:relative}
+.s07 .scroll div i{position:absolute;left:0;right:0;height:35%;border-radius:4px;background:var(--accent)}
+.s07 .mv{display:flex;gap:3px}
+.s07 .mv i{width:20px;height:20px;border-radius:7px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:900;color:var(--ink)}
+.s07 .slider{height:8px;border-radius:6px;background:var(--card2);position:relative}
+.s07 .slider b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+.s07 .slider i{position:absolute;top:-5px;width:18px;height:18px;border-radius:9px;background:var(--ink)}
+.s07 .tile{background:var(--card);border-radius:14px;display:grid;gap:4px;align-content:center;justify-items:center;padding:8px 4px}
+.s07 .tile b{font-size:12px;font-weight:900}
+.s07 .tile span{font-size:10px;color:var(--muted);font-weight:800}
+.s07 .thumb{width:62px;height:46px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--card2);position:relative;overflow:hidden}
+/* 08-first-run.html */
+.s08 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s08 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s08 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s08 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s08 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s08 .dev{display:grid;gap:8px}
+.s08 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s08 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s08 .scr{zoom:1.25}
+}
+.s08 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s08 .notes em{font-style:normal;color:var(--ink)}
+.s08 .btn{border-radius:12px;padding:8px 14px;font-weight:900;font-size:13px;text-align:center;background:var(--accent);color:var(--bg)}
+.s08 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s08 .eye{background:var(--bg);border-radius:6px}
+.s08 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s08 .qr{background:#cdd6f4;border-radius:8px;padding:5px;box-sizing:border-box;display:grid;grid-template-columns:repeat(9,1fr);gap:1px}
+.s08 .qr i{background:#1e1e2e}
+.s08 .qr i.w{background:none}
+.s08 .step{display:grid;grid-template-columns:20px 1fr;gap:7px;align-items:start;font-size:12px;font-weight:800;line-height:1.3}
+.s08 .step b{width:20px;height:20px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-size:11px}
+.s08 .step.on b{background:var(--accent);color:var(--bg)}
+.s08 .step span small{display:block;color:var(--muted);font-size:10px}
+.s08 .snow{position:absolute;width:3px;height:3px;border-radius:3px;background:#fff;opacity:.7}
+.s08 .bub{background:var(--card);border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:12px;font-weight:800;line-height:1.35}
+.s08 .ex{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.05em}
+/* 09-pc-monitor.html */
+.s09 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s09 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s09 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s09 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s09 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s09 .dev{display:grid;gap:8px}
+.s09 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s09 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s09 .scr{zoom:1.25}
+}
+.s09 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s09 .notes em{font-style:normal;color:var(--ink)}
+.s09 .sb{position:absolute;inset:0 0 auto;height:22px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted)}
+.s09 .dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.s09 .dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}
+.s09 .dots i.on{width:18px;background:var(--clawd)}
+.s09 .card{background:var(--card);border-radius:14px;padding:8px 10px;display:grid;gap:4px;align-content:start}
+.s09 .k{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.05em;display:flex;justify-content:space-between}
+.s09 .v{font-size:22px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.s09 .v small{font-size:11px;color:var(--muted);font-weight:800}
+.s09 .track{height:7px;border-radius:6px;background:var(--bg)}
+.s09 .track b{display:block;height:100%;border-radius:6px}
+.s09 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s09 .eye{background:var(--bg);border-radius:6px}
+.s09 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+/* 10-todo.html */
+.s10 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s10 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s10 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s10 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s10 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s10 .dev{display:grid;gap:8px}
+.s10 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s10 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s10 .scr{zoom:1.25}
+}
+.s10 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s10 .notes em{font-style:normal;color:var(--ink)}
+.s10 .top{position:absolute;inset:0 0 auto;height:32px;display:flex;gap:8px;align-items:center;padding:0 10px}
+.s10 .top b{font-size:15px;font-weight:900;flex:1}
+.s10 .top span{font-size:11px;font-weight:800;color:var(--muted)}
+.s10 .list{position:absolute;left:10px;right:10px;display:grid;gap:5px}
+.s10 .it{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:7px 9px;font-size:13px;font-weight:800}
+.s10 .cb{width:20px;height:20px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--card2);display:grid;place-items:center}
+.s10 .cb.on{background:var(--green);box-shadow:none}
+.s10 .cb.on::after{content:"";width:8px;height:4px;border-left:3px solid var(--bg);border-bottom:3px solid var(--bg);transform:rotate(-45deg) translate(1px,-1px)}
+.s10 .cb.run{box-shadow:inset 0 0 0 2px var(--clawd)}
+.s10 .cb.run::after{content:"";width:8px;height:8px;border-radius:8px;background:var(--clawd)}
+.s10 .done{color:var(--muted);text-decoration:line-through}
+.s10 .tag{font-size:10px;font-weight:900;border-radius:8px;padding:2px 6px;background:var(--bg);color:var(--muted)}
+.s10 .prog{height:6px;border-radius:5px;background:var(--card)}
+.s10 .prog b{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.s10 .tabs{display:flex;gap:4px}
+.s10 .tabs span{border-radius:10px;padding:4px 10px;font-size:11px;font-weight:900;background:var(--card);color:var(--muted)}
+.s10 .tabs span.on{background:var(--accent);color:var(--bg)}
+.s10 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s10 .eye{background:var(--bg);border-radius:6px}
+.s10 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s10 .note{position:absolute;width:86px;height:70px;padding:6px 7px;box-sizing:border-box;font-family:var(--hand);font-size:15px;font-weight:700;line-height:1;color:#1e1e2e;box-shadow:0 3px 0 #0004}
+.s10 .conf{position:absolute;width:6px;height:10px;border-radius:2px}
+/* 11-calendar.html */
+.s11 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s11 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s11 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s11 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s11 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s11 .dev{display:grid;gap:8px}
+.s11 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s11 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s11 .scr{zoom:1.25}
+}
+.s11 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s11 .notes em{font-style:normal;color:var(--ink)}
+.s11 .top{position:absolute;inset:0 0 auto;height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 10px}
+.s11 .top b{font-size:15px;font-weight:900}
+.s11 .top span{font-size:11px;font-weight:800;color:var(--muted)}
+.s11 .ev{display:grid;grid-template-columns:44px 4px 1fr;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 9px}
+.s11 .ev time{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.s11 .ev time small{display:block;font-size:10px;color:var(--muted)}
+.s11 .ev i{align-self:stretch;border-radius:3px}
+.s11 .ev b{font-size:12px;font-weight:900;display:block}
+.s11 .ev span{font-size:10px;color:var(--muted);font-weight:800}
+.s11 .past{opacity:.45}
+.s11 .pill{display:inline-block;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:900}
+.s11 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s11 .eye{background:var(--bg);border-radius:6px;position:relative}
+.s11 .eye.w::after{content:"";position:absolute;width:30%;height:22%;border-radius:9px;background:#fff;top:18%;left:20%}
+.s11 .btn{border-radius:12px;padding:8px 0;font-weight:900;font-size:13px;text-align:center}
+.s11 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:10px;font-weight:800;text-align:center}
+.s11 .cal span{height:19px;display:grid;place-items:center;border-radius:6px;position:relative}
+.s11 .cal .dw{color:var(--muted);font-size:9px}
+.s11 .cal .o{color:var(--card2)}
+.s11 .cal .d::after{content:"";position:absolute;bottom:1px;width:3px;height:3px;border-radius:3px;background:var(--accent)}
+.s11 .cal .t{background:var(--clawd);color:var(--bg)}
+/* 12-claude-stats.html */
+.s12 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s12 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s12 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s12 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s12 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s12 .dev{display:grid;gap:8px}
+.s12 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s12 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s12 .scr{zoom:1.25}
+}
+.s12 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s12 .notes em{font-style:normal;color:var(--ink)}
+.s12 .top{position:absolute;inset:0 0 auto;height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 10px}
+.s12 .top b{font-size:15px;font-weight:900}
+.s12 .tabs{display:flex;gap:4px}
+.s12 .tabs span{border-radius:10px;padding:3px 9px;font-size:11px;font-weight:900;background:var(--card);color:var(--muted)}
+.s12 .tabs span.on{background:var(--accent);color:var(--bg)}
+.s12 .card{background:var(--card);border-radius:14px;padding:8px 10px;display:grid;gap:2px;align-content:start}
+.s12 .k{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.05em}
+.s12 .v{font-size:22px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.s12 .v small{font-size:11px;color:var(--muted);font-weight:800}
+.s12 .d{font-size:10px;font-weight:900}
+.s12 .up{color:var(--green)}
+.s12 .dn{color:var(--red)}
+.s12 .bars{display:flex;align-items:flex-end;gap:6px}
+.s12 .bars i{flex:1;border-radius:5px 5px 2px 2px;background:var(--card2)}
+.s12 .lbls{display:flex;gap:6px;font-size:9px;font-weight:800;color:var(--muted)}
+.s12 .lbls span{flex:1;text-align:center}
+.s12 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:2px}
+.s12 .heat i{border-radius:2px;background:var(--card)}
+.s12 .h1{background:#d9775744!important}
+.s12 .h2{background:#d9775788!important}
+.s12 .h3{background:#d97757cc!important}
+.s12 .h4{background:#d97757!important}
+.s12 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s12 .eye{background:var(--bg);border-radius:6px}
+.s12 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s12 .badge{display:grid;justify-items:center;gap:3px;font-size:9px;font-weight:900;text-align:center}
+.s12 .badge i{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:900;color:var(--bg)}
+.s12 .badge.lock i{background:var(--card)!important;color:var(--card2)}
+.s12 .badge.lock{color:var(--card2)}
+/* 13-care.html */
+.s13 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s13 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s13 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s13 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s13 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s13 .dev{display:grid;gap:8px}
+.s13 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s13 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s13 .scr{zoom:1.25}
+}
+.s13 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s13 .notes em{font-style:normal;color:var(--ink)}
+.s13 .head{position:absolute;border-radius:18px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s13 .eye{background:var(--bg);border-radius:6px;position:relative}
+.s13 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s13 .leg{position:absolute;width:10px;height:14px;border-radius:0 0 5px 5px;background:var(--clawd)}
+.s13 .need{display:grid;grid-template-columns:16px 1fr;gap:5px;align-items:center;font-size:10px;font-weight:900}
+.s13 .need .t{height:8px;border-radius:6px;background:var(--card)}
+.s13 .need .t b{display:block;height:100%;border-radius:6px}
+.s13 .act{background:var(--card);border-radius:14px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;font-weight:900;height:46px}
+.s13 .act i{font-style:normal;font-size:15px}
+.s13 .cookie{display:inline-block;width:12px;height:12px;border-radius:12px;background:#e6a96b;box-shadow:inset 2px 2px 0 #b97a42,inset -3px 1px 0 #b97a42;vertical-align:-2px}
+.s13 .chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900;display:inline-flex;gap:5px;align-items:center}
+.s13 .floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.s13 .bub{background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:11px;font-weight:800}
+.s13 .item{background:var(--card);border-radius:12px;display:grid;justify-items:center;align-content:center;gap:3px;height:64px;font-size:10px;font-weight:900;position:relative}
+.s13 .item .p{font-size:10px;color:var(--muted)}
+.s13 .item.lock{opacity:.45}
+/* 14-games.html */
+.s14 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s14 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s14 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s14 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s14 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s14 .dev{display:grid;gap:8px}
+.s14 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s14 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+.s14 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s14 .notes em{font-style:normal;color:var(--ink)}
+.s14 .hud{position:absolute;inset:0 0 auto;height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:12px;font-weight:900;z-index:3}
+.s14 .chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900;display:inline-flex;gap:5px;align-items:center}
+.s14 .cookie{display:inline-block;width:11px;height:11px;border-radius:12px;background:#e6a96b;box-shadow:inset 2px 2px 0 #b97a42,inset -3px 1px 0 #b97a42;vertical-align:-2px}
+.s14 .head{position:absolute;border-radius:14px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s14 .eye{background:var(--bg);border-radius:5px}
+.s14 .eye.h{background:none;height:0!important;border-top:4px solid var(--bg);border-radius:20px 20px 0 0}
+.s14 .leg{position:absolute;width:7px;height:9px;border-radius:0 0 4px 4px;background:var(--clawd)}
+.s14 .bug{position:absolute;width:22px;height:16px;border-radius:11px 11px 8px 8px;background:var(--green)}
+.s14 .bug::before{content:"";position:absolute;left:-5px;right:-5px;top:6px;height:2px;background:inherit;box-shadow:0 5px 0 0 currentColor}
+.s14 .bug::after{content:"";position:absolute;left:5px;top:4px;width:3px;height:3px;border-radius:3px;background:var(--bg);box-shadow:9px 0 0 var(--bg)}
+.s14 .code{position:absolute;left:10px;right:10px;font-family:var(--mono);font-size:10px;line-height:17px;color:var(--muted);white-space:pre}
+.s14 .code b{color:var(--accent);font-weight:700}
+.s14 .code s{text-decoration:none;color:var(--yellow)}
+.s14 .mcard{border-radius:10px;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:18px}
+.s14 .mcard.back{background:var(--card2);box-shadow:inset 0 0 0 3px var(--card)}
+.s14 .mcard.ok{background:#2c3b2f;color:var(--green)}
+.s14 .px{font-family:var(--px)}
+.s14 .pxbox{box-shadow:0 0 0 2px var(--clawd)}
+.s14 .floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+/* 16-oracle.html */
+.s15 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s15 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s15 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s15 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s15 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s15 .dev{display:grid;gap:8px}
+.s15 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s15 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s15 .scr{zoom:1.25}
+}
+.s15 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s15 .notes em{font-style:normal;color:var(--ink)}
+.s15 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s15 .eye{background:var(--bg);border-radius:6px}
+.s15 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s15 .floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.s15 .ball{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#585b70,#181825 70%);box-shadow:0 0 30px #cba6f744}
+.s15 .win{position:absolute;border-radius:50%;background:#1e1e2e;display:grid;place-items:center;text-align:center;font-weight:900;color:var(--accent);box-shadow:inset 0 0 12px #cba6f766}
+.s15 .chip{background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900;display:inline-block}
+.s15 .btn{border-radius:12px;padding:8px 14px;font-weight:900;font-size:13px;text-align:center;background:var(--accent);color:var(--bg)}
+.s15 .tile{background:var(--card);border-radius:14px;display:grid;justify-items:center;align-content:center;gap:4px;font-size:11px;font-weight:900}
+/* 17-photo.html */
+.s16 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s16 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s16 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s16 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s16 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s16 .dev{display:grid;gap:8px}
+.s16 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s16 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s16 .scr{zoom:1.25}
+}
+.s16 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s16 .notes em{font-style:normal;color:var(--ink)}
+.s16 .ph-mount{background:linear-gradient(#f5a97f 0%,#f9e2af 38%,transparent 38%),linear-gradient(160deg,transparent 52%,#45475a 52%,#45475a 70%,transparent 70%),linear-gradient(200deg,transparent 46%,#585b70 46%),#313244;position:relative}
+.s16 .ph-mount::after{content:"";position:absolute;width:12%;aspect-ratio:1;border-radius:50%;background:#fff6;left:68%;top:12%}
+.s16 .ph-sea{background:linear-gradient(#89b4fa 0 45%,#74c7ec 45% 70%,#f9e2af 70%)}
+.s16 .ph-city{background:linear-gradient(#1e1e2e 0 55%,transparent 55%),repeating-linear-gradient(90deg,#45475a 0 18px,#313244 18px 30px,#585b70 30px 42px);position:relative}
+.s16 .ph-city::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 25%,#f9e2af 0 6%,transparent 7%)}
+.s16 .ph-forest{background:linear-gradient(#a6e3a1 0 30%,transparent 30%),repeating-linear-gradient(90deg,#40a02b 0 14px,#2d5a3a 14px 28px)}
+.s16 .cap{font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000a}
+.s16 .head{position:absolute;border-radius:14px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s16 .eye{background:var(--bg);border-radius:5px}
+.s16 .eye.h{background:none;height:0!important;border-top:4px solid var(--bg);border-radius:20px 20px 0 0}
+.s16 .floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.s16 .pd{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+.s16 .pd i{width:5px;height:5px;border-radius:5px;background:#fff6}
+.s16 .pd i.on{width:14px;background:#fff}
+.s16 .ex{position:absolute;right:6px;top:6px;font-size:9px;font-weight:900;color:#fff;background:#0006;border-radius:6px;padding:1px 5px}
+/* 18-music.html */
+.s17 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s17 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s17 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s17 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s17 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s17 .dev{display:grid;gap:8px}
+.s17 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s17 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s17 .scr{zoom:1.25}
+}
+.s17 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s17 .notes em{font-style:normal;color:var(--ink)}
+.s17 .cover{background:linear-gradient(135deg,#f5c2e7,#cba6f7 50%,#89b4fa);position:relative;overflow:hidden}
+.s17 .cover::after{content:"";position:absolute;width:60%;aspect-ratio:1;border-radius:50%;border:4px solid #1e1e2e55;left:20%;top:20%}
+.s17 .ctl{display:flex;justify-content:center;align-items:center;gap:14px}
+.s17 .cb{width:42px;height:42px;border-radius:14px;background:var(--card);display:grid;place-items:center}
+.s17 .cb.big{width:56px;height:56px;border-radius:18px;background:var(--accent)}
+.s17 .tri{width:0;height:0;border-left:16px solid var(--bg);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.s17 .pz{display:flex;gap:5px}
+.s17 .pz i{width:6px;height:20px;border-radius:2px;background:var(--bg)}
+.s17 .skip{display:flex;align-items:center}
+.s17 .skip i{width:0;height:0;border-left:9px solid var(--ink);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.s17 .skip b{width:3px;height:14px;background:var(--ink)}
+.s17 .prog{height:6px;border-radius:5px;background:var(--card);position:relative}
+.s17 .prog b{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.s17 .tm{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.s17 .t1{font-size:16px;font-weight:900;line-height:1.15}
+.s17 .t2{font-size:12px;font-weight:800;color:var(--muted)}
+.s17 .src{display:inline-flex;gap:4px;align-items:center;font-size:10px;font-weight:900;color:var(--muted);background:var(--card);border-radius:8px;padding:2px 7px}
+.s17 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s17 .eye{background:var(--bg);border-radius:6px}
+.s17 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s17 .floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.s17 .note{position:absolute;font-weight:900;color:var(--accent)}
+/* 19-alarm.html */
+.s18 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s18 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s18 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s18 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s18 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s18 .dev{display:grid;gap:8px}
+.s18 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s18 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.s18 .scr{zoom:1.25}
+}
+.s18 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s18 .notes em{font-style:normal;color:var(--ink)}
+.s18 .al{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--card);border-radius:14px;padding:7px 12px}
+.s18 .al b{font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.s18 .al span{font-size:10px;font-weight:800;color:var(--muted)}
+.s18 .tg{width:36px;height:20px;border-radius:12px;background:var(--card2);position:relative;grid-row:span 2}
+.s18 .tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:9px;background:var(--muted)}
+.s18 .tg.on{background:var(--accent)}
+.s18 .tg.on::after{left:19px;background:var(--bg)}
+.s18 .drum{display:grid;justify-items:center;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15}
+.s18 .drum span{color:var(--card2);font-size:18px}
+.s18 .drum b{font-size:40px}
+.s18 .btn{border-radius:14px;padding:10px 0;font-weight:900;font-size:14px;text-align:center}
+.s18 .head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s18 .eye{background:var(--bg);border-radius:6px;position:relative}
+.s18 .eye.w::after{content:"";position:absolute;width:30%;height:22%;border-radius:9px;background:#fff;top:18%;left:20%}
+.s18 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s18 .floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+.s18 .days{display:flex;gap:3px}
+.s18 .days i{font-style:normal;font-size:9px;font-weight:900;width:16px;height:16px;border-radius:5px;display:grid;place-items:center;background:var(--bg);color:var(--muted)}
+.s18 .days i.on{background:var(--accent);color:var(--bg)}
+.s18 .bug{position:absolute;width:26px;height:20px;border-radius:13px 13px 9px 9px;background:var(--green)}
+.s18 .bug::after{content:"";position:absolute;left:6px;top:5px;width:4px;height:4px;border-radius:4px;background:var(--bg);box-shadow:10px 0 0 var(--bg)}
+/* 20-seasons.html */
+.s19 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s19 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s19 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s19 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s19 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s19 .dev{display:grid;gap:8px}
+.s19 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s19 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+.s19 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s19 .notes em{font-style:normal;color:var(--ink)}
+.s19 .sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted);z-index:5}
+.s19 .head{position:absolute;border-radius:20px;background:var(--clawd);display:flex;justify-content:center;align-items:center;z-index:3}
+.s19 .eye{background:var(--bg);border-radius:6px}
+.s19 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s19 .leg{position:absolute;width:12px;height:18px;border-radius:0 0 6px 6px;background:var(--clawd);z-index:2}
+.s19 .win{position:absolute;right:22px;top:30px;width:64px;height:54px;border-radius:10px;border:4px solid var(--card2);overflow:hidden}
+.s19 .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:5}
+.s19 .dots i{width:7px;height:7px;border-radius:9px;background:var(--dim)}
+.s19 .dots i.on{width:18px;background:var(--clawd)}
+.s19 .fw{position:absolute;border-radius:50%;border:3px dotted}
+/* 21-web-config.html */
+.s20 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s20 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s20 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s20 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s20 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s20 .dev{display:grid;gap:8px}
+.s20 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s20 .ph{width:250px;height:500px;position:relative;overflow:hidden;border-radius:30px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 7px #313244,0 0 0 8px #0006}
+.s20 .ph .url{position:absolute;left:14px;right:14px;top:12px;height:24px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted)}
+.s20 .body{position:absolute;left:12px;right:12px;top:46px;bottom:0;display:grid;gap:8px;align-content:start}
+.s20 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s20 .notes em{font-style:normal;color:var(--ink)}
+.s20 .h{font-size:18px;font-weight:900}
+.s20 .sec{background:var(--card);border-radius:16px;padding:10px 12px;display:grid;gap:6px}
+.s20 .sec b{font-size:13px;font-weight:900}
+.s20 .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
+.s20 .row span{color:var(--muted)}
+.s20 .inp{background:var(--bg);border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800;color:var(--ink)}
+.s20 .tg{width:34px;height:20px;border-radius:12px;background:var(--card2);position:relative;flex:none}
+.s20 .tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:9px;background:var(--muted)}
+.s20 .tg.on{background:var(--accent)}
+.s20 .tg.on::after{left:17px;background:var(--bg)}
+.s20 .drag{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:900}
+.s20 .drag span{color:var(--muted);font-size:12px}
+.s20 .btn{border-radius:14px;padding:10px;text-align:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.s20 .tabs{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--panel);display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--card)}
+.s20 .tabs span{display:grid;justify-items:center;align-content:center;gap:3px;font-size:10px;font-weight:900;color:var(--muted)}
+.s20 .tabs span i{width:18px;height:18px;border-radius:6px;background:var(--card2)}
+.s20 .tabs span.on{color:var(--accent)}
+.s20 .tabs span.on i{background:var(--accent)}
+.s20 .mini{width:226px;height:170px;border-radius:6px;box-shadow:0 0 0 5px #e8622c;position:relative;overflow:hidden;background:var(--bg)}
+.s20 .head{position:absolute;border-radius:14px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.s20 .eye{background:var(--bg);border-radius:5px}
+.s20 .eye.h{background:none;height:0!important;border-top:4px solid var(--bg);border-radius:20px 20px 0 0}
+.s20 .bub{background:var(--card);border-radius:14px 14px 14px 4px;padding:8px 10px;font-size:12px;font-weight:800;line-height:1.35}
+.s20 .me{background:var(--accent);color:var(--bg);border-radius:14px 14px 4px 14px;padding:8px 10px;font-size:12px;font-weight:900;justify-self:end}
+.s20 .chip{display:inline-block;background:var(--card);border-radius:12px;padding:6px 10px;font-size:12px;font-weight:900}
+/* 22-system-states.html */
+.s21 .opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.s21 .opt h2{margin:0;font-family:var(--head);font-size:20px}
+.s21 .opt h2 b{color:var(--clawd);margin-right:10px}
+.s21 .opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.s21 .screens{display:flex;gap:22px;flex-wrap:wrap}
+.s21 .dev{display:grid;gap:8px}
+.s21 .dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.s21 .scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+.s21 .notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.s21 .notes em{font-style:normal;color:var(--ink)}
+.s21 .head{position:absolute;border-radius:18px;background:var(--clawd);display:flex;justify-content:center;align-items:center;z-index:2}
+.s21 .eye{background:var(--bg);border-radius:6px}
+.s21 .eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.s21 .eye.c{height:4px!important;border-radius:2px}
+.s21 .leg{position:absolute;width:12px;height:18px;border-radius:0 0 6px 6px;background:var(--clawd)}
+.s21 .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:#181825}
+.s21 .win{position:absolute;right:22px;top:30px;width:64px;height:54px;border-radius:10px;background:#11111b;border:4px solid var(--card2)}
+.s21 .sb{position:absolute;inset:0 0 auto;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:var(--muted);z-index:5}
+.s21 .sb .r{display:flex;gap:6px;align-items:center}
+.s21 .bub{position:absolute;background:var(--card);border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:12px;font-weight:800;z-index:3}
+.s21 .card{position:absolute;left:16px;right:16px;background:var(--card);border-radius:18px;padding:14px;display:grid;gap:8px}
+.s21 .card b{font-size:16px;font-weight:900}
+.s21 .card span{font-size:12px;font-weight:800;color:var(--muted);line-height:1.35}
+.s21 .btn{border-radius:12px;padding:8px;text-align:center;font-weight:900;font-size:12px}
+.s21 .toast{position:absolute;left:10px;right:10px;top:26px;background:var(--card);border-radius:12px;padding:6px 10px;font-size:11px;font-weight:800;display:flex;gap:8px;align-items:center;z-index:6;border-left:4px solid var(--yellow)}
+.s21 .ic{display:inline-block;width:12px;height:12px;border-radius:3px}
+
+</style>
+
+<div class="doc">
+<section class="hero">
+  <div class="eyebrow">Специфікація дизайну · версія 1 · 30.11.2026</div>
+  <h1>Clawd OS — <span>міні-компаньйон</span> на ESP32</h1>
+  <p>Подарунок на Таємного Санту для людини, яка активно працює з Claude Code. Пристрій у помаранчевому корпусі-Clawd показує ліміти Claude, сповіщення і запити дозволу, допомагає з фокусом, а між справами живе своїм життям у маленькій кімнаті. На цій сторінці зібрано лише остаточні рішення; усі розглянуті варіанти лишились в окремих макетах за посиланнями.</p>
+</section>
+
+<h2 class="part">Основа</h2>
+<div class="grid">
+  <div class="fact"><b>Залізо</b><span>ESP32-2432S028R, ILI9341 320×240, резистивний тач XPT2046, RGB-світлодіод, датчик світла, вихід на динамік, SD-картка.</span></div>
+  <div class="fact"><b>Зв'язок</b><span>Wi-Fi основний, USB-serial резервний. ПК-міст на хуках Claude Code передає ліміти, події, план задач, статистику, монітор ПК і музику.</span></div>
+  <div class="fact"><b>Мова</b><span>Українська. Технічні мітки (5H, 7D, CPU) як є. Шрифти з кирилицею вшиваються в прошивку.</span></div>
+  <div class="fact"><b>Навігація</b><span>Свайп-карусель + кнопка списку всіх застосунків. Порядок і видимість змінюються на clawd.local.</span></div>
+  <div class="fact"><b>Карусель за замовчуванням</b><span>Clawd → Ліміти → Годинник і погода → Фокус → Справи.</span></div>
+  <div class="fact"><b>Налаштування</b><span>На пристрої — яскравість, гучність, «не турбувати», авто-ніч і QR. Усе інше — на сторінці clawd.local з телефону.</span></div>
+</div>
+
+<h2 class="part">Візуальна мова</h2>
+<div class="grid">
+  <div class="fact"><b>Стиль</b><span>«Іграшка»: заокруглені картки, м'які форми, Clawd — помаранчевий персонаж з очима кольору фону. Майже всі екрани — сцени в кімнаті Clawd.</span></div>
+  <div class="fact"><b>Шрифт</b><span>Nunito (800–900) на пристрої. Caveat — лише для рукописних листів і підписів.</span></div>
+  <div class="fact"><b>Тема</b><span>Лише темна Catppuccin Mocha + Claude. Датчик світла керує тільки яскравістю підсвітки і нічним режимом.</span></div>
+</div>
+<div class="sw">
+  <div><i style="background:#1e1e2e"></i><span>Фон<br><code>#1e1e2e</code></span></div>
+  <div><i style="background:#313244"></i><span>Картки, кнопки<br><code>#313244</code></span></div>
+  <div><i style="background:#45475a"></i><span>Треки, крапки, рамки<br><code>#45475a</code></span></div>
+  <div><i style="background:#d97757"></i><span>Clawd, смуга 5 год<br><code>#d97757</code></span></div>
+  <div><i style="background:#cba6f7"></i><span>Акцент, 7 днів, перемикачі<br><code>#cba6f7</code></span></div>
+  <div><i style="background:#cdd6f4"></i><span>Текст<br><code>#cdd6f4</code></span></div>
+  <div><i style="background:#a6adc8"></i><span>Другорядний текст<br><code>#a6adc8</code></span></div>
+  <div><i style="background:#a6e3a1"></i><span>Добре, готово<br><code>#a6e3a1</code></span></div>
+  <div><i style="background:#f9e2af"></i><span>Увага, чекає<br><code>#f9e2af</code></span></div>
+  <div><i style="background:#f38ba8"></i><span>Помилка, ліміт майже вичерпано<br><code>#f38ba8</code></span></div>
+</div>
+
+<h2 class="part">Правила системи</h2>
+<ul class="rules">
+  <li><b>Економіка.</b> Робота з Claude (токени, сесії), завершені Pomodoro і справи дають XP та печиво. Печиво — їжа Clawd і валюта для костюмів і меблів. Ігри піднімають настрій і дають до 10 печива на день. Рівні відкривають нові речі. Clawd ніколи не «помирає», лише сумує.</li>
+  <li><b>Запити дозволу Claude Code</b> з'являються поверх будь-якого екрана (сценка «Clawd з табличкою»): Так / Завжди / Ні. Жовтий світлодіод і звук.</li>
+  <li><b>Сезони.</b> Вид за вікном і одна сезонна річ змінюються з порою року; Clawd автоматично вдягає сезонний одяг, лише якщо власник нічого не вибрав у гардеробі. Новий сезонний предмет з'являється в гардеробі з позначкою «нове». Опівночі 1 січня — салют поверх будь-якого екрана.</li>
+  <li><b>Службові стани.</b> На домашньому екрані — сценки Clawd (висмикнутий кабель = ПК не на зв'язку, антена = немає Wi-Fi, ліжко = ніч). На інших екранах — тиха іконка в статусбарі і позначка «станом на 16:02» біля застарілих даних. Завантаження — чекліст підсистем.</li>
+  <li><b>Джерела даних.</b> Погода — Open-Meteo. Календар — ICS-посилання. Фото — SD-картка, завантаження з clawd.local. Музика — медіасесія Windows через міст. Статистика — локальні журнали Claude Code.</li>
+</ul>
+
+<h2 class="part">Екрани</h2>
+<section class="screen">
+  <div class="screen-head"><span class="n">01</span><h3>Clawd (домашній)</h3><a href="https://claude.ai/artifact/5XQmMeD782meKneMFVMCrT">усі варіанти ↗</a></div>
+  <p>Кімната Clawd: повний персонаж, вікно з часом доби і погодою, ноутбук, сон уночі. Основа для більшості інших екранів.</p>
+  <div class="embed s01"><section class="opt v4">
+  <h2>Обрано: Кімната Clawd</h2>
+  <p>Clawd повністю (тіло, лапки, ніжки) живе в маленькій кімнаті: вікно показує час доби й погоду, за ноутбуком він «працює», коли Claude Code щось робить, уночі спить. Найбільше характеру, особливо як подарунок; ляже в основу і тамагочі.</p>
+  <div class="screens">
+    <div class="dev"><small>Вечір, Claude Code працює</small>
+      <div class="scr">
+        <div class="sb" style="z-index:2"><span>16:34</span><span class="r">5H 37%<span class="wifi"><i style="height:3px"></i><i style="height:6px"></i><i style="height:9px"></i></span></span></div>
+        <div class="win"><i style="left:10px;top:12px"></i><i style="left:36px;top:24px"></i><i style="left:22px;top:36px"></i><span class="moon"></span></div>
+        <div class="lamp"></div>
+        <div class="floor"></div>
+        <i class="arm" style="left:102px"></i><i class="arm" style="left:204px;transform:rotate(-50deg);top:106px"></i>
+        <div class="body"><i class="eye happy"></i><i class="eye happy"></i></div>
+        <i class="leg" style="left:124px"></i><i class="leg" style="left:146px"></i><i class="leg" style="left:166px"></i><i class="leg" style="left:186px"></i>
+        <div class="desk"></div><div class="laptop"></div>
+        <div class="say"><div class="bubble">Пишу тести…</div></div>
+        <div class="dots" style="z-index:2"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Чекає на дозвіл</small>
+      <div class="scr">
+        <div class="sb" style="z-index:2"><span>16:35</span><span class="r">5H 37%</span></div>
+        <div class="win"><i style="left:10px;top:12px"></i><i style="left:36px;top:24px"></i><span class="moon"></span></div>
+        <div class="floor" style="height:110px"></div>
+        <div class="body" style="top:34px;left:20px;width:80px;height:56px"><i class="eye wide" style="width:14px;height:20px"></i><i class="eye wide" style="width:14px;height:20px"></i></div>
+        <div class="say alert" style="left:110px;top:40px"><div class="bubble alert">Можна?</div></div>
+        <div class="perm"><span class="t">ДОЗВІЛ · api-server</span><code>Bash: npm run migrate --force</code><div class="row"><div class="btn" style="background:var(--accent);color:#1e1e2e">Дозволити</div><div class="btn" style="background:var(--card2)">Відхилити</div></div></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">02</span><h3>Ліміти Claude</h3><a href="https://claude.ai/artifact/WXL2GGADKruZBgtKy7B85v">усі варіанти ↗</a></div>
+  <p>Дві картки зі смугами 5 год і 7 днів, риска рівномірного темпу, час скидання. Міні-Clawd реагує на рівень.</p>
+  <div class="embed s02"><section class="opt">
+  <h2>Обрано: Дві смуги + темп</h2>
+  <p>Розвиток того, що на фото: дві картки зі смугами. Біла риска на смузі показує «рівномірний темп»: якщо заливка правіше за риску, ти витрачаєш швидше, ніж треба.</p>
+  <div class="screens">
+    <div class="dev"><small>Звичайно</small>
+      <div class="scr">
+        <div class="sb"><span>Пн, 30 листопада</span><span>16:34</span></div>
+        <div class="ttl">Ліміти Claude</div>
+        <div class="mini" style="right:12px;top:24px"><i></i><i></i></div>
+        <div class="card" style="left:12px;right:12px;top:60px"><div class="lbl"><span>5 годин</span><b>37%</b></div><div class="track"><b style="width:37%;background:var(--clawd)"></b><i class="pace" style="left:36%"></i></div><div class="sub">скидання о 19:46 · через 3 год 12 хв</div></div>
+        <div class="card" style="left:12px;right:12px;top:136px"><div class="lbl"><span>7 днів</span><b>7%</b></div><div class="track"><b style="width:7%;background:var(--accent)"></b><i class="pace" style="left:14%"></i></div><div class="sub">скидання в чт о 09:00</div></div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Майже вичерпано</small>
+      <div class="scr">
+        <div class="sb"><span>Пн, 30 листопада</span><span>18:58</span></div>
+        <div class="ttl">Ліміти Claude</div>
+        <div class="mini sad sweat" style="right:12px;top:24px"><i></i><i></i></div>
+        <div class="card" style="left:12px;right:12px;top:60px;box-shadow:inset 0 0 0 2px var(--rose)"><div class="lbl"><span>5 годин</span><b style="color:var(--rose)">92%</b></div><div class="track"><b style="width:92%;background:var(--rose)"></b><i class="pace" style="left:84%"></i></div><div class="sub">скидання о 19:46 · через 48 хв</div></div>
+        <div class="card" style="left:12px;right:12px;top:136px"><div class="lbl"><span>7 днів</span><b style="color:var(--amber)">64%</b></div><div class="track"><b style="width:64%;background:var(--amber)"></b><i class="pace" style="left:14%"></i></div><div class="sub">скидання в чт о 09:00</div></div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">03</span><h3>Сповіщення Claude Code</h3><a href="https://claude.ai/artifact/SC8jEf7uHtHxe4r9ktwNMb">усі варіанти ↗</a></div>
+  <p>Запит дозволу — Clawd тримає табличку з командою, кнопки Так / Завжди / Ні. Історія — чат від Clawd.</p>
+  <div class="embed s03"><section class="opt">
+  <h2>Обрано: Clawd з табличкою</h2>
+  <p>Подія — це сцена в кімнаті: Clawd підбігає до тебе і тримає табличку з командою, кнопки — це «так»/«ні» лапками. Історія у вигляді чату: Clawd розповідає, що сталося, бульбашками.</p>
+  <div class="screens">
+    <div class="dev"><small>Запит дозволу</small>
+      <div class="scr">
+        <div style="position:absolute;left:0;right:0;bottom:0;height:60px;background:#181825"></div>
+        <div style="position:absolute;left:30px;right:30px;top:14px;background:#f5e0c3;color:#3b2a1e;border-radius:10px;padding:8px 10px;box-shadow:0 4px 0 #b9936b;display:grid;gap:3px">
+          <span style="font-size:10px;font-weight:900;color:#8a5a3a">api-server хоче запустити:</span>
+          <span style="font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700">npm run migrate --force</span>
+        </div>
+        <i style="position:absolute;left:100px;top:72px;width:6px;height:40px;background:#b9936b"></i><i style="position:absolute;left:214px;top:72px;width:6px;height:40px;background:#b9936b"></i>
+        <div class="head" style="left:110px;top:100px;width:100px;height:66px;border-radius:20px;gap:30px"><i class="eye w" style="width:15px;height:22px"></i><i class="eye w" style="width:15px;height:22px"></i></div>
+        <i style="position:absolute;left:94px;top:100px;width:16px;height:26px;border-radius:8px;background:var(--clawd)"></i><i style="position:absolute;left:210px;top:100px;width:16px;height:26px;border-radius:8px;background:var(--clawd)"></i>
+        <div class="btn yes" style="position:absolute;left:12px;bottom:12px;width:86px">Так</div>
+        <div class="btn alw" style="position:absolute;left:117px;bottom:12px;width:86px">Завжди</div>
+        <div class="btn no" style="position:absolute;right:12px;bottom:12px;width:86px">Ні</div>
+      </div></div>
+    <div class="dev"><small>Історія</small>
+      <div class="scr">
+        <div class="sb"><span>Що було сьогодні</span><span>16:40</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:26px;display:grid;gap:6px">
+          <div style="display:flex;gap:6px;align-items:flex-end"><div class="head" style="position:static;width:26px;height:20px;border-radius:7px;gap:5px;flex:none"><i class="eye h" style="width:6px;border-top-width:3px"></i><i class="eye h" style="width:6px;border-top-width:3px"></i></div><div class="bub"><small>16:38</small>api-server готовий! 4 файли, тести зелені</div></div>
+          <div style="display:flex;gap:6px;align-items:flex-end"><div class="head" style="position:static;width:26px;height:20px;border-radius:7px;gap:5px;flex:none"><i class="eye" style="width:5px;height:7px;border-radius:3px"></i><i class="eye" style="width:5px;height:7px;border-radius:3px"></i></div><div class="bub" style="box-shadow:inset 3px 0 0 var(--yellow)"><small>16:21</small>web-app питає, який шрифт для заголовків</div></div>
+          <div style="display:flex;gap:6px;align-items:flex-end"><div class="head" style="position:static;width:26px;height:20px;border-radius:7px;gap:5px;flex:none"><i class="eye" style="width:5px;height:3px;border-radius:2px"></i><i class="eye" style="width:5px;height:3px;border-radius:2px"></i></div><div class="bub" style="box-shadow:inset 3px 0 0 var(--red)"><small>15:57</small>Ой, збірка web-app впала: 3 помилки tsc</div></div>
+        </div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">04</span><h3>Годинник і погода</h3><a href="https://claude.ai/artifact/PXPfKaYdWidF46rUZsZpdv">усі варіанти ↗</a></div>
+  <p>Clawd-синоптик: одягається за погодою і дає пораду, великий час, температура і «далі».</p>
+  <div class="embed s04"><section class="opt">
+  <h2>Обрано: Clawd-синоптик</h2>
+  <p>Clawd одягається за погодою (шарф у мороз, парасолька в дощ, окуляри в сонце) і дає коротку пораду. Час великий ліворуч, температура і прогноз «далі» праворуч.</p>
+  <div class="screens">
+    <div class="dev"><small>Хмарний день</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:12px;top:14px;font-size:54px">13:42</div>
+        <div class="sub" style="position:absolute;left:14px;top:72px">Пн, 30 листопада</div>
+        <div style="position:absolute;right:14px;top:20px;text-align:right"><b style="font-size:30px;font-weight:900">3°</b><div class="sub">хмарно</div><div class="sub" style="font-size:10px">далі: сонце, 4°</div></div>
+        <div class="head" style="left:28px;top:112px;width:86px;height:58px;gap:24px;border-radius:18px"><i class="eye" style="width:12px;height:17px"></i><i class="eye" style="width:12px;height:17px"></i></div>
+        <div style="position:absolute;left:22px;top:160px;width:98px;height:12px;border-radius:6px;background:var(--accent)"></div>
+        <div style="position:absolute;left:92px;top:166px;width:12px;height:24px;border-radius:4px;background:var(--accent)"></div>
+        <div class="card" style="position:absolute;left:134px;right:12px;top:118px;padding:8px 10px;font-size:12px;font-weight:800;border-radius:14px 14px 14px 4px">Прохолодно. Шарф не завадить!</div>
+        <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+    <div class="dev"><small>Дощовий вечір</small>
+      <div class="scr">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 16px,#89b4fa33 16px 17px);"></div>
+        <div class="time" style="position:absolute;left:12px;top:14px;font-size:54px">19:05</div>
+        <div class="sub" style="position:absolute;left:14px;top:72px">Пн, 30 листопада</div>
+        <div style="position:absolute;right:14px;top:20px;text-align:right"><b style="font-size:30px;font-weight:900">1°</b><div class="sub">дощ</div><div class="sub" style="font-size:10px">до 22:00</div></div>
+        <div style="position:absolute;left:20px;top:100px;width:104px;height:52px;border-radius:52px 52px 0 0;background:var(--blue)"></div>
+        <div style="position:absolute;left:70px;top:150px;width:4px;height:30px;background:var(--muted)"></div>
+        <div class="head" style="left:30px;top:146px;width:84px;height:50px;gap:24px;border-radius:16px"><i class="eye" style="width:12px;height:6px;border-radius:3px"></i><i class="eye" style="width:12px;height:6px;border-radius:3px"></i></div>
+        <div class="card" style="position:absolute;left:134px;right:12px;top:118px;padding:8px 10px;font-size:12px;font-weight:800;border-radius:14px 14px 14px 4px">Дощ до 22:00. Парасолька обов'язкова.</div>
+        <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="gridbtn"><i></i><i></i><i></i><i></i></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">05</span><h3>Pomodoro</h3><a href="https://claude.ai/artifact/9sQHuL33p66BthoFSLGzgZ">усі варіанти ↗</a></div>
+  <p>Clawd за ноутбуком під час фокусу, з чаєм на перерві; час зверху, смуга прогресу.</p>
+  <div class="embed s05"><section class="opt">
+  <h2>Обрано: Clawd працює</h2>
+  <p>Сцена з кімнати: під час фокусу Clawd сидить за ноутбуком і стукає клавішами, на перерві п'є чай і потягується. Час над ним, прогрес — смуга-«стіл» під ним.</p>
+  <div class="screens">
+    <div class="dev"><small>Фокус</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:0;right:0;top:14px;text-align:center;font-size:44px">18:24</div>
+        <div class="lbl" style="position:absolute;left:0;right:0;top:60px;text-align:center;color:var(--clawd)">ФОКУС · 2 / 4</div>
+        <div class="head" style="left:80px;top:96px;width:82px;height:56px;gap:22px"><i class="eye" style="width:11px;height:15px"></i><i class="eye" style="width:11px;height:15px"></i></div>
+        <div style="position:absolute;left:170px;top:112px;width:56px;height:34px;border-radius:5px 5px 0 0;background:#585b70"><div style="position:absolute;inset:4px;border-radius:2px;background:var(--accent);opacity:.7"></div></div>
+        <div style="position:absolute;left:40px;right:40px;top:148px;height:10px;border-radius:6px;background:var(--card2)"><div style="width:73%;height:100%;border-radius:6px;background:var(--clawd)"></div></div>
+        <div class="btn ghost" style="position:absolute;left:96px;width:56px;top:178px;height:36px"><span class="pause"><i></i><i></i></span></div>
+        <div class="btn ghost" style="position:absolute;left:168px;width:56px;top:178px;height:36px;font-size:16px">⟲</div>
+      </div></div>
+    <div class="dev"><small>Перерва</small>
+      <div class="scr">
+        <div class="time" style="position:absolute;left:0;right:0;top:14px;text-align:center;font-size:44px">2:54</div>
+        <div class="lbl" style="position:absolute;left:0;right:0;top:60px;text-align:center;color:var(--teal)">ПЕРЕРВА · ВІДПОЧИНЬ</div>
+        <div class="head" style="left:110px;top:94px;width:82px;height:56px;gap:22px"><i class="eye h" style="width:14px"></i><i class="eye h" style="width:14px"></i></div>
+        <div style="position:absolute;left:196px;top:112px;width:22px;height:24px;border-radius:2px 2px 8px 8px;background:var(--teal)"></div>
+        <div style="position:absolute;left:216px;top:117px;width:8px;height:10px;border-radius:0 6px 6px 0;border:3px solid var(--teal);border-left:0"></div>
+        <div style="position:absolute;left:200px;top:96px;font-size:12px;color:var(--muted);font-weight:900">~ ~</div>
+        <div style="position:absolute;left:40px;right:40px;top:148px;height:10px;border-radius:6px;background:var(--card2)"><div style="width:58%;height:100%;border-radius:6px;background:var(--teal)"></div></div>
+        <div class="btn ghost" style="position:absolute;left:70px;right:70px;top:178px;height:36px">До роботи</div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">06</span><h3>Список застосунків</h3><a href="https://claude.ai/artifact/6zAViUinTXwr9oyf1F7VZR">усі варіанти ↗</a></div>
+  <p>Вертикальний список з іконкою, назвою і живою підказкою; прокрутка пальцем або стрілками.</p>
+  <div class="embed s06"><section class="opt">
+  <h2>Обрано: Список з прокруткою</h2>
+  <p>Вертикальний список рядків: іконка, назва, коротка жива підказка (37%, 3°, 18:24). Прокрутка пальцем або стрілками праворуч. Найінформативніше, але менш «іграшково».</p>
+  <div class="screens">
+    <div class="dev"><small>Верх списку</small>
+      <div class="scr">
+        <div class="top"><b>Застосунки</b><span class="x">✕</span></div>
+        <div style="position:absolute;left:10px;right:34px;top:34px;display:grid;gap:5px">
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--clawd);color:var(--clawd);transform:scale(1)"><span class="g g-clawd" style="transform:scale(.8)"></span></div><b style="font-size:13px">Clawd</b><span style="font-size:11px;color:var(--muted);font-weight:800">працює</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--accent)"><span class="g g-bars" style="width:16px"><i style="width:80%"></i><i style="width:40%"></i></span></div><b style="font-size:13px">Ліміти Claude</b><span style="font-size:11px;color:var(--clawd);font-weight:900">37%</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--yellow)"><span class="g g-bell" style="transform:scale(.8)"></span></div><b style="font-size:13px">Події</b><span class="badge" style="position:static">3</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--blue)"><span class="g g-sun" style="transform:scale(.8)"></span></div><b style="font-size:13px">Погода</b><span style="font-size:11px;color:var(--muted);font-weight:800">3°</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--red)"><span class="g g-tom" style="transform:scale(.8)"></span></div><b style="font-size:13px">Фокус</b><span style="font-size:11px;color:var(--muted);font-weight:800">18:24</span></div>
+        </div>
+        <div style="position:absolute;right:8px;top:34px;bottom:8px;width:20px;display:grid;grid-template-rows:auto 1fr auto;gap:4px;justify-items:center">
+          <span class="x" style="width:20px;height:20px;font-size:10px">▲</span>
+          <div style="width:4px;border-radius:4px;background:var(--card);position:relative"><i style="position:absolute;top:0;left:0;right:0;height:30%;border-radius:4px;background:var(--accent)"></i></div>
+          <span class="x" style="width:20px;height:20px;font-size:10px">▼</span>
+        </div>
+      </div></div>
+    <div class="dev"><small>Прокручено вниз</small>
+      <div class="scr">
+        <div class="top"><b>Застосунки</b><span class="x">✕</span></div>
+        <div style="position:absolute;left:10px;right:34px;top:34px;display:grid;gap:5px">
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--accent)"><span class="g g-game" style="transform:scale(.7)"></span></div><b style="font-size:13px">Ігри</b><span style="font-size:11px;color:var(--muted);font-weight:800">рекорд 412</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--pink)"><span class="g g-heart" style="transform:rotate(45deg) scale(.8)"></span></div><b style="font-size:13px">Догляд за Clawd</b><span style="font-size:11px;color:var(--yellow);font-weight:900">голодний</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--teal)"><span class="g g-img" style="transform:scale(.8)"></span></div><b style="font-size:13px">Фоторамка</b><span style="font-size:11px;color:var(--muted);font-weight:800">24 фото</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--clawd)"><span class="g g-tree" style="transform:scale(.8)"></span></div><b style="font-size:13px">До Нового року</b><span style="font-size:11px;color:var(--muted);font-weight:800">32 дні</span></div>
+          <div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:5px 8px"><div class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--card2)"><span class="g g-gear" style="transform:scale(.8)"></span></div><b style="font-size:13px">Налаштування</b><span></span></div>
+        </div>
+        <div style="position:absolute;right:8px;top:34px;bottom:8px;width:20px;display:grid;grid-template-rows:auto 1fr auto;gap:4px;justify-items:center">
+          <span class="x" style="width:20px;height:20px;font-size:10px">▲</span>
+          <div style="width:4px;border-radius:4px;background:var(--card);position:relative"><i style="position:absolute;bottom:0;left:0;right:0;height:30%;border-radius:4px;background:var(--accent)"></i></div>
+          <span class="x" style="width:20px;height:20px;font-size:10px">▼</span>
+        </div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">07</span><h3>Налаштування</h3><a href="https://claude.ai/artifact/1xJqENLw8Rybcr1AHReBY3">усі варіанти ↗</a></div>
+  <p>На пристрої — швидкі повзунки, перемикачі і QR; усе інше на clawd.local.</p>
+  <div class="embed s07"><section class="opt">
+  <h2>Обрано: Налаштування з телефону</h2>
+  <p>На пристрої лише швидкі повзунки (яскравість, гучність, «не турбувати») і QR-код. Усі складні речі (порядок каруселі, Wi-Fi, місто, ім'я Clawd) — у веб-сторінці, яку пристрій роздає сам, з телефону. Перетягування пальцем на телефоні зручніше, ніж на резистивному тачі.</p>
+  <div class="screens">
+    <div class="dev"><small>На пристрої</small>
+      <div class="scr">
+        <div class="top"><span class="x">←</span><b>Налаштування</b></div>
+        <div style="position:absolute;left:10px;top:38px;width:170px;display:grid;gap:12px">
+          <div style="display:grid;gap:6px"><span style="font-size:11px;font-weight:900;color:var(--muted)">ЯСКРАВІСТЬ</span><div class="slider"><b style="width:60%"></b><i style="left:54%"></i></div></div>
+          <div style="display:grid;gap:6px"><span style="font-size:11px;font-weight:900;color:var(--muted)">ГУЧНІСТЬ</span><div class="slider"><b style="width:35%"></b><i style="left:29%"></i></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:7px 9px"><b style="font-size:12px">Не турбувати</b><i class="tg"></i></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:7px 9px"><b style="font-size:12px">Авто-нічний</b><i class="tg on"></i></div>
+        </div>
+        <div style="position:absolute;right:10px;top:38px;width:118px;display:grid;gap:5px;justify-items:center">
+          <div style="width:96px;height:96px;border-radius:10px;background:#cdd6f4;padding:6px;box-sizing:border-box;display:grid;grid-template-columns:repeat(8,1fr);gap:1px">
+            <i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i>
+            <i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i>
+            <i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i>
+            <i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i></i><i style="background:#1e1e2e"></i><i style="background:#1e1e2e"></i>
+          </div>
+          <span style="font-size:10px;font-weight:900;text-align:center">Решта — з телефону</span>
+          <span style="font-size:10px;color:var(--muted);font-weight:800">clawd.local</span>
+        </div>
+      </div></div>
+    <div class="dev"><small>Сторінка на телефоні (ескіз)</small>
+      <div class="scr" style="width:180px;height:240px;border-radius:18px;box-shadow:0 0 0 6px #45475a">
+        <div style="position:absolute;left:10px;right:10px;top:12px;font-size:14px;font-weight:900">Карусель</div>
+        <div style="position:absolute;left:10px;right:10px;top:36px;display:grid;gap:5px">
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px"><span>⋮⋮</span><b style="font-size:12px">Clawd</b><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px"><span>⋮⋮</span><b style="font-size:12px">Ліміти</b><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px;transform:translateX(6px) rotate(-2deg);box-shadow:0 4px 10px #0008,inset 0 0 0 2px var(--accent)"><span>⋮⋮</span><b style="font-size:12px">Годинник</b><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px"><span>⋮⋮</span><b style="font-size:12px">Фокус</b><i class="tg on"></i></div>
+          <div class="row" style="grid-template-columns:10px 1fr auto;padding:5px 8px;opacity:.6"><span>⋮⋮</span><b style="font-size:12px">Малювати</b><i class="tg"></i></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;bottom:12px;background:var(--accent);color:var(--bg);border-radius:10px;padding:7px;text-align:center;font-weight:900;font-size:12px">Зберегти</div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">08</span><h3>Перший запуск</h3><a href="https://claude.ai/artifact/ETN7hDebAgbWdRSkqNy3oB">усі варіанти ↗</a></div>
+  <p>Розмова з Clawd: привітання, лист від Таємного Санти, QR для точки «Clawd-setup».</p>
+  <div class="embed s08"><section class="opt">
+  <h2>Обрано: Розмова з Clawd</h2>
+  <p>Все як чат: Clawd пише бульбашками по черзі (з анімацією друку), отримувач відповідає великими кнопками-відповідями. Лист Санти — це перше повідомлення, яке Clawd «передає». QR з'являється прямо в розмові.</p>
+  <div class="screens">
+    <div class="dev"><small>Привітання</small>
+      <div class="scr">
+        <div class="head" style="left:12px;top:12px;width:40px;height:30px;border-radius:10px;gap:10px"><i class="eye h" style="width:7px;border-top-width:3px"></i><i class="eye h" style="width:7px;border-top-width:3px"></i></div>
+        <div style="position:absolute;left:60px;right:12px;top:12px;display:grid;gap:6px">
+          <div class="bub">Привіт! Я Clawd, тепер я живу тут.</div>
+          <div class="bub">Мені доручили передати лист від Таємного Санти:</div>
+          <div class="bub" style="background:#f5e0c3;color:#3b2a1e;font-family:var(--hand);font-size:15px;font-weight:700;line-height:1.05">«Щоб ліміти не закінчувались, а код компілювався з першого разу. З Новим роком!»</div>
+        </div>
+        <div style="position:absolute;right:12px;bottom:10px;display:flex;gap:6px"><div class="btn" style="background:var(--card2);color:var(--ink)">Ще раз</div><div class="btn">Дякую!</div></div>
+      </div></div>
+    <div class="dev"><small>Підключення</small>
+      <div class="scr">
+        <div class="head" style="left:12px;top:12px;width:40px;height:30px;border-radius:10px;gap:10px"><i class="eye" style="width:6px;height:9px;border-radius:3px"></i><i class="eye" style="width:6px;height:9px;border-radius:3px"></i></div>
+        <div style="position:absolute;left:60px;right:12px;top:12px;display:grid;gap:6px">
+          <div class="bub">Мені потрібен інтернет, щоб бачити твої ліміти і погоду. Скануй:</div>
+          <div class="bub" style="display:flex;gap:10px;align-items:center">
+            <div class="qr" style="width:84px;height:84px;flex:none"><i></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i></i><i></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i></i><i></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i></i><i class="w"></i><i></i><i class="w"></i><i></i><i></i><i class="w"></i><i></i></div>
+            <span style="font-size:11px;color:var(--muted)">Wi-Fi<br><b style="color:var(--ink)">Clawd-setup</b><br>потім clawd.local</span>
+          </div>
+        </div>
+        <div style="position:absolute;right:12px;bottom:10px;display:flex;gap:6px"><div class="btn" style="background:var(--card2);color:var(--ink)">Як це?</div><div class="btn">Готово</div></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">09</span><h3>Монітор ПК</h3><a href="https://claude.ai/artifact/LJDBGe78qFNuVv9rvL6PVt">усі варіанти ↗</a></div>
+  <p>Clawd біля системника: дрімає у спокої, пітніє під навантаженням; CPU, GPU, RAM праворуч.</p>
+  <div class="embed s09"><section class="opt">
+  <h2>Обрано: Clawd біля системника</h2>
+  <p>Clawd стоїть біля корпусу ПК з вентилятором: у спокої дрімає, під навантаженням вентилятор крутиться швидше, Clawd обмахується і пітніє. Праворуч три ключові числа.</p>
+  <div class="screens">
+    <div class="dev"><small>Спокій</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК</span><span>16:34</span></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:48px;background:#181825"></div>
+        <div style="position:absolute;left:96px;top:70px;width:66px;height:124px;border-radius:8px;background:var(--card2)"><div style="position:absolute;left:13px;top:16px;width:40px;height:40px;border-radius:40px;border:4px dashed var(--muted);box-sizing:border-box"></div><i style="position:absolute;left:12px;top:72px;width:6px;height:6px;border-radius:6px;background:var(--green)"></i></div>
+        <div class="head" style="left:14px;top:130px;width:70px;height:50px;border-radius:16px;gap:18px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:54px;top:110px;font-size:13px;font-weight:900;color:var(--muted)">z z</div>
+        <div style="position:absolute;left:178px;right:10px;top:30px;display:grid;gap:7px">
+          <div class="card"><div class="k"><span>CPU</span><span>48°</span></div><div class="v">12%</div></div>
+          <div class="card"><div class="k"><span>GPU</span><span>41°</span></div><div class="v">4%</div></div>
+          <div class="card"><div class="k"><span>RAM</span></div><div class="v">36%</div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+    <div class="dev"><small>Важка збірка</small>
+      <div class="scr">
+        <div class="sb"><span>Мій ПК · cargo build</span><span>16:41</span></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:48px;background:#181825"></div>
+        <div style="position:absolute;left:96px;top:70px;width:66px;height:124px;border-radius:8px;background:var(--card2);box-shadow:0 0 18px #f38ba855"><div style="position:absolute;left:13px;top:16px;width:40px;height:40px;border-radius:40px;border:4px dotted var(--red);box-sizing:border-box"></div><i style="position:absolute;left:12px;top:72px;width:6px;height:6px;border-radius:6px;background:var(--red)"></i></div>
+        <div style="position:absolute;left:166px;top:84px;font-size:14px;font-weight:900;color:var(--red)">~</div><div style="position:absolute;left:170px;top:100px;font-size:14px;font-weight:900;color:var(--red)">~</div>
+        <div class="head" style="left:14px;top:130px;width:70px;height:50px;border-radius:16px;gap:18px"><i class="eye" style="width:10px;height:4px;border-radius:2px"></i><i class="eye" style="width:10px;height:4px;border-radius:2px"></i></div>
+        <div style="position:absolute;left:78px;top:124px;width:7px;height:10px;border-radius:50% 50% 50% 0;background:#89dceb;transform:rotate(-45deg)"></div>
+        <div style="position:absolute;left:8px;top:112px;width:12px;height:28px;border-radius:6px;background:var(--clawd);transform:rotate(-35deg)"></div>
+        <div style="position:absolute;left:178px;right:10px;top:30px;display:grid;gap:7px">
+          <div class="card" style="box-shadow:inset 0 0 0 2px var(--red)"><div class="k"><span>CPU</span><span style="color:var(--red)">87°</span></div><div class="v" style="color:var(--red)">96%</div></div>
+          <div class="card"><div class="k"><span>GPU</span><span>44°</span></div><div class="v">9%</div></div>
+          <div class="card"><div class="k"><span>RAM</span></div><div class="v" style="color:var(--yellow)">85%</div></div>
+        </div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">10</span><h3>Справи</h3><a href="https://claude.ai/artifact/4bnVp4LiXvusfR8MBmtufL">усі варіанти ↗</a></div>
+  <p>Чекліст із вкладками «Мої» і «Claude» (живий план задач поточної сесії, лише перегляд).</p>
+  <div class="embed s10"><section class="opt">
+  <h2>Обрано: Чекліст з вкладками</h2>
+  <p>Дві вкладки зверху: «Мої» і «Claude». Рядки з великими чекбоксами, внизу смуга прогресу дня. У вкладці Claude поточна задача позначена помаранчевою крапкою.</p>
+  <div class="screens">
+    <div class="dev"><small>Мої справи</small>
+      <div class="scr">
+        <div class="top"><div class="tabs"><span class="on">Мої · 2/5</span><span>Claude · 3/6</span></div></div>
+        <div class="list" style="top:36px">
+          <div class="it"><i class="cb on"></i><span class="done">Рев'ю PR #214</span><span class="tag">10:00</span></div>
+          <div class="it"><i class="cb on"></i><span class="done">Оновити залежності</span><span></span></div>
+          <div class="it"><i class="cb"></i><span>Дзвінок з командою</span><span class="tag" style="color:var(--yellow)">17:00</span></div>
+          <div class="it"><i class="cb"></i><span>Купити подарунки</span><span></span></div>
+          <div class="it"><i class="cb"></i><span>Записати демо</span><span></span></div>
+        </div>
+        <div class="prog" style="position:absolute;left:10px;right:10px;bottom:10px"><b style="width:40%"></b></div>
+      </div></div>
+    <div class="dev"><small>План Claude</small>
+      <div class="scr">
+        <div class="top"><div class="tabs"><span>Мої · 2/5</span><span class="on">Claude · 3/6</span></div><span style="margin-left:auto">api-server</span></div>
+        <div class="list" style="top:36px">
+          <div class="it" style="padding:5px 9px"><i class="cb on"></i><span class="done">Знайти місце витоку</span><span></span></div>
+          <div class="it" style="padding:5px 9px"><i class="cb on"></i><span class="done">Написати тест</span><span></span></div>
+          <div class="it" style="padding:5px 9px"><i class="cb on"></i><span class="done">Виправити пул з'єднань</span><span></span></div>
+          <div class="it" style="padding:5px 9px;box-shadow:inset 0 0 0 2px var(--clawd)"><i class="cb run"></i><span>Запустити всі тести</span><span class="tag" style="color:var(--clawd)">зараз</span></div>
+          <div class="it" style="padding:5px 9px"><i class="cb"></i><span>Оновити CHANGELOG</span><span></span></div>
+          <div class="it" style="padding:5px 9px"><i class="cb"></i><span>Створити PR</span><span></span></div>
+        </div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">11</span><h3>Календар</h3><a href="https://claude.ai/artifact/VWVDC4hWCThJf2GQgkNTxw">усі варіанти ↗</a></div>
+  <p>Clawd-секретар: велика картка наступної події з відліком, «далі сьогодні»; джерело — ICS.</p>
+  <div class="embed s11"><section class="opt">
+  <h2>Обрано: Clawd-секретар</h2>
+  <p>Велика картка наступної події з великим відліком, Clawd поруч тримає годинник. Під карткою «далі сьогодні» ще дві події одним рядком. Коли час підходить, Clawd стрибає і махає.</p>
+  <div class="screens">
+    <div class="dev"><small>Звичайний день</small>
+      <div class="scr">
+        <div class="top"><b>Далі</b><span>Пн, 30 лист</span></div>
+        <div style="position:absolute;left:10px;right:110px;top:34px;background:var(--card);border-radius:16px;padding:10px 12px;display:grid;gap:4px;border-left:5px solid var(--blue)">
+          <b style="font-size:16px;font-weight:900;line-height:1.1">Дзвінок з командою</b>
+          <span style="font-size:11px;color:var(--muted);font-weight:800">17:00 · Google Meet</span>
+          <span style="font-size:30px;font-weight:900;color:var(--accent);line-height:1;margin-top:4px">25 хв</span>
+        </div>
+        <div class="head" style="left:226px;top:60px;width:72px;height:52px;border-radius:16px;gap:20px"><i class="eye" style="width:11px;height:15px"></i><i class="eye" style="width:11px;height:15px"></i></div>
+        <div style="position:absolute;left:214px;top:44px;width:24px;height:24px;border-radius:24px;background:var(--ink);box-shadow:0 0 0 3px var(--yellow)"><i style="position:absolute;left:11px;top:4px;width:2px;height:9px;background:var(--bg)"></i><i style="position:absolute;left:11px;top:11px;width:7px;height:2px;background:var(--bg)"></i></div>
+        <div style="position:absolute;left:10px;right:10px;top:150px;display:grid;gap:4px;font-size:12px;font-weight:800">
+          <span style="color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.05em">ДАЛІ СЬОГОДНІ</span>
+          <span><span style="color:var(--pink)">●</span> 19:30 Корпоратив</span>
+          <span style="color:var(--muted)">Завтра: 10:00 Стендап</span>
+        </div>
+      </div></div>
+    <div class="dev"><small>Зустріч за 5 хв</small>
+      <div class="scr">
+        <div class="top"><b style="color:var(--yellow)">Пора!</b><span>16:55</span></div>
+        <div style="position:absolute;left:10px;right:110px;top:34px;background:var(--card);border-radius:16px;padding:10px 12px;display:grid;gap:4px;box-shadow:inset 0 0 0 2px var(--yellow)">
+          <b style="font-size:16px;font-weight:900;line-height:1.1">Дзвінок з командою</b>
+          <span style="font-size:11px;color:var(--muted);font-weight:800">17:00 · Google Meet</span>
+          <span style="font-size:30px;font-weight:900;color:var(--yellow);line-height:1;margin-top:4px">5 хв</span>
+        </div>
+        <div class="head" style="left:226px;top:46px;width:72px;height:52px;border-radius:16px;gap:20px"><i class="eye w" style="width:13px;height:18px"></i><i class="eye w" style="width:13px;height:18px"></i></div>
+        <i style="position:absolute;left:290px;top:24px;width:12px;height:30px;border-radius:6px;background:var(--clawd);transform:rotate(25deg)"></i>
+        <div style="position:absolute;left:214px;top:106px;font-size:12px;font-weight:900;color:var(--yellow)">! ! !</div>
+        <div style="position:absolute;left:10px;right:10px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="btn" style="background:var(--accent);color:var(--bg)">Ок</div><div class="btn" style="background:var(--card2)">Ще 5 хв</div></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">12</span><h3>Статистика Claude</h3><a href="https://claude.ai/artifact/CtoUYJ3z2ZCxhc3GHj8443">усі варіанти ↗</a></div>
+  <p>Рівень Clawd і смуга XP, ключові цифри, сітка бейджів.</p>
+  <div class="embed s12"><section class="opt">
+  <h2>Обрано: Рівень і досягнення</h2>
+  <p>Статистика як гра: Clawd росте рівнями за токени і сесії, смуга досвіду до наступного рівня, ключові цифри дрібно. Другий вид — сітка бейджів («Нічна сова», «100 сесій», «Серія 30 днів»), закриті сірі.</p>
+  <div class="screens">
+    <div class="dev"><small>Рівень</small>
+      <div class="scr">
+        <div class="head" style="left:14px;top:20px;width:86px;height:62px;border-radius:20px;gap:24px"><i class="eye h" style="width:14px"></i><i class="eye h" style="width:14px"></i></div>
+        <div style="position:absolute;left:30px;top:8px;width:54px;height:14px;border-radius:3px;background:var(--yellow);clip-path:polygon(0 100%,0 30%,25% 70%,50% 0,75% 70%,100% 30%,100% 100%)"></div>
+        <div style="position:absolute;left:112px;top:20px;right:12px;display:grid;gap:4px">
+          <span class="k">РІВЕНЬ</span>
+          <span class="v" style="font-size:30px">14 <small style="font-size:13px">Майстер промптів</small></span>
+          <div style="height:10px;border-radius:6px;background:var(--card)"><b style="display:block;width:68%;height:100%;border-radius:6px;background:var(--accent)"></b></div>
+          <span class="d" style="color:var(--muted)">680 / 1000 XP до рівня 15</span>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:104px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+          <div class="card"><span class="k">СЕРІЯ</span><span class="v" style="font-size:18px">12 дн</span></div>
+          <div class="card"><span class="k">СЕСІЙ</span><span class="v" style="font-size:18px">312</span></div>
+          <div class="card"><span class="k">ТОКЕНИ</span><span class="v" style="font-size:18px">84 млн</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;top:172px;background:var(--card);border-radius:12px;padding:6px 10px;font-size:11px;font-weight:800;display:flex;justify-content:space-between"><span>Сьогодні +120 XP</span><span style="color:var(--yellow)">новий бейдж!</span></div>
+      </div></div>
+    <div class="dev"><small>Бейджі</small>
+      <div class="scr">
+        <div class="top"><b>Бейджі</b><span style="font-size:11px;color:var(--muted);font-weight:800">7 з 16</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:34px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 4px">
+          <div class="badge"><i style="background:var(--accent)">☾</i>Нічна сова</div>
+          <div class="badge"><i style="background:var(--clawd)">100</i>100 сесій</div>
+          <div class="badge"><i style="background:var(--yellow)">7</i>Тиждень поспіль</div>
+          <div class="badge"><i style="background:var(--green)">✓</i>Тести зелені</div>
+          <div class="badge"><i style="background:var(--blue)">10M</i>10 млн токенів</div>
+          <div class="badge"><i style="background:var(--pink)">♥</i>Перший день</div>
+          <div class="badge"><i style="background:var(--teal)">PR</i>50 PR</div>
+          <div class="badge lock"><i>30</i>Серія 30</div>
+          <div class="badge lock"><i>☀</i>Жайворонок</div>
+          <div class="badge lock"><i>1B</i>Мільярд</div>
+        </div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">13</span><h3>Догляд за Clawd</h3><a href="https://claude.ai/artifact/5uMBSvyVdcTkaLhfPLtJZP">усі варіанти ↗</a></div>
+  <p>Потреби в статусбарі, Clawd у кімнаті, чотири дії; «Речі» — костюми і меблі за печиво або рівень.</p>
+  <div class="embed s13"><section class="opt">
+  <h2>Обрано: Кімната + гардероб</h2>
+  <p>Акцент на колекціонуванні: потреби компактно у статусбарі, Clawd у кімнаті, а другий вид — гардероб і меблі, що відкриваються рівнями і купуються за печиво. Обране одразу видно на Clawd і в «Кімнаті» на головному екрані.</p>
+  <div class="screens">
+    <div class="dev"><small>Кімната</small>
+      <div class="scr">
+        <div style="position:absolute;left:0;right:0;top:0;height:24px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;font-weight:900">
+          <span><span style="color:var(--red)"><i class="cookie"></i> 22%</span> · <span style="color:var(--pink)">♥ 64%</span> · <span style="color:var(--yellow)">ϟ 80%</span></span><span class="chip" style="padding:2px 6px"><i class="cookie"></i>38</span>
+        </div>
+        <div style="position:absolute;right:24px;top:36px;width:60px;height:48px;border-radius:8px;background:#11111b;border:4px solid var(--card2)"></div>
+        <div style="position:absolute;left:24px;top:40px;width:40px;height:56px;border-radius:6px;background:#2d5a3a"></div><div style="position:absolute;left:34px;top:94px;width:20px;height:14px;background:var(--peach)"></div>
+        <div class="floor" style="height:80px"></div>
+        <div class="head" style="left:122px;top:84px;width:76px;height:54px;gap:20px"><i class="eye h" style="width:13px"></i><i class="eye h" style="width:13px"></i></div>
+        <div style="position:absolute;left:130px;top:70px;width:60px;height:18px;border-radius:30px 30px 4px 4px;background:var(--red)"></div><div style="position:absolute;left:182px;top:62px;width:12px;height:12px;border-radius:12px;background:#fff"></div>
+        <i class="leg" style="left:134px;top:136px"></i><i class="leg" style="left:150px;top:136px"></i><i class="leg" style="left:164px;top:136px"></i><i class="leg" style="left:178px;top:136px"></i>
+        <div style="position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div class="act" style="height:38px">Годувати</div><div class="act" style="height:38px">Гратися</div><div class="act" style="height:38px">Спати</div><div class="act" style="height:38px;background:var(--accent);color:var(--bg)">Речі</div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Речі</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;top:8px;display:flex;gap:4px"><span class="chip" style="background:var(--accent);color:var(--bg)">Костюми</span><span class="chip">Кімната</span></div>
+        <div style="position:absolute;right:10px;top:8px"><span class="chip"><i class="cookie"></i>38</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div class="item" style="box-shadow:inset 0 0 0 2px var(--accent)"><i style="width:26px;height:10px;border-radius:14px 14px 2px 2px;background:var(--red)"></i>Шапка Санти<span class="p" style="color:var(--accent)">вдягнено</span></div>
+          <div class="item"><i style="width:26px;height:8px;border-radius:4px;background:var(--accent)"></i>Шарф<span class="p">є</span></div>
+          <div class="item"><i style="width:24px;height:8px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)"></i>Окуляри<span class="p"><i class="cookie"></i> 15</span></div>
+          <div class="item"><i style="width:22px;height:14px;border-radius:3px;background:var(--yellow)"></i>Корона<span class="p"><i class="cookie"></i> 60</span></div>
+          <div class="item lock"><i style="width:20px;height:20px;border-radius:4px;background:var(--card2)"></i>Худі<span class="p">рів. 16</span></div>
+          <div class="item lock"><i style="width:20px;height:20px;border-radius:4px;background:var(--card2)"></i>Навушники<span class="p">рів. 18</span></div>
+          <div class="item lock"><i style="width:20px;height:20px;border-radius:4px;background:var(--card2)"></i>Плащ<span class="p">рів. 25</span></div>
+          <div class="item lock"><i style="width:20px;height:20px;border-radius:4px;background:var(--card2)"></i>???<span class="p">бейдж</span></div>
+        </div>
+        <div style="position:absolute;left:10px;right:10px;bottom:8px;font-size:10px;font-weight:800;color:var(--muted);text-align:center">Тап: приміряти · ще тап: купити або вдягнути</div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">14</span><h3>Ігри</h3><a href="https://claude.ai/artifact/DQZVmFizYcZCNgfH4uxLZF">усі варіанти ↗</a></div>
+  <p>Лови баги, Стрибун Clawd, Пам'ять — усі в кімнаті: приставка, ноутбук, коридор, килим.</p>
+  <div class="embed s14"><section class="opt">
+  <h2>Обрано: Ігри в кімнаті</h2>
+  <p>Ігри — частина життя Clawd: меню — це ігрова приставка в кімнаті, «Лови баги» — Clawd ловить їх у себе на ноутбуці, «Стрибун» — біг коридором кімнати, «Пам'ять» — картки на килимі. Найбільше історії, найдорожче намалювати.</p>
+  <div class="screens">
+    <div class="dev"><small>Меню</small>
+      <div class="scr">
+        <div class="floor" style="height:70px"></div>
+        <div style="position:absolute;left:20px;top:30px;width:150px;height:100px;border-radius:10px;background:#11111b;border:6px solid var(--card2);display:grid;align-content:center;gap:5px;padding:0 10px;box-sizing:border-box">
+          <div style="font-size:12px;font-weight:900;color:var(--accent)">▶ Лови баги</div><div style="font-size:12px;font-weight:900;color:var(--muted)">Стрибун Clawd</div><div style="font-size:12px;font-weight:900;color:var(--muted)">Пам'ять</div>
+        </div>
+        <div style="position:absolute;left:80px;top:136px;width:30px;height:20px;background:var(--card2)"></div>
+        <div class="head" style="left:196px;top:120px;width:66px;height:48px;border-radius:15px;gap:17px"><i class="eye" style="width:10px;height:14px"></i><i class="eye" style="width:10px;height:14px"></i></div>
+        <div style="position:absolute;left:178px;top:160px;width:30px;height:14px;border-radius:7px;background:var(--card2)"></div>
+        <div style="position:absolute;left:188px;top:84px;background:var(--card);border-radius:12px 12px 4px 12px;padding:5px 9px;font-size:11px;font-weight:800">Зіграємо?</div>
+        <div style="position:absolute;right:10px;top:8px"><span class="chip"><i class="cookie"></i>4/10</span></div>
+      </div></div>
+    <div class="dev"><small>Лови баги</small>
+      <div class="scr">
+        <div class="hud"><span>412</span><span style="color:var(--red)">♥♥<span style="color:var(--card2)">♥</span></span></div>
+        <div style="position:absolute;left:30px;right:30px;top:28px;height:150px;border-radius:10px;background:#11111b;border:6px solid #585b70">
+          <div class="code" style="top:6px;left:8px;font-size:9px;line-height:15px"><b>fn</b> main() {
+  <b>let</b> x = parse(input);
+  <s>if</s> x.len() &gt; 0 {
+      run(x)?;
+  }
+}</div>
+          <i class="bug" style="left:120px;top:30px;color:var(--green)"></i><i class="bug" style="left:40px;top:80px;color:var(--green)"></i><i class="bug" style="left:190px;top:100px;background:var(--red);color:var(--red)"></i>
+        </div>
+        <div class="floor" style="height:52px"></div>
+        <div class="head" style="left:126px;top:186px;width:68px;height:40px;border-radius:14px;gap:18px"><i class="eye" style="width:10px;height:12px"></i><i class="eye" style="width:10px;height:12px"></i></div>
+        <i style="position:absolute;left:196px;top:176px;width:10px;height:24px;border-radius:5px;background:var(--clawd);transform:rotate(30deg)"></i>
+      </div></div>
+    <div class="dev"><small>Стрибун Clawd</small>
+      <div class="scr">
+        <div class="hud"><span>842 м</span><span class="chip"><span style="color:var(--accent)">◆</span>23</span></div>
+        <div style="position:absolute;left:20px;top:40px;width:44px;height:36px;border-radius:6px;background:#11111b;border:3px solid var(--card2)"></div>
+        <div style="position:absolute;left:150px;top:30px;width:30px;height:40px;border-radius:4px;background:#2d5a3a"></div>
+        <div style="position:absolute;left:250px;top:44px;width:44px;height:36px;border-radius:6px;background:#11111b;border:3px solid var(--card2)"></div>
+        <div class="floor" style="height:54px;background:#181825"></div>
+        <i style="position:absolute;left:0;right:0;bottom:54px;height:3px;background:#585b70"></i>
+        <div class="head" style="left:58px;top:110px;width:44px;height:32px;border-radius:10px;gap:11px"><i class="eye h" style="width:8px"></i><i class="eye h" style="width:8px"></i></div>
+        <i class="leg" style="left:64px;top:141px;transform:rotate(30deg)"></i><i class="leg" style="left:88px;top:141px;transform:rotate(-30deg)"></i>
+        <div style="position:absolute;left:180px;top:158px;width:34px;height:28px;border-radius:4px;background:var(--peach);display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--bg)">коробка</div>
+        <div style="position:absolute;left:266px;top:166px;width:26px;height:20px;border-radius:13px 13px 4px 4px;background:var(--red)"></div><i class="bug" style="left:268px;top:150px;color:var(--green);transform:scale(.7)"></i>
+        <i style="position:absolute;left:150px;top:96px;width:10px;height:10px;background:var(--accent);transform:rotate(45deg)"></i><i style="position:absolute;left:174px;top:88px;width:10px;height:10px;background:var(--accent);transform:rotate(45deg)"></i>
+      </div></div>
+    <div class="dev"><small>Пам'ять</small>
+      <div class="scr">
+        <div class="hud"><span>Ходи: 9</span><span>3 / 6</span></div>
+        <div style="position:absolute;left:14px;right:14px;top:30px;bottom:10px;border-radius:20px;background:#3b2f4a;padding:10px;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:7px">
+          <div class="mcard ok" style="transform:rotate(-3deg)">{ }</div><div class="mcard back" style="transform:rotate(2deg)"></div><div class="mcard" style="color:var(--clawd);transform:rotate(-1deg)">◕‿◕</div><div class="mcard back" style="transform:rotate(3deg)"></div>
+          <div class="mcard back" style="transform:rotate(1deg)"></div><div class="mcard ok" style="transform:rotate(-2deg)">&lt;/&gt;</div><div class="mcard back" style="transform:rotate(2deg)"></div><div class="mcard ok" style="transform:rotate(-3deg)">{ }</div>
+          <div class="mcard ok" style="transform:rotate(2deg)">#</div><div class="mcard back" style="transform:rotate(-2deg)"></div><div class="mcard ok" style="transform:rotate(1deg)">&lt;/&gt;</div><div class="mcard ok" style="transform:rotate(-1deg)">#</div>
+        </div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">15</span><h3>Рандомайзери</h3><a href="https://claude.ai/artifact/2XptbA2ynSJDXbpDgp3so1">усі варіанти ↗</a></div>
+  <p>Монетка, кубик, так/ні, число; Clawd у куті меню і радіє результату.</p>
+  <div class="embed s15"><section class="opt">
+  <h2>Обрано: Набір рандомайзерів</h2>
+  <p>Чотири плитки: монетка, кубик, «так/ні», число від 1 до N. Тап по плитці — анімація і результат великим. Утилітарно і швидко.</p>
+  <div class="screens">
+    <div class="dev"><small>Вибір</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:10px;font-size:15px;font-weight:900">Випадковість</div>
+        <div class="head" style="left:268px;top:6px;width:40px;height:26px;border-radius:9px;gap:10px"><i class="eye" style="width:6px;height:9px;border-radius:3px"></i><i class="eye" style="width:6px;height:9px;border-radius:3px"></i></div>
+        <div style="position:absolute;left:12px;right:12px;top:40px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="tile"><i style="width:40px;height:40px;border-radius:40px;background:var(--yellow);box-shadow:inset 0 0 0 4px #df8e1d"></i>Монетка</div>
+          <div class="tile"><i style="width:40px;height:40px;border-radius:9px;background:var(--ink);position:relative"><b style="position:absolute;left:8px;top:8px;width:7px;height:7px;border-radius:7px;background:var(--bg)"></b><b style="position:absolute;left:17px;top:17px;width:7px;height:7px;border-radius:7px;background:var(--bg)"></b><b style="position:absolute;right:8px;bottom:8px;width:7px;height:7px;border-radius:7px;background:var(--bg)"></b></i>Кубик</div>
+          <div class="tile"><b style="font-size:20px;color:var(--green)">ТАК <span style="color:var(--muted)">/</span> <span style="color:var(--red)">НІ</span></b>Так чи ні</div>
+          <div class="tile"><b style="font-size:20px;color:var(--accent)">1–100</b>Число</div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Кубик</small>
+      <div class="scr">
+        <div class="head" style="left:22px;top:70px;width:66px;height:46px;gap:18px"><i class="eye h" style="width:11px"></i><i class="eye h" style="width:11px"></i></div>
+        <i style="position:absolute;left:84px;top:56px;width:12px;height:26px;border-radius:6px;background:var(--clawd);transform:rotate(30deg)"></i>
+        <div style="position:absolute;left:115px;top:40px;width:90px;height:90px;border-radius:18px;background:var(--ink);transform:rotate(-8deg)">
+          <b style="position:absolute;left:16px;top:16px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;right:16px;top:16px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;left:16px;top:38px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;right:16px;top:38px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;left:16px;bottom:16px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b><b style="position:absolute;right:16px;bottom:16px;width:14px;height:14px;border-radius:14px;background:var(--bg)"></b>
+        </div>
+        <div style="position:absolute;left:0;right:0;top:146px;text-align:center;font-size:24px;font-weight:900">Шість!</div>
+        <div style="position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><span class="btn">Ще раз</span><span class="btn" style="background:var(--card2);color:var(--ink)">2 кубики</span></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">16</span><h3>Фоторамка</h3><a href="https://claude.ai/artifact/E1HAcX8Rw2Qyw4GHzm867J">усі варіанти ↗</a></div>
+  <p>Фото в рамці на стіні кімнати, Clawd коментує з дивана; тап — на весь екран.</p>
+  <div class="embed s16"><section class="opt">
+  <h2>Обрано: Картина в кімнаті</h2>
+  <p>Фото висить у великій рамці на стіні кімнати, Clawd сидить на дивані і дивиться, іноді коментує («Яке море!»). Тап по рамці — фото на весь екран.</p>
+  <div class="screens">
+    <div class="dev"><small>Кімната</small>
+      <div class="scr">
+        <div class="floor" style="height:64px"></div>
+        <div class="ph-sea" style="position:absolute;left:60px;top:16px;width:200px;height:120px;box-shadow:0 0 0 6px #8a5a3a,0 0 0 8px #5c3b26"></div>
+        <div style="position:absolute;left:30px;top:170px;width:110px;height:30px;border-radius:12px 12px 4px 4px;background:var(--card2)"></div>
+        <div class="head" style="left:58px;top:136px;width:58px;height:42px;border-radius:14px;gap:15px"><i class="eye h" style="width:10px"></i><i class="eye h" style="width:10px"></i></div>
+        <div style="position:absolute;left:130px;top:150px;background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:11px;font-weight:800">Яке море! Хочу туди.</div>
+        <div style="position:absolute;right:10px;bottom:10px;font-size:10px;font-weight:800;color:var(--muted)">Одеса · 2024</div>
+      </div></div>
+    <div class="dev"><small>Наступне фото</small>
+      <div class="scr">
+        <div class="floor" style="height:64px"></div>
+        <div class="ph-city" style="position:absolute;left:60px;top:16px;width:200px;height:120px;box-shadow:0 0 0 6px #8a5a3a,0 0 0 8px #5c3b26"></div>
+        <div style="position:absolute;left:30px;top:170px;width:110px;height:30px;border-radius:12px 12px 4px 4px;background:var(--card2)"></div>
+        <div class="head" style="left:58px;top:136px;width:58px;height:42px;border-radius:14px;gap:15px"><i class="eye" style="width:9px;height:13px"></i><i class="eye" style="width:9px;height:13px"></i></div>
+        <div style="position:absolute;left:130px;top:150px;background:var(--card);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:11px;font-weight:800">О, нічне місто.</div>
+        <div style="position:absolute;right:10px;bottom:10px;font-size:10px;font-weight:800;color:var(--muted)">Львів · 2023</div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">17</span><h3>Музика</h3><a href="https://claude.ai/artifact/WhhMxSgWUu1yPHBMve5mW7">усі варіанти ↗</a></div>
+  <p>Clawd-діджей у навушниках біля колонки, картка треку зверху, кнопки знизу.</p>
+  <div class="embed s17"><section class="opt">
+  <h2>Обрано: Clawd-діджей</h2>
+  <p>Clawd у навушниках кивається в такт біля колонки в кімнаті, нотки злітають. Інформація про трек — картка зверху, кнопки — знизу. На паузі Clawd знімає навушники і чекає.</p>
+  <div class="screens">
+    <div class="dev"><small>Грає</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;right:10px;top:8px;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:6px 8px">
+          <div class="cover" style="width:44px;height:44px;border-radius:9px"></div>
+          <div style="display:grid"><span style="font-size:13px;font-weight:900">Нічний код</span><span style="font-size:11px;font-weight:800;color:var(--muted)">Lo-Fi Kyiv · 1:24 / 3:18</span></div>
+        </div>
+        <div class="floor" style="height:70px"></div>
+        <div style="position:absolute;left:30px;top:100px;width:40px;height:70px;border-radius:8px;background:var(--card2)"><i style="position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:24px;background:#181825;box-shadow:inset 0 0 0 5px #585b70"></i><i style="position:absolute;left:12px;top:42px;width:16px;height:16px;border-radius:16px;background:#181825"></i></div>
+        <div class="head" style="left:128px;top:106px;width:72px;height:52px;gap:20px;transform:rotate(-6deg)"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:122px;top:94px;width:84px;height:30px;border-radius:40px 40px 0 0;border:5px solid var(--accent);border-bottom:none;box-sizing:border-box;transform:rotate(-6deg)"></div>
+        <i style="position:absolute;left:118px;top:118px;width:12px;height:18px;border-radius:5px;background:var(--accent)"></i><i style="position:absolute;left:196px;top:110px;width:12px;height:18px;border-radius:5px;background:var(--accent)"></i>
+        <span class="note" style="left:84px;top:84px;font-size:16px">♪</span><span class="note" style="left:220px;top:80px;font-size:13px;color:var(--pink)">♫</span><span class="note" style="left:236px;top:110px;font-size:12px">♪</span>
+        <div class="ctl" style="position:absolute;left:0;right:0;bottom:10px"><span class="cb" style="width:38px;height:38px"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big" style="width:48px;height:48px"><span class="pz"><i></i><i></i></span></span><span class="cb" style="width:38px;height:38px"><span class="skip"><i></i><b></b></span></span></div>
+      </div></div>
+    <div class="dev"><small>Пауза</small>
+      <div class="scr">
+        <div style="position:absolute;left:10px;right:10px;top:8px;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:6px 8px;opacity:.7">
+          <div class="cover" style="width:44px;height:44px;border-radius:9px;filter:grayscale(.7)"></div>
+          <div style="display:grid"><span style="font-size:13px;font-weight:900">Нічний код</span><span style="font-size:11px;font-weight:800;color:var(--muted)">пауза</span></div>
+        </div>
+        <div class="floor" style="height:70px"></div>
+        <div style="position:absolute;left:30px;top:100px;width:40px;height:70px;border-radius:8px;background:var(--card2)"></div>
+        <div class="head" style="left:128px;top:106px;width:72px;height:52px;gap:20px"><i class="eye" style="width:11px;height:15px"></i><i class="eye" style="width:11px;height:15px"></i></div>
+        <div style="position:absolute;left:214px;top:146px;width:40px;height:20px;border-radius:20px 20px 0 0;border:5px solid var(--accent);border-bottom:none;box-sizing:border-box"></div>
+        <div class="ctl" style="position:absolute;left:0;right:0;bottom:10px"><span class="cb" style="width:38px;height:38px"><span class="skip" style="transform:scaleX(-1)"><i></i><b></b></span></span><span class="cb big" style="width:48px;height:48px"><i class="tri"></i></span><span class="cb" style="width:38px;height:38px"><span class="skip"><i></i><b></b></span></span></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">18</span><h3>Будильник</h3><a href="https://claude.ai/artifact/9w6cZA3fKs6mSkvdeVJEgA">усі варіанти ↗</a></div>
+  <p>Барабан для часу; коли дзвонить, Clawd стрибає з дзвіночком, вимкнення — утримати 3 с.</p>
+  <div class="embed s18"><section class="opt">
+  <h2>Обрано: Clawd будить</h2>
+  <p>Налаштування — барабан годин і хвилин. Коли дзвонить, Clawd стрибає в кімнаті з дзвіночком, щоб вимкнути — утримати палець 3 секунди на кнопці (кільце заповнюється). Clawd радіє, коли ти встав.</p>
+  <div class="screens">
+    <div class="dev"><small>Налаштування</small>
+      <div class="scr">
+        <div style="position:absolute;left:12px;top:8px;font-size:15px;font-weight:900">Новий будильник</div>
+        <div style="position:absolute;left:40px;right:40px;top:34px;height:120px;border-radius:16px;background:var(--card);display:flex;justify-content:center;align-items:center;gap:16px">
+          <div class="drum"><span>06</span><b>07</b><span>08</span></div>
+          <b style="font-size:36px;font-weight:900">:</b>
+          <div class="drum"><span>25</span><b>30</b><span>35</span></div>
+        </div>
+        <div class="days" style="position:absolute;left:52px;top:164px;gap:6px"><i class="on" style="width:26px;height:22px;font-size:11px">П</i><i class="on" style="width:26px;height:22px;font-size:11px">В</i><i class="on" style="width:26px;height:22px;font-size:11px">С</i><i class="on" style="width:26px;height:22px;font-size:11px">Ч</i><i class="on" style="width:26px;height:22px;font-size:11px">П</i><i style="width:26px;height:22px;font-size:11px">С</i><i style="width:26px;height:22px;font-size:11px">Н</i></div>
+        <div style="position:absolute;left:12px;right:12px;bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="btn" style="background:var(--card);padding:8px 0">Скасувати</div><div class="btn" style="background:var(--accent);color:var(--bg);padding:8px 0">Зберегти</div></div>
+      </div></div>
+    <div class="dev"><small>Дзвонить</small>
+      <div class="scr">
+        <div class="floor" style="height:60px"></div>
+        <div style="position:absolute;left:12px;top:10px"><div style="font-size:40px;font-weight:900;line-height:1">7:30</div><div style="font-size:11px;font-weight:800;color:var(--muted)">Пора вставати!</div></div>
+        <div class="head" style="left:170px;top:64px;width:80px;height:58px;gap:22px"><i class="eye w" style="width:13px;height:18px"></i><i class="eye w" style="width:13px;height:18px"></i></div>
+        <i style="position:absolute;left:250px;top:44px;width:12px;height:30px;border-radius:6px;background:var(--clawd);transform:rotate(30deg)"></i>
+        <div style="position:absolute;left:254px;top:22px;width:28px;height:28px;border-radius:28px 28px 6px 6px;background:var(--yellow)"></div>
+        <span style="position:absolute;left:286px;top:20px;font-weight:900;color:var(--yellow)">)))</span>
+        <i style="position:absolute;left:184px;top:122px;width:10px;height:14px;border-radius:0 0 5px 5px;background:var(--clawd)"></i><i style="position:absolute;left:226px;top:122px;width:10px;height:14px;border-radius:0 0 5px 5px;background:var(--clawd)"></i>
+        <div style="position:absolute;left:12px;bottom:12px;width:150px;height:50px;border-radius:16px;background:var(--card);overflow:hidden;display:grid;place-items:center;font-weight:900;font-size:13px">
+          <i style="position:absolute;left:0;top:0;bottom:0;width:60%;background:var(--accent);opacity:.5"></i><span style="position:relative">Утримуй 3 с</span>
+        </div>
+        <div class="btn" style="position:absolute;right:12px;bottom:12px;width:120px;background:var(--card2);padding:15px 0">Ще 10 хв</div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">19</span><h3>Сезони і Новий рік</h3><a href="https://claude.ai/artifact/6NN6pivzqVngeQdrCcSV5G">усі варіанти ↗</a></div>
+  <p>Вид за вікном + сезонний одяг Clawd (вибір власника важливіший); салют опівночі 1 січня.</p>
+  <div class="embed s19"><section class="opt">
+  <h2>Обрано: Вікно + сезонний одяг Clawd</h2>
+  <p>Як варіант 1, але Clawd сам одягається за сезоном: шапка Санти і шарф, вінок з квітів, сонцезахисні окуляри, кашкет з листям. Одяг стає безкоштовною сезонною річчю в гардеробі, яку можна зняти.</p>
+  <div class="screens" data-variant="3"></div>
+  
+</section>
+<section class="opt">
+  <h2>Північ 1 січня (спільно для всіх варіантів)</h2>
+  <p>О 00:00 поверх будь-якого екрана салют, «З Новим 2027!», звук і переливання RGB-світлодіода протягом хвилини. Тап закриває.</p>
+  <div class="screens">
+    <div class="dev"><small>00:00 поверх годинника</small>
+      <div class="scr" style="background:#11111b">
+        <div class="fw" style="left:20px;top:20px;width:90px;height:90px;border-color:var(--yellow);border-width:4px"></div>
+        <div class="fw" style="left:200px;top:30px;width:100px;height:100px;border-color:var(--pink);border-width:4px"></div>
+        <div class="fw" style="left:120px;top:120px;width:70px;height:70px;border-color:var(--accent);border-width:4px"></div>
+        <div class="head" style="left:130px;top:150px;width:60px;height:44px;border-radius:14px;gap:16px"><i class="eye h" style="width:11px"></i><i class="eye h" style="width:11px"></i></div>
+        <div style="position:absolute;left:0;right:0;top:70px;text-align:center"><div style="font-size:52px;font-weight:900;line-height:1;text-shadow:0 0 20px #cba6f7">2027</div><div style="font-size:15px;font-weight:900;color:var(--yellow)">З Новим роком!</div></div>
+      </div></div>
+  </div>
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">20</span><h3>clawd.local на телефоні</h3><a href="https://claude.ai/artifact/5pzUyRCSuJXFCk1cJ576bp">усі варіанти ↗</a></div>
+  <p>Застосунок із вкладками Пристрій / Дані / Clawd / Система, перетягування для каруселі.</p>
+  <div class="embed s20"><section class="opt">
+  <h2>Обрано: Застосунок із вкладками</h2>
+  <p>Нижня навігація: Пристрій, Дані (справи, календар, фото, списки), Clawd (ім'я, гардероб, статистика), Система (Wi-Fi, міст, оновлення). Схоже на нативний застосунок, можна додати на домашній екран телефону.</p>
+  <div class="screens">
+    <div class="dev"><small>Вкладка «Дані»</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body" style="bottom:60px">
+          <div class="h">Дані</div>
+          <div class="sec"><div class="row"><b>Мої справи</b><span>+ додати</span></div>
+            <div class="row" style="font-size:12px"><span style="color:var(--ink)">☐ Дзвінок з командою</span></div>
+            <div class="row" style="font-size:12px"><span style="color:var(--ink)">☐ Купити подарунки</span></div>
+            <div class="inp" style="color:var(--muted)">Нова справа…</div></div>
+          <div class="sec"><div class="row"><b>Календар (ICS)</b><span style="color:var(--green)">✓</span></div><div class="inp" style="color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">https://calendar.google.com/…/basic.ics</div></div>
+          <div class="sec"><div class="row"><b>Фото</b><span>24 · 3.1 МБ</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><i style="height:36px;border-radius:6px;background:linear-gradient(#89b4fa,#f9e2af)"></i><i style="height:36px;border-radius:6px;background:linear-gradient(#45475a,#11111b)"></i><i style="height:36px;border-radius:6px;background:linear-gradient(#a6e3a1,#40a02b)"></i><i style="height:36px;border-radius:6px;border:2px dashed var(--card2);display:grid;place-items:center;font-style:normal;font-weight:900;color:var(--muted)">+</i></div></div>
+        </div>
+        <div class="tabs"><span><i></i>Пристрій</span><span class="on"><i></i>Дані</span><span><i></i>Clawd</span><span><i></i>Система</span></div>
+      </div></div>
+    <div class="dev"><small>Вкладка «Пристрій» · карусель</small>
+      <div class="ph"><div class="url">clawd.local</div>
+        <div class="body" style="bottom:60px">
+          <div class="h">Пристрій</div>
+          <div class="sec"><div class="row"><b>Яскравість</b><span>авто</span></div><div style="height:8px;border-radius:6px;background:var(--bg)"><i style="display:block;width:60%;height:100%;border-radius:6px;background:var(--accent)"></i></div></div>
+          <div class="sec" style="gap:5px"><b>Карусель</b>
+            <div class="drag" style="background:var(--bg);padding:6px 9px"><span>⋮⋮</span>Clawd<i class="tg on"></i></div>
+            <div class="drag" style="background:var(--bg);padding:6px 9px"><span>⋮⋮</span>Ліміти<i class="tg on"></i></div>
+            <div class="drag" style="background:var(--bg);padding:6px 9px"><span>⋮⋮</span>Годинник<i class="tg on"></i></div>
+            <div class="drag" style="background:var(--bg);padding:6px 9px"><span>⋮⋮</span>Фокус<i class="tg on"></i></div>
+            <div class="drag" style="background:var(--bg);padding:6px 9px;opacity:.6"><span>⋮⋮</span>Музика<i class="tg"></i></div>
+          </div>
+          <div class="sec"><div class="row"><b>Тиша вночі</b><i class="tg on"></i></div><div class="row"><span>з 23:00 до 7:30</span></div></div>
+        </div>
+        <div class="tabs"><span class="on"><i></i>Пристрій</span><span><i></i>Дані</span><span><i></i>Clawd</span><span><i></i>Система</span></div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+<section class="screen">
+  <div class="screen-head"><span class="n">21</span><h3>Службові стани</h3><a href="https://claude.ai/artifact/1XRYV4tSMDcQzhmz2mwvVG">усі варіанти ↗</a></div>
+  <p>Сценки Clawd на домашньому екрані, тихі індикатори на інших; завантаження — чекліст (окремий макет за посиланням).</p>
+  <div class="embed s21"><section class="opt">
+  <h2>Обрано: Clawd розповідає сценкою</h2>
+  <p>Кожен стан — сценка в кімнаті. Завантаження: Clawd прокидається і потягується. ПК відключено: Clawd тримає висмикнутий кабель. Wi-Fi: крутить антену на голові. Ніч: спить у ліжку, екран ледь світиться. Решта екранів працює з останніми даними.</p>
+  <div class="screens">
+    <div class="dev"><small>Завантаження</small>
+      <div class="scr">
+        <div class="floor"></div>
+        <div class="head" style="left:112px;top:84px;width:96px;height:66px"><i class="eye c" style="width:16px"></i><i class="eye c" style="width:16px;margin-left:28px"></i></div>
+        <i style="position:absolute;left:96px;top:62px;width:14px;height:36px;border-radius:7px;background:var(--clawd);transform:rotate(-20deg)"></i><i style="position:absolute;left:210px;top:62px;width:14px;height:36px;border-radius:7px;background:var(--clawd);transform:rotate(20deg)"></i>
+        <i class="leg" style="left:124px;top:146px"></i><i class="leg" style="left:146px;top:146px"></i><i class="leg" style="left:166px;top:146px"></i><i class="leg" style="left:186px;top:146px"></i>
+        <div class="bub" style="left:200px;top:50px">Ааах… прокидаюсь</div>
+        <div style="position:absolute;left:100px;right:100px;bottom:28px;height:6px;border-radius:5px;background:var(--card)"><i style="display:block;width:55%;height:100%;border-radius:5px;background:var(--accent)"></i></div>
+        <div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">Clawd OS 1.0 · підключаюсь до HomeNet</div>
+      </div></div>
+    <div class="dev"><small>ПК не на зв'язку</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r" style="color:var(--yellow)">ПК ✕</span></div>
+        <div class="win"></div><div class="floor"></div>
+        <div class="head" style="left:112px;top:84px;width:96px;height:66px;gap:28px"><i class="eye" style="width:14px;height:20px"></i><i class="eye" style="width:14px;height:20px"></i></div>
+        <i class="leg" style="left:124px;top:146px"></i><i class="leg" style="left:146px;top:146px"></i><i class="leg" style="left:166px;top:146px"></i><i class="leg" style="left:186px;top:146px"></i>
+        <i style="position:absolute;left:208px;top:110px;width:14px;height:28px;border-radius:7px;background:var(--clawd);transform:rotate(-30deg)"></i>
+        <svg style="position:absolute;left:216px;top:96px" width="80" height="70" viewBox="0 0 80 70"><path d="M2 20 Q30 0 40 30 T78 60" fill="none" stroke="#585b70" stroke-width="4"/><rect x="0" y="12" width="14" height="10" rx="2" fill="#a6adc8"/></svg>
+        <div class="bub" style="left:14px;top:40px;max-width:120px">Комп'ютер мовчить. Ліміти станом на 16:02.</div>
+      </div></div>
+    <div class="dev"><small>Wi-Fi втрачено</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r" style="color:var(--red)">Wi-Fi ✕</span></div>
+        <div class="win"></div><div class="floor"></div>
+        <div class="head" style="left:112px;top:84px;width:96px;height:66px;gap:28px"><i class="eye" style="width:14px;height:20px"></i><i class="eye" style="width:14px;height:20px"></i></div>
+        <i style="position:absolute;left:158px;top:56px;width:4px;height:30px;background:var(--muted);transform:rotate(15deg)"></i><i style="position:absolute;left:162px;top:48px;width:12px;height:12px;border-radius:12px;background:var(--red)"></i>
+        <i class="leg" style="left:124px;top:146px"></i><i class="leg" style="left:146px;top:146px"></i><i class="leg" style="left:166px;top:146px"></i><i class="leg" style="left:186px;top:146px"></i>
+        <div class="bub" style="left:14px;top:40px;max-width:120px">Шукаю HomeNet… спроба 3</div>
+        <div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">Не виходить? Утримуй екран 5 с — режим налаштування</div>
+      </div></div>
+    <div class="dev"><small>Нічний режим</small>
+      <div class="scr" style="background:#0b0b12">
+        <div class="win" style="border-color:#232334"><i style="position:absolute;right:8px;top:6px;width:12px;height:12px;border-radius:12px;box-shadow:-3px 2px 0 0 #f9e2af66"></i></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:70px;background:#0f0f18"></div>
+        <div style="position:absolute;left:70px;top:150px;width:180px;height:30px;border-radius:10px;background:#232334"></div>
+        <div class="head" style="left:96px;top:118px;width:80px;height:46px;gap:22px;opacity:.55"><i class="eye h" style="width:12px;transform:scaleY(-1)"></i><i class="eye h" style="width:12px;transform:scaleY(-1)"></i></div>
+        <div style="position:absolute;left:150px;top:150px;width:100px;height:26px;border-radius:8px;background:#45475a66"></div>
+        <span style="position:absolute;left:186px;top:96px;font-weight:900;color:#a6adc855;font-size:16px">z Z</span>
+        <div style="position:absolute;left:14px;top:14px;font-size:30px;font-weight:900;color:#a6adc855">23:18</div>
+      </div></div>
+  </div>
+  
+</section>
+<section class="opt">
+  <h2>Обрано: Тихі індикатори</h2>
+  <p>Нічого не перериває: проблема — це жовта або червона іконка в статусбарі і короткий тост на 3 секунди, дані показуються з позначкою «станом на 16:02». Завантаження — лише логотип і смуга. Ніч — просто тьмяний годинник.</p>
+  <div class="screens">
+    <div class="dev"><small>Завантаження</small>
+      <div class="scr">
+        <div class="head" style="left:126px;top:70px;width:68px;height:48px;border-radius:15px;gap:18px"><i class="eye" style="width:10px;height:14px"></i><i class="eye" style="width:10px;height:14px"></i></div>
+        <div style="position:absolute;left:0;right:0;top:130px;text-align:center;font-size:16px;font-weight:900">Clawd OS</div>
+        <div style="position:absolute;left:110px;right:110px;top:160px;height:4px;border-radius:4px;background:var(--card)"><i style="display:block;width:55%;height:100%;border-radius:4px;background:var(--accent)"></i></div>
+      </div></div>
+    <div class="dev"><small>ПК не на зв'язку</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r"><i class="ic" style="background:var(--yellow)"></i>ПК</span></div>
+        <div class="toast">ПК-міст не відповідає. Показую дані станом на 16:02.</div>
+        <div style="position:absolute;left:12px;top:64px;font-size:18px;font-weight:900">Ліміти Claude</div>
+        <div style="position:absolute;left:12px;right:12px;top:92px;background:var(--card);border-radius:16px;padding:8px 12px;display:grid;gap:5px;opacity:.6"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>5 годин</span><b>37%</b></div><div style="height:10px;border-radius:9px;background:var(--bg)"><i style="display:block;width:37%;height:100%;border-radius:9px;background:var(--clawd)"></i></div><span style="font-size:11px;font-weight:800;color:var(--yellow)">станом на 16:02</span></div>
+      </div></div>
+    <div class="dev"><small>Wi-Fi втрачено</small>
+      <div class="scr">
+        <div class="sb"><span>16:34</span><span class="r"><i class="ic" style="background:var(--red)"></i>Wi-Fi</span></div>
+        <div class="toast" style="border-left-color:var(--red)">Немає Wi-Fi. Перепідключаюсь…</div>
+        <div style="position:absolute;left:12px;top:64px;font-size:54px;font-weight:900;letter-spacing:-2px">16:34</div>
+        <div style="position:absolute;left:14px;top:124px;font-size:12px;font-weight:800;color:var(--muted)">Пн, 30 листопада · погода недоступна</div>
+      </div></div>
+    <div class="dev"><small>Нічний режим</small>
+      <div class="scr" style="background:#000">
+        <div style="position:absolute;left:0;right:0;top:80px;text-align:center;font-size:64px;font-weight:900;color:#d9775766;letter-spacing:-2px">23:18</div>
+        <div style="position:absolute;left:0;right:0;top:156px;text-align:center;font-size:11px;font-weight:800;color:#a6adc844">будильник 7:30</div>
+      </div></div>
+  </div>
+  
+</section></div>
+</section>
+
+
+<h2 class="part">Прибрано з першої версії</h2>
+<div class="dropped"><span>Малювалка</span><span>Відлік до Нового року</span><span>Адвент-календар</span><span>Денна тема Latte</span></div>
+</div>
+<script>
+// Render the room for each variant × season.
+(function(){
+  var S=[
+    {k:'w',n:'Зима',sky:'#11111b',wall:'#1e1e2e',floor:'#181825'},
+    {k:'sp',n:'Весна',sky:'#89b4fa',wall:'#232634',floor:'#1b2b25'},
+    {k:'su',n:'Літо',sky:'#74c7ec',wall:'#2a2533',floor:'#2b2620'},
+    {k:'a',n:'Осінь',sky:'#45475a',wall:'#2a2226',floor:'#2a1f1a'}
+  ];
+  function winInner(s){
+    if(s.k==='w') return '<i style="position:absolute;inset:0;background:#11111b"></i>'+[[10,10],[30,22],[44,8],[18,34],[40,36]].map(function(p){return '<i style="position:absolute;left:'+p[0]+'px;top:'+p[1]+'px;width:4px;height:4px;border-radius:4px;background:#fff"></i>'}).join('')+'<i style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#eff1f5"></i>';
+    if(s.k==='sp') return '<i style="position:absolute;inset:0;background:#89b4fa"></i>'+[[8,30],[22,20],[38,32],[46,16]].map(function(p){return '<i style="position:absolute;left:'+p[0]+'px;top:'+p[1]+'px;width:8px;height:8px;border-radius:8px;background:#f5c2e7"></i>'}).join('')+'<i style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#a6e3a1"></i>';
+    if(s.k==='su') return '<i style="position:absolute;inset:0;background:#74c7ec"></i><i style="position:absolute;left:34px;top:6px;width:16px;height:16px;border-radius:16px;background:#f9e2af;box-shadow:0 0 8px #f9e2af"></i><i style="position:absolute;left:0;right:0;bottom:0;height:12px;background:#89b4fa"></i>';
+    return '<i style="position:absolute;inset:0;background:#585b70"></i>'+[[8,12],[28,26],[44,10],[20,36]].map(function(p){return '<i style="position:absolute;left:'+p[0]+'px;top:'+p[1]+'px;width:7px;height:5px;border-radius:5px 0;background:#fab387;transform:rotate(30deg)"></i>'}).join('')+'<i style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#d97757"></i>';
+  }
+  function prop(s,v){
+    var o='';
+    if(s.k==='w'){
+      o+='<i style="position:absolute;left:24px;top:76px;width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:64px solid #40a02b"></i><i style="position:absolute;left:46px;top:138px;width:12px;height:12px;background:#8a5a3a"></i><i style="position:absolute;left:44px;top:110px;width:6px;height:6px;border-radius:6px;background:#f38ba8"></i><i style="position:absolute;left:58px;top:124px;width:6px;height:6px;border-radius:6px;background:#f9e2af"></i>';
+      if(v===2) o+='<div style="position:absolute;left:0;right:0;top:22px;height:10px;display:flex;justify-content:space-around">'+'<i style="width:6px;height:8px;border-radius:4px;background:#f9e2af"></i><i style="width:6px;height:8px;border-radius:4px;background:#f38ba8"></i><i style="width:6px;height:8px;border-radius:4px;background:#a6e3a1"></i><i style="width:6px;height:8px;border-radius:4px;background:#89b4fa"></i><i style="width:6px;height:8px;border-radius:4px;background:#f9e2af"></i><i style="width:6px;height:8px;border-radius:4px;background:#cba6f7"></i>'+'</div>';
+    } else if(s.k==='sp'){
+      o+='<i style="position:absolute;left:36px;top:122px;width:26px;height:24px;border-radius:2px 2px 8px 8px;background:#fab387"></i><i style="position:absolute;left:46px;top:96px;width:4px;height:28px;background:#40a02b"></i><i style="position:absolute;left:38px;top:88px;width:20px;height:14px;border-radius:14px;background:#f5c2e7"></i>';
+      if(v===2) o+='<i style="position:absolute;left:250px;top:150px;width:18px;height:12px;border-radius:12px;background:#f5c2e7"></i><i style="position:absolute;left:270px;top:160px;width:14px;height:10px;border-radius:12px;background:#f9e2af"></i>';
+    } else if(s.k==='su'){
+      o+='<i style="position:absolute;left:30px;top:100px;width:36px;height:36px;border-radius:36px;border:4px solid #585b70;box-sizing:border-box"></i><i style="position:absolute;left:46px;top:136px;width:4px;height:18px;background:#585b70"></i>';
+      if(v===2) o+='<i style="position:absolute;left:240px;top:150px;width:26px;height:26px;border-radius:26px;background:conic-gradient(#f38ba8 0 25%,#f9e2af 0 50%,#89b4fa 0 75%,#eff1f5 0);z-index:2"></i>';
+    } else {
+      o+='<i style="position:absolute;left:30px;top:124px;width:34px;height:26px;border-radius:14px;background:#fab387"></i><i style="position:absolute;left:44px;top:118px;width:5px;height:8px;background:#40a02b"></i>';
+      if(v===2) o+=[[90,190],[240,184],[200,200],[120,206]].map(function(p){return '<i style="position:absolute;left:'+p[0]+'px;top:'+p[1]+'px;width:10px;height:7px;border-radius:7px 0;background:#d97757;transform:rotate(20deg);z-index:2"></i>'}).join('');
+    }
+    return o;
+  }
+  function outfit(s){
+    if(s.k==='w') return '<i style="position:absolute;left:122px;top:82px;width:60px;height:20px;border-radius:30px 30px 3px 3px;background:#f38ba8;z-index:4"></i><i style="position:absolute;left:120px;top:98px;width:64px;height:6px;border-radius:4px;background:#fff;z-index:4"></i><i style="position:absolute;left:176px;top:76px;width:10px;height:10px;border-radius:10px;background:#fff;z-index:4"></i><i style="position:absolute;left:114px;top:146px;width:94px;height:10px;border-radius:6px;background:#cba6f7;z-index:4"></i>';
+    if(s.k==='sp') return '<div style="position:absolute;left:118px;top:88px;width:84px;height:12px;display:flex;justify-content:space-between;z-index:4"><i style="width:12px;height:12px;border-radius:12px;background:#f5c2e7"></i><i style="width:12px;height:12px;border-radius:12px;background:#f9e2af"></i><i style="width:12px;height:12px;border-radius:12px;background:#cba6f7"></i><i style="width:12px;height:12px;border-radius:12px;background:#f5c2e7"></i><i style="width:12px;height:12px;border-radius:12px;background:#89b4fa"></i></div>';
+    if(s.k==='su') return '<i style="position:absolute;left:126px;top:112px;width:28px;height:12px;border-radius:4px 4px 10px 10px;background:#11111b;z-index:4"></i><i style="position:absolute;left:166px;top:112px;width:28px;height:12px;border-radius:4px 4px 10px 10px;background:#11111b;z-index:4"></i><i style="position:absolute;left:152px;top:114px;width:16px;height:3px;background:#11111b;z-index:4"></i>';
+    return '<i style="position:absolute;left:124px;top:86px;width:64px;height:16px;border-radius:20px 20px 0 0;background:#fab387;z-index:4"></i><i style="position:absolute;left:176px;top:98px;width:24px;height:6px;border-radius:4px;background:#fab387;z-index:4"></i><i style="position:absolute;left:140px;top:80px;width:9px;height:6px;border-radius:6px 0;background:#d97757;transform:rotate(20deg);z-index:4"></i>';
+  }
+  document.querySelectorAll('[data-variant]').forEach(function(box){
+    var v=+box.getAttribute('data-variant'),h='';
+    S.forEach(function(s){
+      var wall=v===2?s.wall:'#1e1e2e', floor=v===2?s.floor:'#181825';
+      var light=v===2&&s.k==='su'?'<i style="position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,#f9e2af22,transparent 60%)"></i>':'';
+      h+='<div class="dev"><small>'+s.n+'</small><div class="scr" style="background:'+wall+'">'+light+
+        '<div class="sb"><span>16:34</span><span>5H 37%</span></div>'+
+        '<div class="win">'+winInner(s)+'</div>'+
+        '<i style="position:absolute;left:0;right:0;bottom:0;height:70px;background:'+floor+'"></i>'+
+        prop(s,v)+
+        '<div class="head" style="left:112px;top:92px;width:96px;height:66px;gap:28px"><i class="eye h" style="width:18px"></i><i class="eye h" style="width:18px"></i></div>'+
+        '<i class="leg" style="left:124px;top:154px"></i><i class="leg" style="left:146px;top:154px"></i><i class="leg" style="left:166px;top:154px"></i><i class="leg" style="left:186px;top:154px"></i>'+
+        (v===3?outfit(s):'')+
+        '<div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div></div>';
+    });
+    box.innerHTML=h;
+  });
+})();
+</script>
+

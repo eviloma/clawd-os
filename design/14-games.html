@@ -1,0 +1,224 @@
+<title>Clawd OS ігри</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Pixelify+Sans:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per visual direction; each shows games menu + one frame of each of the three games at real 320×240 */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif; --px:'Pixelify Sans',monospace; --mono:'JetBrains Mono',monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1500px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.hud{position:absolute;inset:0 0 auto;height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:12px;font-weight:900;z-index:3}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900;display:inline-flex;gap:5px;align-items:center}
+.cookie{display:inline-block;width:11px;height:11px;border-radius:12px;background:#e6a96b;box-shadow:inset 2px 2px 0 #b97a42,inset -3px 1px 0 #b97a42;vertical-align:-2px}
+.head{position:absolute;border-radius:14px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:5px}
+.eye.h{background:none;height:0!important;border-top:4px solid var(--bg);border-radius:20px 20px 0 0}
+.leg{position:absolute;width:7px;height:9px;border-radius:0 0 4px 4px;background:var(--clawd)}
+/* bug */
+.bug{position:absolute;width:22px;height:16px;border-radius:11px 11px 8px 8px;background:var(--green)}
+.bug::before{content:"";position:absolute;left:-5px;right:-5px;top:6px;height:2px;background:inherit;box-shadow:0 5px 0 0 currentColor}
+.bug::after{content:"";position:absolute;left:5px;top:4px;width:3px;height:3px;border-radius:3px;background:var(--bg);box-shadow:9px 0 0 var(--bg)}
+.code{position:absolute;left:10px;right:10px;font-family:var(--mono);font-size:10px;line-height:17px;color:var(--muted);white-space:pre}
+.code b{color:var(--accent);font-weight:700}.code s{text-decoration:none;color:var(--yellow)}
+.mcard{border-radius:10px;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:18px}
+.mcard.back{background:var(--card2);box-shadow:inset 0 0 0 3px var(--card)}
+.mcard.ok{background:#2c3b2f;color:var(--green)}
+/* pixel variant */
+.px{font-family:var(--px)}
+.pxbox{box-shadow:0 0 0 2px var(--clawd)}
+/* room variant */
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Екран 14 · Ігри</h1>
+  <p>Три гри: «Лови баги», «Стрибун Clawd», «Пам'ять». Кожна гра піднімає настрій Clawd і дає трохи печива (не більше 10 на день, щоб головним джерелом лишалась робота). Варіанти — це візуальні напрями для всього розділу: меню і по кадру з кожної гри.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> У стилі ОС</h2>
+  <p>Ігри в тому ж стилі «Іграшка», що й уся система: заокруглені форми, палітра M1, Nunito. Меню — список карток з рекордом і нагородою. Найцілісніше.</p>
+  <div class="screens">
+    <div class="dev"><small>Меню</small>
+      <div class="scr">
+        <div class="hud"><span style="font-size:15px">Ігри</span><span class="chip"><i class="cookie"></i>сьогодні 4 / 10</span></div>
+        <div style="position:absolute;left:10px;right:10px;top:32px;display:grid;gap:7px">
+          <div style="display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:7px 10px"><div style="width:52px;height:44px;border-radius:12px;background:var(--bg);position:relative"><i class="bug" style="left:15px;top:14px;color:var(--green)"></i></div><div><b style="font-size:14px">Лови баги</b><div style="font-size:11px;color:var(--muted);font-weight:800">рекорд 412</div></div><span style="font-size:22px;color:var(--accent)">›</span></div>
+          <div style="display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:7px 10px"><div style="width:52px;height:44px;border-radius:12px;background:var(--bg);position:relative"><div class="head" style="left:14px;top:8px;width:24px;height:18px;border-radius:6px;gap:6px"><i class="eye" style="width:3px;height:5px"></i><i class="eye" style="width:3px;height:5px"></i></div><i style="position:absolute;left:4px;right:4px;bottom:8px;height:3px;background:var(--card2)"></i></div><div><b style="font-size:14px">Стрибун Clawd</b><div style="font-size:11px;color:var(--muted);font-weight:800">рекорд 1 284 м</div></div><span style="font-size:22px;color:var(--accent)">›</span></div>
+          <div style="display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:7px 10px"><div style="width:52px;height:44px;border-radius:12px;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px 10px;box-sizing:border-box"><i style="border-radius:3px;background:var(--card2)"></i><i style="border-radius:3px;background:var(--accent)"></i><i style="border-radius:3px;background:var(--accent)"></i><i style="border-radius:3px;background:var(--card2)"></i></div><div><b style="font-size:14px">Пам'ять</b><div style="font-size:11px;color:var(--muted);font-weight:800">найкраще 18 ходів</div></div><span style="font-size:22px;color:var(--accent)">›</span></div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Лови баги</small>
+      <div class="scr">
+        <div class="hud"><span>412 · <span style="color:var(--red)">♥♥</span><span style="color:var(--card2)">♥</span></span><span>0:42</span></div>
+        <div class="code" style="top:30px"><b>fn</b> main() {
+  <b>let</b> x = parse(input);
+  <s>if</s> x.len() &gt; 0 {
+      run(x)?;
+  }
+  log(<s>"done"</s>);
+}</div>
+        <i class="bug" style="left:146px;top:62px;color:var(--green)"></i>
+        <i class="bug" style="left:60px;top:114px;color:var(--green);transform:rotate(-20deg)"></i>
+        <i class="bug" style="left:230px;top:150px;background:var(--red);color:var(--red);transform:scale(1.2)"></i>
+        <div style="position:absolute;left:96px;top:92px;width:30px;height:30px;border-radius:30px;box-shadow:0 0 0 3px var(--accent);opacity:.7"></div>
+        <div style="position:absolute;left:128px;top:86px;font-size:12px;font-weight:900;color:var(--accent)">+10</div>
+        <div class="head" style="left:12px;top:196px;width:36px;height:26px;border-radius:9px;gap:9px"><i class="eye" style="width:5px;height:7px"></i><i class="eye" style="width:5px;height:7px"></i></div>
+        <div style="position:absolute;left:56px;top:200px;font-size:11px;font-weight:800;color:var(--muted)">червоний баг = 3 тапи</div>
+      </div></div>
+    <div class="dev"><small>Стрибун Clawd</small>
+      <div class="scr">
+        <div class="hud"><span>842 м</span><span class="chip"><span style="color:var(--accent)">◆</span>23</span></div>
+        <div class="floor" style="height:54px;background:var(--card)"></div>
+        <i style="position:absolute;left:0;right:0;bottom:54px;height:3px;background:var(--card2)"></i>
+        <div class="head" style="left:58px;top:110px;width:44px;height:32px;border-radius:10px;gap:11px"><i class="eye h" style="width:8px"></i><i class="eye h" style="width:8px"></i></div>
+        <i class="leg" style="left:64px;top:141px;transform:rotate(30deg)"></i><i class="leg" style="left:88px;top:141px;transform:rotate(-30deg)"></i>
+        <div style="position:absolute;left:180px;top:160px;width:28px;height:26px;border-radius:6px;background:var(--red);display:grid;place-items:center;font-weight:900;color:var(--bg);font-size:15px">!</div>
+        <div style="position:absolute;left:262px;top:146px;width:44px;height:40px;border-radius:6px;background:var(--red);display:grid;place-items:center;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--bg)">E0308</div>
+        <i style="position:absolute;left:150px;top:96px;width:10px;height:10px;background:var(--accent);transform:rotate(45deg)"></i><i style="position:absolute;left:174px;top:88px;width:10px;height:10px;background:var(--accent);transform:rotate(45deg)"></i><i style="position:absolute;left:198px;top:96px;width:10px;height:10px;background:var(--accent);transform:rotate(45deg)"></i>
+        <div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:11px;font-weight:800;color:var(--muted)">тап = стрибок · довгий тап = вище</div>
+      </div></div>
+    <div class="dev"><small>Пам'ять</small>
+      <div class="scr">
+        <div class="hud"><span>Ходи: 9</span><span>Пари: 3 / 6</span></div>
+        <div style="position:absolute;left:12px;right:12px;top:30px;bottom:10px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:7px">
+          <div class="mcard ok">{ }</div><div class="mcard back"></div><div class="mcard" style="color:var(--clawd)">◕‿◕</div><div class="mcard back"></div>
+          <div class="mcard back"></div><div class="mcard ok">&lt;/&gt;</div><div class="mcard back"></div><div class="mcard ok">{ }</div>
+          <div class="mcard ok">#</div><div class="mcard back"></div><div class="mcard ok">&lt;/&gt;</div><div class="mcard ok">#</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>цілісно з ОС, легко читається</em></span><span>Мінуси: <em>менше «ігрового» відчуття</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Ретро-консоль</h2>
+  <p>Розділ ігор перемикається в піксельний стиль: піксельний шрифт, піксельний Clawd і спрайти, рамка в 2 px. Відчуття «запустив консоль» і дешево рендериться (спрайти 16×16). Кольори ті самі M1.</p>
+  <div class="screens">
+    <div class="dev"><small>Меню</small>
+      <div class="scr px">
+        <div style="position:absolute;left:0;right:0;top:14px;text-align:center;font-size:22px;color:var(--clawd);letter-spacing:2px">CLAWD ARCADE</div>
+        <svg style="position:absolute;left:136px;top:44px" width="48" height="40" viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="6" fill="#d97757"/><rect x="0" y="3" width="1" height="2" fill="#d97757"/><rect x="11" y="3" width="1" height="2" fill="#d97757"/><rect x="3" y="3" width="1" height="2" fill="#1e1e2e"/><rect x="8" y="3" width="1" height="2" fill="#1e1e2e"/><rect x="2" y="7" width="1" height="2" fill="#d97757"/><rect x="4" y="7" width="1" height="2" fill="#d97757"/><rect x="7" y="7" width="1" height="2" fill="#d97757"/><rect x="9" y="7" width="1" height="2" fill="#d97757"/></svg>
+        <div style="position:absolute;left:50px;right:50px;top:100px;display:grid;gap:6px;font-size:15px">
+          <div class="pxbox" style="padding:4px 10px;background:var(--clawd);color:var(--bg)">▶ ЛОВИ БАГИ</div>
+          <div class="pxbox" style="padding:4px 10px">  СТРИБУН</div>
+          <div class="pxbox" style="padding:4px 10px">  ПАМ'ЯТЬ</div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12px;color:var(--muted)">РЕКОРД 412 · ПЕЧИВО 4/10</div>
+      </div></div>
+    <div class="dev"><small>Лови баги</small>
+      <div class="scr px">
+        <div class="hud" style="font-weight:400;font-size:13px"><span>SCORE 412</span><span style="color:var(--red)">♥♥♡</span></div>
+        <div class="code" style="top:30px;font-family:var(--px);font-size:11px;line-height:18px">fn main() {
+  let x = parse(input);
+  if x.len() &gt; 0 {
+      run(x)?;
+  }
+}</div>
+        <svg style="position:absolute;left:146px;top:60px" width="24" height="20" viewBox="0 0 6 5" shape-rendering="crispEdges"><rect x="1" y="0" width="4" height="4" fill="#a6e3a1"/><rect x="0" y="1" width="1" height="1" fill="#a6e3a1"/><rect x="5" y="1" width="1" height="1" fill="#a6e3a1"/><rect x="0" y="3" width="1" height="1" fill="#a6e3a1"/><rect x="5" y="3" width="1" height="1" fill="#a6e3a1"/><rect x="2" y="1" width="1" height="1" fill="#1e1e2e"/><rect x="4" y="1" width="1" height="1" fill="#1e1e2e"/><rect x="1" y="4" width="1" height="1" fill="#a6e3a1"/><rect x="4" y="4" width="1" height="1" fill="#a6e3a1"/></svg>
+        <svg style="position:absolute;left:60px;top:116px" width="24" height="20" viewBox="0 0 6 5" shape-rendering="crispEdges"><rect x="1" y="0" width="4" height="4" fill="#a6e3a1"/><rect x="0" y="1" width="1" height="1" fill="#a6e3a1"/><rect x="5" y="1" width="1" height="1" fill="#a6e3a1"/><rect x="2" y="1" width="1" height="1" fill="#1e1e2e"/><rect x="4" y="1" width="1" height="1" fill="#1e1e2e"/><rect x="1" y="4" width="1" height="1" fill="#a6e3a1"/><rect x="4" y="4" width="1" height="1" fill="#a6e3a1"/></svg>
+        <svg style="position:absolute;left:226px;top:150px" width="30" height="25" viewBox="0 0 6 5" shape-rendering="crispEdges"><rect x="1" y="0" width="4" height="4" fill="#f38ba8"/><rect x="0" y="1" width="1" height="1" fill="#f38ba8"/><rect x="5" y="1" width="1" height="1" fill="#f38ba8"/><rect x="2" y="1" width="1" height="1" fill="#1e1e2e"/><rect x="4" y="1" width="1" height="1" fill="#1e1e2e"/><rect x="1" y="4" width="1" height="1" fill="#f38ba8"/><rect x="4" y="4" width="1" height="1" fill="#f38ba8"/></svg>
+        <div style="position:absolute;left:118px;top:86px;font-size:14px;color:var(--yellow)">+10</div>
+        <div style="position:absolute;left:100px;top:96px;font-size:18px;color:var(--yellow)">✶</div>
+      </div></div>
+    <div class="dev"><small>Стрибун Clawd</small>
+      <div class="scr px">
+        <div class="hud" style="font-weight:400;font-size:13px"><span>842M</span><span style="color:var(--accent)">◆ 23</span></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:54px;background:repeating-linear-gradient(90deg,#45475a 0 8px,#313244 8px 16px)"></div>
+        <svg style="position:absolute;left:58px;top:112px" width="48" height="40" viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="6" fill="#d97757"/><rect x="0" y="3" width="1" height="2" fill="#d97757"/><rect x="11" y="3" width="1" height="2" fill="#d97757"/><rect x="3" y="3" width="1" height="2" fill="#1e1e2e"/><rect x="8" y="3" width="1" height="2" fill="#1e1e2e"/><rect x="1" y="7" width="1" height="2" fill="#d97757"/><rect x="4" y="7" width="1" height="1" fill="#d97757"/><rect x="7" y="7" width="1" height="1" fill="#d97757"/><rect x="10" y="7" width="1" height="2" fill="#d97757"/></svg>
+        <div style="position:absolute;left:180px;top:162px;width:24px;height:24px;background:var(--red);color:var(--bg);display:grid;place-items:center;font-size:16px">!</div>
+        <div style="position:absolute;left:258px;top:146px;width:40px;height:40px;background:var(--red);color:var(--bg);display:grid;place-items:center;font-size:12px">ERR</div>
+        <i style="position:absolute;left:150px;top:96px;width:8px;height:8px;background:var(--accent)"></i><i style="position:absolute;left:170px;top:88px;width:8px;height:8px;background:var(--accent)"></i><i style="position:absolute;left:190px;top:96px;width:8px;height:8px;background:var(--accent)"></i>
+      </div></div>
+    <div class="dev"><small>Пам'ять</small>
+      <div class="scr px">
+        <div class="hud" style="font-weight:400;font-size:13px"><span>ХОДИ 9</span><span>3/6</span></div>
+        <div style="position:absolute;left:12px;right:12px;top:30px;bottom:10px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:8px;font-size:18px">
+          <div class="pxbox" style="display:grid;place-items:center;color:var(--green)">{}</div><div style="background:repeating-linear-gradient(45deg,#45475a 0 4px,#313244 4px 8px)" class="pxbox"></div><div class="pxbox" style="display:grid;place-items:center;color:var(--clawd)">^_^</div><div style="background:repeating-linear-gradient(45deg,#45475a 0 4px,#313244 4px 8px)" class="pxbox"></div>
+          <div style="background:repeating-linear-gradient(45deg,#45475a 0 4px,#313244 4px 8px)" class="pxbox"></div><div class="pxbox" style="display:grid;place-items:center;color:var(--green)">&lt;/&gt;</div><div style="background:repeating-linear-gradient(45deg,#45475a 0 4px,#313244 4px 8px)" class="pxbox"></div><div class="pxbox" style="display:grid;place-items:center;color:var(--green)">{}</div>
+          <div class="pxbox" style="display:grid;place-items:center;color:var(--green)">#</div><div style="background:repeating-linear-gradient(45deg,#45475a 0 4px,#313244 4px 8px)" class="pxbox"></div><div class="pxbox" style="display:grid;place-items:center;color:var(--green)">&lt;/&gt;</div><div class="pxbox" style="display:grid;place-items:center;color:var(--green)">#</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>справжнє «аркадне» відчуття, дешеві спрайти</em></span><span>Мінуси: <em>інший стиль усередині ОС, ще один шрифт</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Ігри в кімнаті</h2>
+  <p>Ігри — частина життя Clawd: меню — це ігрова приставка в кімнаті, «Лови баги» — Clawd ловить їх у себе на ноутбуці, «Стрибун» — біг коридором кімнати, «Пам'ять» — картки на килимі. Найбільше історії, найдорожче намалювати.</p>
+  <div class="screens">
+    <div class="dev"><small>Меню</small>
+      <div class="scr">
+        <div class="floor" style="height:70px"></div>
+        <div style="position:absolute;left:20px;top:30px;width:150px;height:100px;border-radius:10px;background:#11111b;border:6px solid var(--card2);display:grid;align-content:center;gap:5px;padding:0 10px;box-sizing:border-box">
+          <div style="font-size:12px;font-weight:900;color:var(--accent)">▶ Лови баги</div><div style="font-size:12px;font-weight:900;color:var(--muted)">Стрибун Clawd</div><div style="font-size:12px;font-weight:900;color:var(--muted)">Пам'ять</div>
+        </div>
+        <div style="position:absolute;left:80px;top:136px;width:30px;height:20px;background:var(--card2)"></div>
+        <div class="head" style="left:196px;top:120px;width:66px;height:48px;border-radius:15px;gap:17px"><i class="eye" style="width:10px;height:14px"></i><i class="eye" style="width:10px;height:14px"></i></div>
+        <div style="position:absolute;left:178px;top:160px;width:30px;height:14px;border-radius:7px;background:var(--card2)"></div>
+        <div style="position:absolute;left:188px;top:84px;background:var(--card);border-radius:12px 12px 4px 12px;padding:5px 9px;font-size:11px;font-weight:800">Зіграємо?</div>
+        <div style="position:absolute;right:10px;top:8px"><span class="chip"><i class="cookie"></i>4/10</span></div>
+      </div></div>
+    <div class="dev"><small>Лови баги</small>
+      <div class="scr">
+        <div class="hud"><span>412</span><span style="color:var(--red)">♥♥<span style="color:var(--card2)">♥</span></span></div>
+        <div style="position:absolute;left:30px;right:30px;top:28px;height:150px;border-radius:10px;background:#11111b;border:6px solid #585b70">
+          <div class="code" style="top:6px;left:8px;font-size:9px;line-height:15px"><b>fn</b> main() {
+  <b>let</b> x = parse(input);
+  <s>if</s> x.len() &gt; 0 {
+      run(x)?;
+  }
+}</div>
+          <i class="bug" style="left:120px;top:30px;color:var(--green)"></i><i class="bug" style="left:40px;top:80px;color:var(--green)"></i><i class="bug" style="left:190px;top:100px;background:var(--red);color:var(--red)"></i>
+        </div>
+        <div class="floor" style="height:52px"></div>
+        <div class="head" style="left:126px;top:186px;width:68px;height:40px;border-radius:14px;gap:18px"><i class="eye" style="width:10px;height:12px"></i><i class="eye" style="width:10px;height:12px"></i></div>
+        <i style="position:absolute;left:196px;top:176px;width:10px;height:24px;border-radius:5px;background:var(--clawd);transform:rotate(30deg)"></i>
+      </div></div>
+    <div class="dev"><small>Стрибун Clawd</small>
+      <div class="scr">
+        <div class="hud"><span>842 м</span><span class="chip"><span style="color:var(--accent)">◆</span>23</span></div>
+        <div style="position:absolute;left:20px;top:40px;width:44px;height:36px;border-radius:6px;background:#11111b;border:3px solid var(--card2)"></div>
+        <div style="position:absolute;left:150px;top:30px;width:30px;height:40px;border-radius:4px;background:#2d5a3a"></div>
+        <div style="position:absolute;left:250px;top:44px;width:44px;height:36px;border-radius:6px;background:#11111b;border:3px solid var(--card2)"></div>
+        <div class="floor" style="height:54px;background:#181825"></div>
+        <i style="position:absolute;left:0;right:0;bottom:54px;height:3px;background:#585b70"></i>
+        <div class="head" style="left:58px;top:110px;width:44px;height:32px;border-radius:10px;gap:11px"><i class="eye h" style="width:8px"></i><i class="eye h" style="width:8px"></i></div>
+        <i class="leg" style="left:64px;top:141px;transform:rotate(30deg)"></i><i class="leg" style="left:88px;top:141px;transform:rotate(-30deg)"></i>
+        <div style="position:absolute;left:180px;top:158px;width:34px;height:28px;border-radius:4px;background:var(--peach);display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--bg)">коробка</div>
+        <div style="position:absolute;left:266px;top:166px;width:26px;height:20px;border-radius:13px 13px 4px 4px;background:var(--red)"></div><i class="bug" style="left:268px;top:150px;color:var(--green);transform:scale(.7)"></i>
+        <i style="position:absolute;left:150px;top:96px;width:10px;height:10px;background:var(--accent);transform:rotate(45deg)"></i><i style="position:absolute;left:174px;top:88px;width:10px;height:10px;background:var(--accent);transform:rotate(45deg)"></i>
+      </div></div>
+    <div class="dev"><small>Пам'ять</small>
+      <div class="scr">
+        <div class="hud"><span>Ходи: 9</span><span>3 / 6</span></div>
+        <div style="position:absolute;left:14px;right:14px;top:30px;bottom:10px;border-radius:20px;background:#3b2f4a;padding:10px;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:7px">
+          <div class="mcard ok" style="transform:rotate(-3deg)">{ }</div><div class="mcard back" style="transform:rotate(2deg)"></div><div class="mcard" style="color:var(--clawd);transform:rotate(-1deg)">◕‿◕</div><div class="mcard back" style="transform:rotate(3deg)"></div>
+          <div class="mcard back" style="transform:rotate(1deg)"></div><div class="mcard ok" style="transform:rotate(-2deg)">&lt;/&gt;</div><div class="mcard back" style="transform:rotate(2deg)"></div><div class="mcard ok" style="transform:rotate(-3deg)">{ }</div>
+          <div class="mcard ok" style="transform:rotate(2deg)">#</div><div class="mcard back" style="transform:rotate(-2deg)"></div><div class="mcard ok" style="transform:rotate(1deg)">&lt;/&gt;</div><div class="mcard ok" style="transform:rotate(-1deg)">#</div>
+        </div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>ігри — частина світу Clawd</em></span><span>Мінуси: <em>менше місця для гри, більше графіки</em></span></div>
+</section>
+</div>
