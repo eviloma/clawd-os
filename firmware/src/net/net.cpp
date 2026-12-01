@@ -101,6 +101,11 @@ namespace net {
 
 void begin(clawd::App &app) {
     g_app = &app;
+#ifdef CLAWD_QEMU
+    // QEMU has no Wi-Fi radio: only the USB-serial link runs (tools/qemu-test.mjs).
+    g_state = WState::Idle;
+    return;
+#endif
     Preferences p;
     p.begin("wifi", true);
     g_ssid = p.getString("ssid", "").c_str();
@@ -119,6 +124,10 @@ void begin(clawd::App &app) {
 }
 
 void loop() {
+#ifdef CLAWD_QEMU
+    serial_loop();
+    return;
+#endif
     if (g_dns) dns.processNextRequest();
     bool up = WiFi.isConnected();
     switch (g_state) {

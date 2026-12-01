@@ -138,6 +138,9 @@ void melody(const uint16_t *pairs, int n) {
 
 uint8_t light_level() {
     // CYD LDR: higher ADC reading = darker (verify on hardware). Smooth a bit.
+#ifdef CLAWD_QEMU
+    return 80;  // the emulator has no ADC (analogRead would hang)
+#endif
     static float avg = -1;
     int raw = analogRead(board::LDR);
     if (avg < 0) avg = raw;

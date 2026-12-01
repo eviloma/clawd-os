@@ -98,8 +98,12 @@ void flush_cb(lv_display_t *d, const lv_area_t *a, uint8_t *px) {
     uint32_t w = lv_area_get_width(a), h = lv_area_get_height(a);
     tft.startWrite();
     tft.setAddrWindow(a->x1, a->y1, w, h);
+#ifdef CLAWD_QEMU
+    tft.writePixels(reinterpret_cast<uint16_t *>(px), w * h, true);  // QEMU: no SPI DMA
+#else
     tft.writePixelsDMA(reinterpret_cast<uint16_t *>(px), w * h, true);
     tft.waitDMA();
+#endif
     tft.endWrite();
     lv_display_flush_ready(d);
 }

@@ -48,7 +48,8 @@ bool begin() {
         SD.mkdir("/clawd/photos");
         SD.mkdir("/clawd/assets");
     }
-    g_lfs = LittleFS.begin(true);
+    // our partition is labelled "littlefs" (Arduino defaults to "spiffs")
+    g_lfs = LittleFS.begin(true, "/littlefs", 10, "littlefs");
     return g_sd;
 }
 

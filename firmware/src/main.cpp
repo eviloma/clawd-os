@@ -134,12 +134,14 @@ static void save_state(bool backup) {
 }
 
 void setup() {
+    Serial.setRxBufferSize(8192);  // the USB bridge sends bursts of JSON lines (default 256 B drops them)
     Serial.begin(115200);
     g_lock = xSemaphoreCreateRecursiveMutex();
     Serial.println("# Clawd OS " CLAWD_FW_VERSION);
 
     bool sd = storage::begin();
     std::string st = storage::load_state();
+    Serial.println("# boot: state loaded");
     if (!st.empty() && !app.load_json(st.c_str(), st.size())) Serial.println("# state: parse failed, defaults");
     app.sys.sd = sd;
     app.sys.fw = CLAWD_FW_VERSION;
@@ -149,24 +151,32 @@ void setup() {
     app.send = [](const std::string &s) { net::send(s); };
 
     display::begin();
+    Serial.println("# boot: display");
     display::apply_calibration(app.settings.cal);
     display::set_touch_hook([]() {
         if (shell) shell->user_activity();
     });
     apply_settings();
+    Serial.println("# boot: settings");
 
     shell = new ui::Shell(app);
     shell->begin();
+    Serial.println("# boot: ui");
     // No stored touch calibration yet (fresh device): calibrate before anything else.
     bool calibrated = false;
     for (uint16_t v : app.settings.cal) calibrated |= v != 0;
-    if (!calibrated) g_calibrate = true;
+#ifndef CLAWD_QEMU
+    if (!calibrated) g_calibrate = true;  // (the emulator has no touch to calibrate)
+#endif
     app.set_clock = [](int64_t utc) {
         struct timeval tv = {(time_t)utc, 0};
         settimeofday(&tv, nullptr);
     };
     net::begin(app);
+    Serial.println("# boot: net");
 }
+
+#define CP(tag) do { static bool once = true; if (once) { once = false; Serial.println("# loop: " tag); } } while (0)
 
 void loop() {
     uint32_t ms = millis();
@@ -186,7 +196,9 @@ void loop() {
         app.sys.free_heap = ESP.getFreeHeap();
         app.sys.min_free_heap = ESP.getMinFreeHeap();
         app.tick();
+        CP("tick");
         update_night(ms);
+        CP("night");
         if (g_settings_dirty) {
             g_settings_dirty = false;
             apply_settings();
@@ -194,12 +206,22 @@ void loop() {
             net::refresh_data();
         }
         shell->loop(ms);
+        CP("shell");
         lv_timer_handler();
+        static bool first_frame = true;
+        if (first_frame) {
+            first_frame = false;
+            Serial.println("# boot: first frame");
+        }
         update_led(ms);
+        CP("led");
         alarm_sound(ms);
+        CP("alarm");
         hal::service();  // sound queue is also filled by effects from the network task
+        CP("service");
     }
     net::loop();
+        CP("net");
 
     if (hal::take_save_request()) last_save_ms = last_save_ms ? last_save_ms : ms;
     if (last_save_ms && ms - last_save_ms > 3000) {
@@ -208,6 +230,21 @@ void loop() {
         if (backup) last_backup_ms = ms;
         last_save_ms = 0;
     }
+#ifdef CLAWD_QEMU
+    // diagnostics for tools/qemu-test.mjs
+    static uint32_t last_diag = 0;
+    static std::string last_code;
+    if (ms - last_diag > 5000) {
+        last_diag = ms;
+        Serial.printf("# heap %u min %u screen %d time %d perms %d first_run %d\n", ESP.getFreeHeap(),
+                      ESP.getMinFreeHeap(), (int)shell->current(), (int)app.sys.time_valid, (int)app.perms.size(),
+                      (int)!app.settings.first_run_done);
+    }
+    if (app.sys.pair_code != last_code) {
+        last_code = app.sys.pair_code;
+        if (!last_code.empty()) Serial.printf("# pair code %s\n", last_code.c_str());
+    }
+#endif
     // OTA rollback guard (D-48): a new image is confirmed after 60 s of normal work
     if (!ota_confirmed && ms > 60000) {
         ota_confirmed = true;

@@ -15,4 +15,12 @@ mkdir -p build/sim
 ./.pio/build/sim/program build/sim
 echo "== ESP32 firmware"
 pio run -e cyd
+cd ..
+QEMU_BIN="${QEMU:-D:/tools/qemu/qemu/bin/qemu-system-xtensa.exe}"
+if [ -x "$QEMU_BIN" ] || command -v qemu-system-xtensa >/dev/null 2>&1; then
+  echo "== real firmware in QEMU (env:qemu)"
+  node tools/qemu-test.mjs
+else
+  echo "== QEMU not found — skipping the emulator test (see firmware/README.md)"
+fi
 echo "All checks passed."
