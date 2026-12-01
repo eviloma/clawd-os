@@ -240,8 +240,8 @@ void web_begin(App &app) {
     server.addHandler(&ws);
 
     server.on("/", HTTP_GET, [](AsyncWebServerRequest *r) {
-        AsyncWebServerResponse *res = r->beginResponse(200, "text/html; charset=utf-8", (const uint8_t *)kWebIndex,
-                                                       sizeof(kWebIndex) - 1);
+        AsyncWebServerResponse *res = r->beginResponse(200, "text/html; charset=utf-8", kWebIndexGz, kWebIndexGzLen);
+        res->addHeader("Content-Encoding", "gzip");
         r->send(res);
     });
     // captive portal probes → the setup page
