@@ -1,4 +1,4 @@
-// Device implementation of hal:: (LED, sound, light sensor, photos, letter…).
+// Device implementation of hal:: (LED, light sensor, photos, letter…). No sound (D-63).
 #include <Arduino.h>
 #include <Preferences.h>
 #include <SD.h>
@@ -13,19 +13,12 @@
 void request_touch_calibration();  // main.cpp
 
 namespace {
-uint8_t g_volume = 50;
-uint32_t g_beep_end = 0;
 bool g_save_requested = false;
 bool g_ledc_ready = false;
-std::vector<uint16_t> g_melody;
-size_t g_melody_pos = 0;
 
 void ledc_init() {
     if (g_ledc_ready) return;
     g_ledc_ready = true;
-    ledcSetup(ledc_ch::SPEAKER, 2000, 8);
-    ledcAttachPin(board::SPEAKER, ledc_ch::SPEAKER);
-    ledcWrite(ledc_ch::SPEAKER, 0);
     const int pins[] = {board::LED_R, board::LED_G, board::LED_B};
     const int chs[] = {ledc_ch::LED_R, ledc_ch::LED_G, ledc_ch::LED_B};
     for (int i = 0; i < 3; i++) {
@@ -39,34 +32,6 @@ void ledc_init() {
 namespace hal {
 
 void set_backlight(uint8_t pct) { display::set_brightness(pct); }
-
-void set_volume(uint8_t pct) { g_volume = pct > 100 ? 100 : pct; }
-
-void beep(uint16_t freq, uint16_t ms) {
-    ledc_init();
-    if (g_volume == 0 || freq == 0) return;
-    ledcWriteTone(ledc_ch::SPEAKER, freq);
-    // duty controls loudness on this tiny amp: 1..128
-    ledcWrite(ledc_ch::SPEAKER, 1 + g_volume * 127 / 100);
-    g_beep_end = millis() + ms;
-}
-
-// called from the main loop
-void service() {
-    if (g_beep_end && (int32_t)(millis() - g_beep_end) >= 0) {
-        ledcWrite(ledc_ch::SPEAKER, 0);
-        g_beep_end = 0;
-        if (g_melody_pos + 1 < g_melody.size()) {
-            uint16_t f = g_melody[g_melody_pos], d = g_melody[g_melody_pos + 1];
-            g_melody_pos += 2;
-            if (f) beep(f, d);
-            else g_beep_end = millis() + d;
-        } else {
-            g_melody.clear();
-            g_melody_pos = 0;
-        }
-    }
-}
 
 void led(uint8_t r, uint8_t g, uint8_t b) {
     ledc_init();
@@ -129,12 +94,6 @@ std::string ip_address() {
 }
 std::string ap_ssid() { return "Clawd-setup"; }
 std::string setup_url() { return net::setup_url(); }
-
-void melody(const uint16_t *pairs, int n) {
-    g_melody.assign(pairs, pairs + n * 2);
-    g_melody_pos = 0;
-    g_beep_end = millis();  // start on the next service() call
-}
 
 uint8_t light_level() {
     // CYD LDR: higher ADC reading = darker (verify on hardware). Smooth a bit.

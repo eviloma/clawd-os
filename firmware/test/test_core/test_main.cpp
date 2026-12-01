@@ -219,23 +219,6 @@ static void test_seasons_and_holidays() {
     TEST_ASSERT_EQUAL(Holiday::Birthday, holiday_for(d, s));
 }
 
-static void test_alarms() {
-    TzRule tz;
-    Alarm a;
-    a.hour = 7;
-    a.min = 30;
-    a.days = 0x1F;  // weekdays
-    // T0 is Tuesday 14:00 local -> next is Wednesday 07:30 local = 05:30 UTC
-    int64_t n = alarm_next(a, T0, tz);
-    TEST_ASSERT_EQUAL_INT64(days_from_civil(2026, 12, 2) * 86400 + 5 * 3600 + 30 * 60, n);
-    // Friday 14:00 -> Monday
-    int64_t fri = T0 + 3 * 86400;
-    DateTime nd = to_local(alarm_next(a, fri, tz), tz);
-    TEST_ASSERT_EQUAL(0, nd.wday);
-    TEST_ASSERT_EQUAL_STRING("будні", alarm_days_text(0x1F).c_str());
-    TEST_ASSERT_EQUAL_STRING("Пн Ср", alarm_days_text(0x05).c_str());
-}
-
 static void test_weather_text() {
     Weather w;
     w.valid = true;
@@ -385,31 +368,11 @@ static void test_clock_jump_after_boot() {
     App app;
     app.set_time(15, false);  // seconds since boot, before NTP
     app.tick();
-    app.alarm_add(7, 0, 0);   // one-shot alarm
     app.focus_start();        // pomodoro started before time sync
     app.set_time(T0, true);   // NTP arrives
     app.tick();
     TEST_ASSERT_EQUAL(FocusPhase::Focus, app.pomo.phase);
     TEST_ASSERT_INT_WITHIN(2, 25 * 60, app.pomo.left(app.now));
-    TEST_ASSERT_TRUE(app.alarms[0].enabled);  // not "used up" by the jump
-    TEST_ASSERT_EQUAL(-1, app.ringing_alarm);
-}
-
-static void test_alarm_ring_and_snooze() {
-    Harness h;
-    DateTime l = h.app.local;  // 14:00
-    h.app.alarm_add(l.hour, l.min + 1, 0);
-    h.app.set_time(T0 + 60, true);
-    h.app.tick();
-    TEST_ASSERT_EQUAL(1, h.app.ringing_alarm);
-    TEST_ASSERT_FALSE(h.app.alarms[0].enabled);  // one-shot
-    h.app.alarm_snooze();
-    TEST_ASSERT_EQUAL(-1, h.app.ringing_alarm);
-    h.app.set_time(T0 + 60 + 600, true);
-    h.app.tick();
-    TEST_ASSERT_EQUAL(0, h.app.ringing_alarm);
-    h.app.alarm_stop();
-    TEST_ASSERT_EQUAL(-1, h.app.ringing_alarm);
 }
 
 static void test_reminder() {
@@ -434,7 +397,6 @@ static void test_persist_roundtrip() {
     h.app.pet.xp = 345;
     h.app.pet.cookies = 17;
     h.app.todo_add("Купити ялинку", "18:00");
-    h.app.alarm_add(7, 15, 0x1F);
     h.app.settings.city = "Львів";
     h.app.settings.carousel = {ScreenId::Home, ScreenId::Music};
     std::string js = h.app.save_json();
@@ -444,9 +406,9 @@ static void test_persist_roundtrip() {
     TEST_ASSERT_EQUAL(17, b.pet.cookies);
     TEST_ASSERT_EQUAL(1, (int)b.todos.size());
     TEST_ASSERT_EQUAL_STRING("Купити ялинку", b.todos[0].title.c_str());
-    TEST_ASSERT_EQUAL(7, b.alarms[0].hour);
     TEST_ASSERT_EQUAL_STRING("Львів", b.settings.city.c_str());
     TEST_ASSERT_EQUAL(2, (int)b.settings.carousel.size());
+    TEST_ASSERT_EQUAL((int)ScreenId::Settings, kScreenCount - 1);  // no Alarm screen (D-63)
     TEST_ASSERT_FALSE(b.load_json("{bad", 4));
 }
 
@@ -474,7 +436,6 @@ int main(int, char **) {
     RUN_TEST(test_pomodoro);
     RUN_TEST(test_limits);
     RUN_TEST(test_seasons_and_holidays);
-    RUN_TEST(test_alarms);
     RUN_TEST(test_weather_text);
     RUN_TEST(test_ics);
     RUN_TEST(test_open_meteo);
@@ -482,7 +443,6 @@ int main(int, char **) {
     RUN_TEST(test_protocol_flow);
     RUN_TEST(test_time_from_bridge);
     RUN_TEST(test_clock_jump_after_boot);
-    RUN_TEST(test_alarm_ring_and_snooze);
     RUN_TEST(test_reminder);
     RUN_TEST(test_persist_roundtrip);
     RUN_TEST(test_new_year_salute);

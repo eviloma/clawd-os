@@ -49,7 +49,6 @@ void demo_data(App &a, int64_t g_base_utc) {
                {3, "Код-рев'ю PR #42", "11:00", true, g_base_utc - 7200},
                {4, "Спортзал", "19:30", false, 0},
                {5, "Загорнути подарунки", "", false, 0}};
-    a.alarms = {{1, 7, 30, 0x1F, true, ""}, {2, 9, 0, 0x60, false, "Вихідні"}};
     a.tasks.sid = "s1";
     a.tasks.items = {{"1", "Прочитати протокол", TaskStatus::Completed},
                      {"2", "Написати парсер ICS", TaskStatus::Completed},

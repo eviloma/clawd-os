@@ -166,37 +166,6 @@ int effective_outfit(const Pet &p, Season s, const Weather *w) {
 
 bool is_new_year_moment(const DateTime &d) { return d.mon == 1 && d.day == 1 && d.hour == 0 && d.min == 0; }
 
-// ================================================================ alarms
-
-int64_t alarm_next(const Alarm &a, int64_t now, const TzRule &tz) {
-    if (!a.enabled) return 0;
-    DateTime l = to_local(now, tz);
-    for (int i = 0; i < 8; i++) {
-        int64_t day = days_from_civil(l.year, l.mon, l.day) + i;
-        int y, m, d;
-        civil_from_days(day, y, m, d);
-        int wday = (int)(((day % 7) + 7 + 3) % 7);
-        if (a.days && !((a.days >> wday) & 1u)) continue;
-        int64_t t = from_local(y, m, d, a.hour, a.min, tz);
-        if (t > now) return t;
-    }
-    return 0;
-}
-
-std::string alarm_days_text(uint8_t days) {
-    if (days == 0) return "один раз";
-    if (days == 0x7F) return "щодня";
-    if (days == 0x1F) return "будні";
-    if (days == 0x60) return "вихідні";
-    std::string s;
-    for (int i = 0; i < 7; i++)
-        if ((days >> i) & 1u) {
-            if (!s.empty()) s += " ";
-            s += kWeekdayShort[i];
-        }
-    return s;
-}
-
 // ================================================================ night
 
 bool is_night_by_schedule(const DateTime &l, const Settings &s) {

@@ -175,13 +175,11 @@ public:
                     s->bugs_caught_++;
                     b.ttl = 0;
                     lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
-                    hal::beep(1760, 30);
                 } else {
                     // knock one health pip off (pips are the last children)
                     uint32_t n = lv_obj_get_child_count(o);
                     lv_obj_add_flag(lv_obj_get_child(o, n - 3 + b.hp), LV_OBJ_FLAG_HIDDEN);
                     b.ttl += 300;  // a moment to finish it off
-                    hal::beep(1320, 20);
                 }
                 s->update_hud();
             }
@@ -298,7 +296,6 @@ public:
             bool hit = ox1 > cx0 && ox0 < cx1 && oy1 > cy0 && oy0 < cy1;
             if (hit && ob.token) {
                 score_v_ += 5;
-                hal::beep(1568, 30);
                 lv_obj_delete(ob.o);
                 obstacles_.erase(obstacles_.begin() + i);
                 continue;
@@ -383,7 +380,6 @@ public:
         if (cards_[first_].sym == cards_[second_].sym) {
             cards_[first_].done = cards_[second_].done = true;
             first_ = second_ = -1;
-            hal::beep(1568, 40);
             int done = 0;
             for (auto &k : cards_) done += k.done;
             if (done == 12) {
@@ -647,7 +643,6 @@ public:
         if (tick_ms_ > 70) {
             tick_ms_ = 0;
             show(value(kind_));
-            hal::beep(900 + rnd(0, 400), 10);
         }
         if (spinning_ > dt) {
             spinning_ -= dt;

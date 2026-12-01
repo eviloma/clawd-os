@@ -33,7 +33,7 @@ static void help() {
         "  P  permission request        C  cancel it (answered in terminal)\n"
         "  W  Claude working            I  idle            Q  Claude asks (waiting)\n"
         "  E  event \"done\"              X  event \"error\"   L  limits +10%%\n"
-        "  A  alarm rings               R  calendar reminder in 4 min\n"
+        "  R  calendar reminder in 4 min\n"
         "  N  New Year salute           U  update offer    K  pairing code\n"
         "  B  PC bridge on/off          F  Wi-Fi on/off    Z  night on/off\n"
         "  S  Clawd sleeps/wakes        M  music play/pause/none\n"
@@ -69,7 +69,6 @@ static int key_watch(void *, SDL_Event *ev) {
             link(b);
             break;
         }
-        case SDLK_a: app.ringing_alarm = 1; app.touch(); break;
         case SDLK_r:
             if (!app.cal.events.empty()) {
                 app.cal.events[0].start = app.now + 240;

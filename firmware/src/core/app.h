@@ -19,7 +19,8 @@ enum class LinkResult : uint8_t {
     Ignored,    // unknown or not allowed before auth
 };
 
-enum class Effect : uint8_t { None, Perm, Alarm, Reminder, FocusEnd, BreakEnd, NewYear, Toast, Event };
+// Moments worth waking the screen for (no speaker in the case, D-63: cues are visual).
+enum class Effect : uint8_t { None, Perm, Reminder, FocusEnd, BreakEnd, NewYear, Toast, Event };
 
 class App {
 public:
@@ -34,7 +35,7 @@ public:
     void on_link_state(bool connected, bool usb);
     std::function<void(const std::string &)> send;  // broadcast to the bridge
     std::function<uint32_t()> rand32;               // platform RNG
-    std::function<void(Effect)> effect;             // sound / LED cues
+    std::function<void(Effect)> effect;             // visual cues: wake the screen, LED
     std::function<void()> request_save;             // persist state soon
     std::function<void(int64_t)> set_clock;         // set the system clock (time from the bridge)
 
@@ -57,7 +58,6 @@ public:
     Weather weather;
     Calendar cal;
     std::vector<Todo> todos;
-    std::vector<Alarm> alarms;
     SysStatus sys;
     Pomodoro pomo;
 
@@ -77,8 +77,6 @@ public:
     int unread_events = 0;
 
     // ---- overlays
-    int ringing_alarm = -1;  // alarm id while ringing
-    int64_t alarm_snooze_until = 0;
     int64_t salute_until = 0;
     int salute_year = 0;
     const CalEvent *reminder() const;
@@ -97,13 +95,6 @@ public:
     uint16_t todo_add(const std::string &title, const std::string &time);
     void todo_remove(uint16_t id);
 
-    uint8_t alarm_add(uint8_t h, uint8_t m, uint8_t days);
-    void alarm_update(const Alarm &a);
-    void alarm_remove(uint8_t id);
-    void alarm_stop();
-    void alarm_snooze();
-    int64_t next_alarm(int *id = nullptr) const;
-
     void focus_start();
     void focus_pause();
     void focus_reset();
@@ -119,11 +110,8 @@ public:
 private:
     void push_event(EventKind k, const std::string &project, const std::string &text, int64_t at);
     void collect_news();
-    void check_alarms();
-    void recompute_alarms();
     std::string random_token(int len);
 
-    std::vector<int64_t> alarm_next_;
     int64_t last_tick_ = 0;
     int last_season_ = -1;
     bool time_valid_ = false;

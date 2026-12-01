@@ -17,7 +17,6 @@
 #endif
 
 namespace hal {
-void service();
 bool take_save_request();
 }  // namespace hal
 
@@ -32,23 +31,19 @@ void request_touch_calibration() { g_calibrate = true; }
 
 static uint32_t last_save_ms = 0, last_backup_ms = 0, dark_since = 0;
 static bool ota_confirmed = false;
+static volatile bool g_wake = false;      // a cue asked to wake the screen
+static uint32_t wake_until_ms = 0;        // backlight stays up until then at night
 
-// ---- sound & light cues
+// ---- cues (D-63: no speaker — the screen wakes up and the LED tells the rest).
+// May run on the network task, so it only raises a flag for the main loop.
 static void effect(clawd::Effect e) {
-    if (app.settings.dnd && e != clawd::Effect::Alarm) return;
-    static const uint16_t perm[] = {1320, 70, 0, 60, 1320, 70};
-    static const uint16_t remind[] = {988, 90, 0, 80, 1319, 120};
-    static const uint16_t focus_end[] = {784, 120, 988, 120, 1175, 220};
-    static const uint16_t break_end[] = {1175, 120, 784, 160};
-    static const uint16_t new_year[] = {523, 150, 659, 150, 784, 150, 1047, 300, 0, 100, 784, 150, 1047, 400};
-    static const uint16_t toast[] = {1568, 50};
+    if (app.settings.dnd) return;
     switch (e) {
-        case clawd::Effect::Perm: hal::melody(perm, 3); break;
-        case clawd::Effect::Reminder: hal::melody(remind, 3); break;
-        case clawd::Effect::FocusEnd: hal::melody(focus_end, 3); break;
-        case clawd::Effect::BreakEnd: hal::melody(break_end, 2); break;
-        case clawd::Effect::NewYear: hal::melody(new_year, 7); break;
-        case clawd::Effect::Toast: hal::melody(toast, 1); break;
+        case clawd::Effect::Perm:
+        case clawd::Effect::Reminder:
+        case clawd::Effect::FocusEnd:
+        case clawd::Effect::BreakEnd:
+        case clawd::Effect::NewYear: g_wake = true; break;
         default: break;
     }
 }
@@ -59,7 +54,7 @@ static void update_led(uint32_t ms) {
     if (!app.perms.empty()) {  // waiting for permission: yellow pulse (design-spec rule 2)
         r = (uint8_t)(120 * pulse + 20);
         g = (uint8_t)(90 * pulse + 15);
-    } else if (app.ringing_alarm >= 0 || app.salute_until > app.now) {  // rainbow
+    } else if (app.salute_until > app.now) {  // New Year: rainbow
         uint8_t h = (ms / 8) & 0xff;
         r = h < 85 ? 255 - h * 3 : h < 170 ? 0 : (h - 170) * 3;
         g = h < 85 ? h * 3 : h < 170 ? 255 - (h - 85) * 3 : 0;
@@ -81,17 +76,7 @@ static void update_led(uint32_t ms) {
     }
 }
 
-static void alarm_sound(uint32_t ms) {
-    static uint32_t next = 0;
-    if (app.ringing_alarm < 0) return;
-    if ((int32_t)(ms - next) < 0) return;
-    next = ms + 1200;
-    static const uint16_t ring[] = {880, 150, 0, 80, 1320, 150, 0, 80, 880, 150};
-    hal::melody(ring, 5);
-}
-
 static void apply_settings() {
-    hal::set_volume(app.settings.volume);
     if (!app.sys.night) hal::set_backlight(app.settings.brightness);
 }
 
@@ -117,7 +102,8 @@ static void update_night(uint32_t ms) {
     }
     // backlight: dim at night unless the user just touched the screen
     static int last_bl = -1;
-    int bl = night && !display::touched_recently(30000) ? 3 : app.settings.brightness;
+    bool awake = display::touched_recently(30000) || (int32_t)(wake_until_ms - ms) > 0;
+    int bl = night && !awake ? 3 : app.settings.brightness;
     if (bl != last_bl) {
         last_bl = bl;
         hal::set_backlight(bl);
@@ -215,10 +201,11 @@ void loop() {
         }
         update_led(ms);
         CP("led");
-        alarm_sound(ms);
-        CP("alarm");
-        hal::service();  // sound queue is also filled by effects from the network task
-        CP("service");
+        if (g_wake) {  // a cue (permission, reminder, focus end…) wakes the screen for 30 s
+            g_wake = false;
+            wake_until_ms = ms + 30000;
+            shell->user_activity();
+        }
     }
     net::loop();
         CP("net");

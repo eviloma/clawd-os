@@ -77,14 +77,12 @@ public:
         root = r;
         title(root, "Налаштування");
         Settings &s = app.settings;
-        label(root, "Яскравість", F12, col::muted, 14, 52);
-        slider(root, 16, 72, 160, s.brightness, bright_cb, this);
-        label(root, "Гучність", F12, col::muted, 14, 90);
-        slider(root, 16, 110, 160, s.volume, vol_cb, this);
-        label(root, "Не турбувати", F14, col::ink, 14, 132);
-        toggle(root, 140, 130, s.dnd, dnd_cb, this);
-        label(root, "Авто-нічний", F14, col::ink, 14, 162);
-        toggle(root, 140, 160, s.auto_night, night_cb, this);
+        label(root, "Яскравість", F12, col::muted, 14, 54);
+        slider(root, 16, 78, 160, s.brightness, bright_cb, this);
+        label(root, "Не турбувати", F14, col::ink, 14, 110);
+        toggle(root, 140, 108, s.dnd, dnd_cb, this);
+        label(root, "Авто-нічний", F14, col::ink, 14, 148);
+        toggle(root, 140, 146, s.auto_night, night_cb, this);
         // QR for the phone page (everything else lives there, D-14)
         qr(root, 206, 36, 92, hal::setup_url());
         label_box(root, "clawd.local", F12, col::ink, 194, 140, 116, LV_TEXT_ALIGN_CENTER);
@@ -106,15 +104,6 @@ public:
         s->app.settings.brightness = (uint8_t)(v < 5 ? 5 : v);
         hal::set_backlight(s->app.settings.brightness);
         if (lv_event_get_code(e) == LV_EVENT_RELEASED) s->app.saved_changed();
-    }
-    static void vol_cb(lv_event_t *e) {
-        auto *s = self(e);
-        s->app.settings.volume = (uint8_t)lv_slider_get_value((lv_obj_t *)lv_event_get_target(e));
-        hal::set_volume(s->app.settings.volume);
-        if (lv_event_get_code(e) == LV_EVENT_RELEASED) {
-            hal::beep(1320, 60);
-            s->app.saved_changed();
-        }
     }
     static void dnd_cb(lv_event_t *e) {
         auto *s = self(e);

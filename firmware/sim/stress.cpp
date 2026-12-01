@@ -8,7 +8,6 @@ void data_empty(App &a) {
     a.events.clear();
     a.unread_events = 0;
     a.todos.clear();
-    a.alarms.clear();
     a.tasks = ClaudeTasks{};
     a.cal = Calendar{};
     a.settings.ics_url.clear();
@@ -54,8 +53,6 @@ void data_extreme(App &a, int64_t now) {
     for (int i = 0; i < 30; i++)
         a.todos.push_back({(uint16_t)(i + 1), "Купити подарунки для всієї великої родини і друзів №" + std::to_string(i),
                            i % 2 ? "23:59" : "", i % 3 == 0, 0});
-    a.alarms.clear();
-    for (int i = 0; i < 6; i++) a.alarms.push_back({(uint8_t)(i + 1), 23, 59, (uint8_t)(i * 21 % 128), i % 2 == 0, "Дуже важливий ранковий підйом"});
     a.tasks.sid = "s1";
     a.tasks.items.clear();
     for (int i = 0; i < 16; i++)

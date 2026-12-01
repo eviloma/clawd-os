@@ -24,7 +24,6 @@ static const AppInfo kApps[] = {
     {ScreenId::Oracle, "Рандомайзери", col::yellow, LV_SYMBOL_REFRESH},
     {ScreenId::Photo, "Фоторамка", col::peach, LV_SYMBOL_IMAGE},
     {ScreenId::Music, "Музика", col::accent, LV_SYMBOL_AUDIO},
-    {ScreenId::Alarm, "Будильник", col::yellow, LV_SYMBOL_BELL},
     {ScreenId::PcMonitor, "Монітор ПК", col::blue, LV_SYMBOL_DRIVE},
     {ScreenId::Settings, "Налаштування", col::muted, LV_SYMBOL_SETTINGS},
 };
@@ -83,10 +82,6 @@ std::string app_hint(const App &a, ScreenId id) {
             return b;
         case ScreenId::Music:
             return a.media.state == MediaState::Playing ? utf8_ellipsize(a.media.title, 12) : "";
-        case ScreenId::Alarm: {
-            int64_t n = a.next_alarm();
-            return n ? hhmm(to_local(n, a.settings.tz)) : "вимк.";
-        }
         case ScreenId::PcMonitor:
             if (!a.pc.valid) return "";
             snprintf(b, sizeof b, "CPU %.0f%%", a.pc.cpu);
@@ -111,7 +106,6 @@ std::unique_ptr<Screen> make_screen(ScreenId id, App &a) {
         case ScreenId::Oracle: return make_oracle(a);
         case ScreenId::Photo: return make_photo(a);
         case ScreenId::Music: return make_music(a);
-        case ScreenId::Alarm: return make_alarm(a);
         case ScreenId::PcMonitor: return make_pcmon(a);
         case ScreenId::Settings: return make_settings(a);
         default: return make_home(a);

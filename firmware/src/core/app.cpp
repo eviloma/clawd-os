@@ -9,7 +9,6 @@ namespace clawd {
 static constexpr size_t kMaxEvents = 20;
 static constexpr size_t kMaxPerms = 8;
 static constexpr size_t kMaxTodos = 30;
-static constexpr size_t kMaxAlarms = 6;
 
 App::App() {
     rand32 = []() -> uint32_t { return (uint32_t)rand(); };
@@ -18,16 +17,14 @@ App::App() {
 // ================================================================ time & tick
 
 void App::set_time(int64_t utc, bool valid) {
-    // A clock jump (NTP sync after boot, time from the bridge): keep running
-    // timers relative and recompute alarms, so nothing fires or ends by accident.
+    // A clock jump (NTP sync after boot, time from the bridge): keep a running
+    // focus timer relative, so it does not end by accident.
     bool jumped = now != 0 && (utc - now > 3600 || now - utc > 3600);
     if (jumped && pomo.phase != FocusPhase::Idle && !pomo.paused) pomo.ends_at += utc - now;
-    if (jumped && alarm_snooze_until) alarm_snooze_until += utc - now;
     now = utc;
     time_valid_ = valid;
     sys.time_valid = valid;
     local = to_local(utc, settings.tz);
-    if (jumped) recompute_alarms();
 }
 
 void App::tick() {
@@ -49,7 +46,6 @@ void App::tick() {
             if (effect) effect(Effect::NewYear);
             touch();
         }
-        check_alarms();
         // Calendar reminder: fire effect once per event.
         const CalEvent *r = reminder();
         if (r && reminder_shown_ != r->uid + std::to_string(cal.snooze_until)) {
@@ -478,93 +474,6 @@ void App::todo_remove(uint16_t id) {
             break;
         }
     saved_changed();
-}
-
-// ---- alarms
-
-uint8_t App::alarm_add(uint8_t h, uint8_t m, uint8_t days) {
-    if (alarms.size() >= kMaxAlarms) return 0;
-    uint8_t id = 1;
-    for (auto &a : alarms)
-        if (a.id >= id) id = a.id + 1;
-    Alarm a;
-    a.id = id;
-    a.hour = h;
-    a.min = m;
-    a.days = days;
-    alarms.push_back(a);
-    recompute_alarms();
-    saved_changed();
-    return id;
-}
-
-void App::alarm_update(const Alarm &a) {
-    for (auto &x : alarms)
-        if (x.id == a.id) x = a;
-    recompute_alarms();
-    saved_changed();
-}
-
-void App::alarm_remove(uint8_t id) {
-    for (size_t i = 0; i < alarms.size(); i++)
-        if (alarms[i].id == id) {
-            alarms.erase(alarms.begin() + i);
-            break;
-        }
-    recompute_alarms();
-    saved_changed();
-}
-
-void App::recompute_alarms() {
-    alarm_next_.assign(alarms.size(), 0);
-    for (size_t i = 0; i < alarms.size(); i++) alarm_next_[i] = alarm_next(alarms[i], now, settings.tz);
-}
-
-int64_t App::next_alarm(int *id) const {
-    int64_t best = 0;
-    for (auto &a : alarms) {
-        int64_t t = alarm_next(a, now, settings.tz);
-        if (t && (!best || t < best)) {
-            best = t;
-            if (id) *id = a.id;
-        }
-    }
-    return best;
-}
-
-void App::check_alarms() {
-    if (alarm_next_.size() != alarms.size()) recompute_alarms();
-    if (ringing_alarm < 0 && alarm_snooze_until && now >= alarm_snooze_until) {
-        alarm_snooze_until = 0;
-        ringing_alarm = 0;  // snoozed ring (id 0 = snooze)
-        if (effect) effect(Effect::Alarm);
-        touch();
-        return;
-    }
-    for (size_t i = 0; i < alarms.size(); i++) {
-        if (alarm_next_[i] && now >= alarm_next_[i]) {
-            if (now - alarm_next_[i] < 120 && ringing_alarm < 0) {
-                ringing_alarm = alarms[i].id;
-                if (effect) effect(Effect::Alarm);
-                touch();
-            }
-            if (alarms[i].days == 0) alarms[i].enabled = false;  // one-shot
-            alarm_next_[i] = alarm_next(alarms[i], now + 60, settings.tz);
-        }
-    }
-}
-
-void App::alarm_stop() {
-    ringing_alarm = -1;
-    alarm_snooze_until = 0;
-    pet.sleeping = false;
-    saved_changed();
-}
-
-void App::alarm_snooze() {
-    ringing_alarm = -1;
-    alarm_snooze_until = now + 600;
-    touch();
 }
 
 // ---- focus

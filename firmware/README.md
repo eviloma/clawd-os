@@ -10,7 +10,7 @@ firmware/
   partitions.csv      2 × 1.875 МБ OTA + 128 КБ LittleFS + coredump (D-54)
   include/lv_conf.h   конфіг LVGL (спільний для пристрою і симулятора)
   src/core/           логіка без Arduino/LVGL: час і пояси, економіка Clawd, помодоро, ліміти,
-                      сезони і свята, будильники, ICS, Open-Meteo, протокол моста, збереження
+                      сезони і свята, ICS, Open-Meteo, протокол моста, збереження
   src/ui/             LVGL: тема і шрифти, Clawd, кімната, оболонка (карусель, оверлеї, нічний
                       режим), усі екрани (screens_*.cpp), реєстр застосунків
   src/ui/fonts/       Nunito 12/14/16/20/30/54 і Caveat 20 з кирилицею (tools/fonts)
@@ -50,11 +50,11 @@ pio test -e test                                   # 22 unit-тести core
 pio run -e sim && .pio/build/sim/program build/sim  # сценарій: свайпи, тапи, оверлеї, ігри, перший запуск
 ```
 
-Симулятор пише кожен кадр у `build/sim/NN-*.png` і зведені аркуші `build/sim/sheet-N.png` (4×3), перевіряє 17 тверджень (відповіді на дозвіл, будильник утриманням, гра, перший запуск…) і пам'ять LVGL. Диск `S:` симулятора — `sim/sdcard/` (тестові фото).
+Симулятор пише кожен кадр у `build/sim/NN-*.png` і зведені аркуші `build/sim/sheet-N.png` (4×3), перевіряє 17 тверджень (відповіді на дозвіл, нагадування, гра, перший запуск…) і пам'ять LVGL. Диск `S:` симулятора — `sim/sdcard/` (тестові фото).
 
 ## Вікно-симулятор (мишка = тач)
 
-`tools/simulator.cmd` або `pio run -e sim_window && .pio/build/sim_window/program` — той самий UI у вікні SDL2 (×3), клавіші запускають події (дозвіл, будильник, ніч…). Інструкція: [docs/emulator-test.md](../docs/emulator-test.md).
+`tools/simulator.cmd` або `pio run -e sim_window && .pio/build/sim_window/program` — той самий UI у вікні SDL2 (×3), клавіші запускають події (дозвіл, нагадування, ніч…). Інструкція: [docs/emulator-test.md](../docs/emulator-test.md).
 
 ## Справжня прошивка в емуляторі ESP32
 
@@ -72,7 +72,7 @@ pio run -e sim && .pio/build/sim/program build/sim  # сценарій: свай
 
 - орієнтацію екрана і кольори (`setRotation(1)`, `invert`), напрям тачу після калібрування;
 - датчик світла: напрям і діапазон `analogRead(34)` (`hal::light_level`); поки не перевірено, нічний режим за ним вмикається лише з 19:00 до 9:00;
-- гучність і тон на GPIO26, RGB-світлодіод (активний низький);
+- RGB-світлодіод (активний низький). Звуку немає (D-63): GPIO26 / `SPEAK` не використовується;
 - SD на VSPI (18/19/23/5), читання JPEG з `/clawd/photos/`;
 - Wi-Fi AP «Clawd-setup» + captive portal, mDNS `clawd.local`, OTA через `/update`;
 - вільну пам'ять у роботі (`/api/state` → `sys.heap`, `sys.min_heap`), особливо під час HTTPS-запиту календаря.

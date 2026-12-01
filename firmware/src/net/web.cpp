@@ -50,7 +50,6 @@ void state_json(JsonDocument &d) {
     App &a = *g_app;
     JsonObject s = d["settings"].to<JsonObject>();
     s["brightness"] = a.settings.brightness;
-    s["volume"] = a.settings.volume;
     s["dnd"] = a.settings.dnd;
     s["auto_night"] = a.settings.auto_night;
     s["night_from"] = a.settings.night_from;
@@ -121,16 +120,6 @@ void state_json(JsonDocument &d) {
         o["time"] = t.time;
         o["done"] = t.done;
     }
-    JsonArray al = d["alarms"].to<JsonArray>();
-    for (auto &x : a.alarms) {
-        JsonObject o = al.add<JsonObject>();
-        o["id"] = x.id;
-        o["h"] = x.hour;
-        o["m"] = x.min;
-        o["days"] = x.days;
-        o["on"] = x.enabled;
-        o["label"] = x.label;
-    }
     JsonObject sys = d["sys"].to<JsonObject>();
     sys["fw"] = a.sys.fw;
     sys["assets"] = a.sys.assets;
@@ -159,7 +148,6 @@ void apply_settings(JsonObjectConst s) {
     App &a = *g_app;
     Settings &st = a.settings;
     if (s["brightness"].is<int>()) st.brightness = s["brightness"];
-    if (s["volume"].is<int>()) st.volume = s["volume"];
     if (s["dnd"].is<bool>()) st.dnd = s["dnd"];
     if (s["auto_night"].is<bool>()) st.auto_night = s["auto_night"];
     if (s["night_from"].is<int>()) st.night_from = s["night_from"];
@@ -276,28 +264,6 @@ void web_begin(App &app) {
         if (!strcmp(op, "add")) g_app->todo_add(j["title"] | "", j["time"] | "");
         else if (!strcmp(op, "toggle")) g_app->todo_toggle(id);
         else if (!strcmp(op, "del")) g_app->todo_remove(id);
-        ok(r);
-    }));
-
-    server.addHandler(new AsyncCallbackJsonWebHandler("/api/alarm", [](AsyncWebServerRequest *r, JsonVariant &j) {
-        if (!authorized(r)) return deny(r);
-        ClawdGuard g;
-        const char *op = j["op"] | "add";
-        if (!strcmp(op, "add")) {
-            g_app->alarm_add(j["h"] | 7, j["m"] | 0, j["days"] | 0x1F);
-        } else if (!strcmp(op, "del")) {
-            g_app->alarm_remove(j["id"] | 0);
-        } else if (!strcmp(op, "set")) {
-            for (auto a : g_app->alarms)
-                if (a.id == (j["id"] | 0)) {
-                    a.hour = j["h"] | a.hour;
-                    a.min = j["m"] | a.min;
-                    a.days = j["days"] | a.days;
-                    a.enabled = j["on"] | a.enabled;
-                    a.label = j["label"] | a.label.c_str();
-                    g_app->alarm_update(a);
-                }
-        }
         ok(r);
     }));
 

@@ -8,31 +8,17 @@ namespace ui {
 
 using namespace clawd;
 
-enum OverlayKind { OV_NONE = 0, OV_PERM, OV_ALARM, OV_REMINDER, OV_SALUTE, OV_PAIR, OV_UPDATE };
+enum OverlayKind { OV_NONE = 0, OV_PERM, OV_REMINDER, OV_SALUTE, OV_PAIR, OV_UPDATE };
 
 // Overlay state that must outlive a single callback.
 struct Overlays {
     static Shell *shell;
     static std::unique_ptr<ClawdView> clawd;
-    static lv_obj_t *hold_arc;
-    static uint32_t hold_start;
-    static bool holding;
 
     static void perm_cb(lv_event_t *e) {
         const char *decision = static_cast<const char *>(lv_event_get_user_data(e));
         App &a = shell->app;
         if (!a.perms.empty()) a.perm_answer(a.perms.front().id, decision);
-    }
-    static void alarm_snooze_cb(lv_event_t *) { shell->app.alarm_snooze(); }
-    static void alarm_hold_cb(lv_event_t *e) {
-        lv_event_code_t code = lv_event_get_code(e);
-        if (code == LV_EVENT_PRESSED) {
-            holding = true;
-            hold_start = lv_tick_get();
-        } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
-            holding = false;
-            if (hold_arc) lv_arc_set_value(hold_arc, 0);
-        }
     }
     static void reminder_ok_cb(lv_event_t *) { shell->app.reminder_ok(); }
     static void reminder_snooze_cb(lv_event_t *) { shell->app.reminder_snooze(); }
@@ -53,9 +39,6 @@ struct Overlays {
 };
 Shell *Overlays::shell = nullptr;
 std::unique_ptr<ClawdView> Overlays::clawd;
-lv_obj_t *Overlays::hold_arc = nullptr;
-uint32_t Overlays::hold_start = 0;
-bool Overlays::holding = false;
 
 Shell::Shell(App &a) : app(a) { Overlays::shell = this; }
 
@@ -83,7 +66,6 @@ void Shell::begin() {
 void Shell::restart() {
     finish_anim();
     Overlays::clawd.reset();
-    Overlays::hold_arc = nullptr;
     cur_.reset();
     old_.reset();
     lv_obj_clean(lv_layer_top());
@@ -401,57 +383,6 @@ static void build_perm(lv_obj_t *ov, App &a) {
     button(ov, "Ні", x0 + 2 * (w + gap), y, w, 40, col::card2, col::red, Overlays::perm_cb, (void *)"deny", F16);
 }
 
-static void build_alarm(lv_obj_t *ov, App &a) {
-    lv_obj_set_style_bg_color(ov, c(col::bg), 0);
-    lv_obj_set_style_bg_opa(ov, LV_OPA_COVER, 0);
-    box(ov, 0, 180, W, 60, col::floor);
-    label_box(ov, hhmm(a.local).c_str(), F54, col::ink, 150, 18, 160, LV_TEXT_ALIGN_CENTER);
-    const char *lbl = "Підйом!";
-    for (auto &al : a.alarms)
-        if (al.id == a.ringing_alarm && !al.label.empty()) lbl = al.label.c_str();
-    user_text(label_box(ov, lbl, F16, col::yellow, 150, 82, 160, LV_TEXT_ALIGN_CENTER));
-    Overlays::clawd.reset(new ClawdView(ov, 18, 60, 85));
-    Overlays::clawd->set_emotion(Emotion::Happy);
-    Overlays::clawd->set_pose(Pose::Jump);
-    // bell in the raised paw
-    circle(ov, 120, 56, 10, col::yellow);
-    box(ov, 110, 56, 20, 8, col::yellow, 2);
-    circle(ov, 120, 68, 3, col::peach);
-    // jump animation
-    lv_anim_t an;
-    lv_anim_init(&an);
-    lv_anim_set_var(&an, Overlays::clawd->root());
-    lv_anim_set_exec_cb(&an, [](void *o, int32_t v) { lv_obj_set_style_translate_y((lv_obj_t *)o, v, 0); });
-    lv_anim_set_values(&an, 0, -14);
-    lv_anim_set_duration(&an, 260);
-    lv_anim_set_playback_duration(&an, 260);
-    lv_anim_set_repeat_count(&an, LV_ANIM_REPEAT_INFINITE);
-    lv_anim_start(&an);
-    // hold-to-stop ring (D-29)
-    lv_obj_t *arc = lv_arc_create(ov);
-    lv_obj_set_pos(arc, 176, 118);
-    lv_obj_set_size(arc, 64, 64);
-    lv_arc_set_range(arc, 0, 100);
-    lv_arc_set_value(arc, 0);
-    lv_arc_set_bg_angles(arc, 0, 360);
-    lv_arc_set_rotation(arc, 270);
-    lv_obj_set_style_arc_width(arc, 6, LV_PART_MAIN);
-    lv_obj_set_style_arc_color(arc, c(col::card2), LV_PART_MAIN);
-    lv_obj_set_style_arc_width(arc, 6, LV_PART_INDICATOR);
-    lv_obj_set_style_arc_color(arc, c(col::clawd), LV_PART_INDICATOR);
-    lv_obj_set_style_bg_opa(arc, LV_OPA_TRANSP, LV_PART_KNOB);
-    lv_obj_remove_flag(arc, LV_OBJ_FLAG_CLICKABLE);
-    Overlays::hold_arc = arc;
-    lv_obj_t *stop = box(ov, 184, 126, 48, 48, col::clawd, LV_RADIUS_CIRCLE);
-    label(stop, LV_SYMBOL_STOP, &lv_font_montserrat_20, col::bg);
-    lv_obj_center(lv_obj_get_child(stop, 0));
-    lv_obj_add_flag(stop, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_ext_click_area(stop, 12);
-    lv_obj_add_event_cb(stop, Overlays::alarm_hold_cb, LV_EVENT_ALL, nullptr);
-    label_box(ov, "Утримуй 3 с", F12, col::muted, 150, 186, 116, LV_TEXT_ALIGN_CENTER);
-    button(ov, "Ще 10 хв", 252, 134, 60, 34, col::card, col::ink, Overlays::alarm_snooze_cb, nullptr, F12);
-}
-
 static void build_reminder(lv_obj_t *ov, App &a) {
     const CalEvent *e = a.reminder();
     lv_obj_t *card = box(ov, 16, 34, 288, 172, col::bg, 16);
@@ -543,9 +474,6 @@ void Shell::update_overlay() {
     if (!app.perms.empty()) {
         kind = OV_PERM;
         key = app.perms.front().id + "#" + std::to_string(app.perms.size());
-    } else if (app.ringing_alarm >= 0) {
-        kind = OV_ALARM;
-        key = std::to_string(app.ringing_alarm) + "#" + std::to_string(app.local.min);
     } else if (const CalEvent *e = app.reminder()) {
         kind = OV_REMINDER;
         key = e->uid + "#" + std::to_string((e->start - app.now) / 60);
@@ -563,7 +491,6 @@ void Shell::update_overlay() {
     bool same_kind = kind == ov_kind_ && ov_;
     if (ov_) {
         Overlays::clawd.reset();
-        Overlays::hold_arc = nullptr;
         lv_obj_delete(ov_);
         ov_ = nullptr;
     }
@@ -577,7 +504,6 @@ void Shell::update_overlay() {
     ov_ = dim_layer();
     switch (kind) {
         case OV_PERM: build_perm(ov_, app); break;
-        case OV_ALARM: build_alarm(ov_, app); break;
         case OV_REMINDER: build_reminder(ov_, app); break;
         case OV_SALUTE: build_salute(ov_, app); break;
         case OV_PAIR: build_pair(ov_, app); break;
@@ -613,11 +539,7 @@ void Shell::update_night(uint32_t now_ms) {
     }
     if (night_) {
         set_text(lv_obj_get_child(night_, 0), app.sys.time_valid ? hhmm(app.local) : "");
-        int id = -1;
-        int64_t na = app.next_alarm(&id);
-        std::string sub;
-        if (na) sub = std::string(LV_SYMBOL_BELL " ") + hhmm(to_local(na, app.settings.tz));
-        set_text(lv_obj_get_child(night_, 1), sub);
+        set_text(lv_obj_get_child(night_, 1), app.sys.time_valid ? date_long(app.local) : "");
     }
 }
 
@@ -682,15 +604,6 @@ void Shell::loop(uint32_t now_ms) {
         uint32_t dt = last_frame_ms_ ? now_ms - last_frame_ms_ : 33;
         last_frame_ms_ = now_ms;
         if (!animating_) cur_->frame(dt);
-        // alarm hold-to-stop progress
-        if (Overlays::holding && Overlays::hold_arc) {
-            uint32_t held = now_ms - Overlays::hold_start;
-            lv_arc_set_value(Overlays::hold_arc, (int)(held * 100 / 3000));
-            if (held >= 3000) {
-                Overlays::holding = false;
-                app.alarm_stop();
-            }
-        }
     }
     if (now_ms - last_update_ms_ < 100) return;
     last_update_ms_ = now_ms;

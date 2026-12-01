@@ -17,7 +17,7 @@ function deviceState() {
     [8, 'outfit', 'Корона', 50, 5, -1], [16, 'room', 'Рослина', 10, 0, -1], [23, 'room', 'Ялинка', 0, 0, 0],
   ].map(([id, kind, name, price, level, season]) => ({ id, kind, name, price, level, season }));
   return {
-    settings: { brightness: 70, volume: 50, dnd: false, auto_night: true, night_from: 23, night_to: 7, carousel: [0, 1, 3, 4, 5],
+    settings: { brightness: 70, dnd: false, auto_night: true, night_from: 23, night_to: 7, carousel: [0, 1, 3, 4, 5],
       city: 'Київ', lat: 50.45, lon: 30.52, ics: '', owner: '', bday_d: 0, bday_m: 0, focus: 25, sbreak: 5, lbreak: 15,
       tz_base: 120, tz_dst: true, photo_s: 0 },
     pet: { name: 'Clawd', xp: 340, level: 3, title: 'Помічник', next_xp: 600, cookies: 23, food: 70, mood: 80, energy: 60,
@@ -26,7 +26,6 @@ function deviceState() {
     badge_list: [{ id: 0, name: 'Перша сесія', hint: 'h' }, { id: 1, name: 'Тиждень поспіль', hint: 'h' }],
     stats: { tokens: 3400000, sessions: 148, streak: 12, best: 19, pomodoros: 37, todos: 9, games: 4, today_tokens: 1, today_xp: 120 },
     todos: [{ id: 1, title: 'Купити <b>ялинку</b>', time: '18:00', done: false }, { id: 2, title: 'Подзвонити', time: '', done: true }],
-    alarms: [{ id: 1, h: 7, m: 30, days: 31, on: true, label: '' }],
     sys: { fw: '1.0.0', assets: '-', wifi: true, ssid: 'Home', ip: '192.168.1.42', rssi: -55, sd: true, bridge: false, paired: true,
       bridge_name: 'DESKTOP', heap: 120000, min_heap: 90000, time_valid: true, cal_ok: false, cal_events: 0, weather_ok: true },
     photos: ['p1.jpg'],
@@ -45,7 +44,6 @@ async function open({ key = 'testkey', state = deviceState() } = {}) {
     beforeParse(w) {
       w.confirm = () => true;
       w.scrollTo = () => {};  // not implemented in jsdom
-      w.prompt = (q, d) => (q.startsWith('Час') ? '06:45' : 'будні');
       w.HTMLCanvasElement.prototype.getContext = () => null;
       w.fetch = async (path, opts = {}) => {
         const body = opts.body && typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body;
@@ -89,7 +87,8 @@ for (const tab of ['data', 'clawd', 'system', 'device']) {
 }
 
 // device tab
-check(d.querySelectorAll('#carousel .drag').length === 16, 'carousel editor lists all 16 apps');
+check(d.querySelectorAll('#carousel .drag').length === 15, 'carousel editor lists all 15 apps');
+check(!/Будильник|Гучність/.test(d.body.textContent), 'no alarm and no volume (D-63)');
 check(d.querySelectorAll('#carousel .drag:not(.off)').length === 5, 'the 5 carousel apps are on');
 check(d.querySelector('#brv').textContent === '70%', 'brightness value is shown');
 check(d.querySelectorAll('#night_from option').length === 24, 'night schedule has 24 hours');
@@ -119,9 +118,6 @@ check(requests.some((r) => r.path === '/api/todo' && r.body.op === 'add' && r.bo
 click(w, d.querySelector('#todos [data-tg="1"]'));
 await sleep(50);
 check(requests.some((r) => r.path === '/api/todo' && r.body.op === 'toggle' && r.body.id === 1), 'ticking a to-do toggles it');
-click(w, d.querySelector('#aladd'));
-await sleep(50);
-check(requests.some((r) => r.path === '/api/alarm' && r.body.op === 'add' && r.body.h === 6 && r.body.m === 45 && r.body.days === 31), 'adding an alarm (06:45, weekdays)');
 d.querySelector('#ics').value = 'https://calendar.example/a.ics';
 click(w, d.querySelector('#icssave'));
 await sleep(50);

@@ -149,7 +149,7 @@ static int monkey(App &app, ui::Shell &shell, int actions, uint32_t seed) {
     static const ScreenId all[] = {ScreenId::Home, ScreenId::Limits, ScreenId::Notify, ScreenId::Clock,
                                    ScreenId::Focus, ScreenId::Todo, ScreenId::Calendar, ScreenId::Stats,
                                    ScreenId::Care, ScreenId::Games, ScreenId::Oracle, ScreenId::Photo,
-                                   ScreenId::Music, ScreenId::Alarm, ScreenId::PcMonitor, ScreenId::Settings};
+                                   ScreenId::Music, ScreenId::PcMonitor, ScreenId::Settings};
     size_t lint0 = lint::all().size();
     for (int i = 1; i <= actions; i++) {
         uint32_t r = mk_rand(100);
@@ -213,7 +213,7 @@ static int monkey(App &app, ui::Shell &shell, int actions, uint32_t seed) {
                 case 0: app.on_link_state(!app.sys.bridge, false); break;
                 case 1: app.sys.wifi = !app.sys.wifi; break;
                 case 2: app.sys.night = !app.sys.night; break;
-                case 3: app.ringing_alarm = app.alarms.empty() ? 0 : app.alarms[0].id; break;
+                case 3: app.focus_start(); break;
                 case 4: app.salute_until = app.now + 5; break;
                 case 5: app.toasts.push_back("тост"); break;
                 default:
@@ -233,7 +233,6 @@ static int monkey(App &app, ui::Shell &shell, int actions, uint32_t seed) {
         if (i % 250 == 0) {
             // settle on Home with no overlays, then look at the memory in use
             app.perms.clear();
-            app.ringing_alarm = -1;
             app.salute_until = 0;
             app.sys.pair_code.clear();
             app.sys.update_offer = false;
@@ -337,7 +336,7 @@ int main(int argc, char **argv) {
         const char *name;
     } apps[] = {{ScreenId::Notify, "03-notify"},   {ScreenId::Calendar, "11-calendar"}, {ScreenId::Stats, "12-stats"},
                 {ScreenId::Care, "13-care"},       {ScreenId::Games, "14-games"},       {ScreenId::Oracle, "15-oracle"},
-                {ScreenId::Photo, "16-photo"},     {ScreenId::Music, "17-music"},       {ScreenId::Alarm, "18-alarm"},
+                {ScreenId::Photo, "16-photo"},     {ScreenId::Music, "17-music"},
                 {ScreenId::PcMonitor, "09-pc"},    {ScreenId::Settings, "07-settings"}};
     for (auto &a : apps) {
         shell.go(a.id);
@@ -408,19 +407,6 @@ int main(int argc, char **argv) {
     check(sent.back().find("\"deny\"") != std::string::npos, "tapping Ні sends deny");
     step(300);
 
-    app.ringing_alarm = 1;
-    app.touch();
-    step(400);
-    shot("18b-alarm-ringing");
-    // hold the stop button 3 s
-    g_px = 208;
-    g_py = 150;
-    g_pressed = true;
-    step(3200);
-    g_pressed = false;
-    step(200);
-    check(app.ringing_alarm < 0, "holding stop for 3 s stops the alarm");
-
     app.cal.events[0].start = app.now + 240;
     app.touch();
     step(400);
@@ -489,16 +475,6 @@ int main(int argc, char **argv) {
     tap(160, 218);  // Готово
     step(300);
 
-    shell.go(ScreenId::Alarm);
-    step(400);
-    size_t alarms0 = app.alarms.size();
-    tap(287, 39);  // "+"
-    step(300);
-    shot("18c-alarm-editor");
-    tap(249, 143);  // Зберегти
-    step(300);
-    check(app.alarms.size() == alarms0 + 1, "the editor adds an alarm");
-
     shell.go(ScreenId::Oracle);
     step(400);
     tap(80, 86);  // coin
@@ -560,7 +536,7 @@ int main(int argc, char **argv) {
         static const ScreenId all[] = {ScreenId::Home,     ScreenId::Limits, ScreenId::Notify, ScreenId::Clock,
                                        ScreenId::Focus,    ScreenId::Todo,   ScreenId::Calendar, ScreenId::Stats,
                                        ScreenId::Care,     ScreenId::Games,  ScreenId::Oracle, ScreenId::Photo,
-                                       ScreenId::Music,    ScreenId::Alarm,  ScreenId::PcMonitor, ScreenId::Settings};
+                                       ScreenId::Music,    ScreenId::PcMonitor, ScreenId::Settings};
         auto visit_all = [&](const char *prefix) {
             for (ScreenId id : all) {
                 shell.go(id);
@@ -588,56 +564,49 @@ int main(int argc, char **argv) {
         data_extreme(app, app.now);
         step(300);
         visit_all("x");
-        shell.go(ScreenId::Todo); fprintf(stderr,"TRACE 0\n");
-        step(300); fprintf(stderr,"TRACE 1\n");
-        tap(140, 38); fprintf(stderr,"TRACE 2\n");
-        step(300); fprintf(stderr,"TRACE 3\n");
-        shot("x-todo-claude"); fprintf(stderr,"TRACE 4\n");
-        shell.go(ScreenId::Care); fprintf(stderr,"TRACE 5\n");
-        step(300); fprintf(stderr,"TRACE 6\n");
-        tap(251, 185); fprintf(stderr,"TRACE 7\n");
-        step(400); fprintf(stderr,"TRACE 8\n");
-        shot("x-wardrobe"); fprintf(stderr,"TRACE 9\n");
+        shell.go(ScreenId::Todo);
+        step(300);
+        tap(140, 38);
+        step(300);
+        shot("x-todo-claude");
+        shell.go(ScreenId::Care);
+        step(300);
+        tap(251, 185);
+        step(400);
+        shot("x-wardrobe");
         tap(140, 22);  // "Кімната" tab
-        step(300); fprintf(stderr,"TRACE 10\n");
-        shot("x-wardrobe-room"); fprintf(stderr,"TRACE 11\n");
-        tap(160, 218); fprintf(stderr,"TRACE 12\n");
-        step(300); fprintf(stderr,"TRACE 13\n");
-        shell.go(ScreenId::Home); fprintf(stderr,"TRACE 14\n");
-        step(300); fprintf(stderr,"TRACE 15\n");
+        step(300);
+        shot("x-wardrobe-room");
+        tap(160, 218);
+        step(300);
+        shell.go(ScreenId::Home);
+        step(300);
         // overlays with long content
-        std::string r2; fprintf(stderr,"TRACE 16\n");
-        const char *lp = R"({"t":"perm_request","id":"lp","project":"very-long-project-name-for-testing-layouts","tool":"Bash","summary":"docker compose -f docker-compose.production.yml run --rm migrate --force --verbose && npm run seed:all"})"; fprintf(stderr,"TRACE 17\n");
-        app.on_link(lp, strlen(lp), true, r2); fprintf(stderr,"TRACE 18\n");
-        step(300); fprintf(stderr,"TRACE 19\n");
-        shot("x-ov-permission"); fprintf(stderr,"TRACE 20\n");
-        app.perm_answer("lp", "deny"); fprintf(stderr,"TRACE 21\n");
-        step(300); fprintf(stderr,"TRACE 22\n");
-        app.alarms[0].label = "Дуже важливий ранковий підйом"; fprintf(stderr,"TRACE 23\n");
-        app.ringing_alarm = app.alarms[0].id; fprintf(stderr,"TRACE 24\n");
-        app.touch(); fprintf(stderr,"TRACE 25\n");
-        step(300); fprintf(stderr,"TRACE 26\n");
-        shot("x-ov-alarm"); fprintf(stderr,"TRACE 27\n");
-        app.alarm_stop(); fprintf(stderr,"TRACE 28\n");
-        step(300); fprintf(stderr,"TRACE 29\n");
-        app.cal.events[0].start = app.now + 200; fprintf(stderr,"TRACE 30\n");
-        app.cal.dismissed_uid.clear(); fprintf(stderr,"TRACE 31\n");
-        app.touch(); fprintf(stderr,"TRACE 32\n");
-        step(300); fprintf(stderr,"TRACE 33\n");
-        shot("x-ov-reminder"); fprintf(stderr,"TRACE 34\n");
-        app.reminder_ok(); fprintf(stderr,"TRACE 35\n");
-        step(300); fprintf(stderr,"TRACE 36\n");
-        app.sys.update_offer = true; fprintf(stderr,"TRACE 37\n");
-        app.sys.update_fw = "12.34.567"; fprintf(stderr,"TRACE 38\n");
-        app.sys.update_notes = "Нові костюми, швидша карусель, виправлення помилок і ще багато всього цікавого для Clawd"; fprintf(stderr,"TRACE 39\n");
-        app.touch(); fprintf(stderr,"TRACE 40\n");
-        step(300); fprintf(stderr,"TRACE 41\n");
-        shot("x-ov-update"); fprintf(stderr,"TRACE 42\n");
-        app.decline_update(); fprintf(stderr,"TRACE 43\n");
-        app.toasts.push_back("Ще ні: Місяць поспіль — 30 днів поспіль з Claude, і ще дуже довгий хвіст тексту"); fprintf(stderr,"TRACE 44\n");
-        step(400); fprintf(stderr,"TRACE 45\n");
-        shot("x-ov-toast"); fprintf(stderr,"TRACE 46\n");
-        step(4000); fprintf(stderr,"TRACE 47\n");
+        std::string r2;
+        const char *lp = R"({"t":"perm_request","id":"lp","project":"very-long-project-name-for-testing-layouts","tool":"Bash","summary":"docker compose -f docker-compose.production.yml run --rm migrate --force --verbose && npm run seed:all"})";
+        app.on_link(lp, strlen(lp), true, r2);
+        step(300);
+        shot("x-ov-permission");
+        app.perm_answer("lp", "deny");
+        step(300);
+        app.cal.events[0].start = app.now + 200;
+        app.cal.dismissed_uid.clear();
+        app.touch();
+        step(300);
+        shot("x-ov-reminder");
+        app.reminder_ok();
+        step(300);
+        app.sys.update_offer = true;
+        app.sys.update_fw = "12.34.567";
+        app.sys.update_notes = "Нові костюми, швидша карусель, виправлення помилок і ще багато всього цікавого для Clawd";
+        app.touch();
+        step(300);
+        shot("x-ov-update");
+        app.decline_update();
+        app.toasts.push_back("Ще ні: Місяць поспіль — 30 днів поспіль з Claude, і ще дуже довгий хвіст тексту");
+        step(400);
+        shot("x-ov-toast");
+        step(4000);
         check(lint::all().size() == lint_before, "UI lint: no issues with empty and extreme data");
         demo_data(app, g_base_utc);
         app.sys.time_valid = true;

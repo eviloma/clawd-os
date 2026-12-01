@@ -24,7 +24,6 @@ enum class ScreenId : uint8_t {
     Oracle,
     Photo,
     Music,
-    Alarm,
     PcMonitor,
     Settings,
     Count
@@ -135,14 +134,6 @@ struct Todo {
     int64_t done_at = 0;
 };
 
-struct Alarm {
-    uint8_t id = 0;
-    uint8_t hour = 7, min = 0;
-    uint8_t days = 0x1F;  // bit0 = Monday .. bit6 = Sunday; 0 = once
-    bool enabled = true;
-    std::string label;
-};
-
 // ---------------------------------------------------------------- pet & economy
 struct Pet {
     float food = 80, mood = 80, energy = 80;  // 0..100
@@ -178,7 +169,6 @@ struct Stats {
 // ---------------------------------------------------------------- settings
 struct Settings {
     uint8_t brightness = 70;  // %
-    uint8_t volume = 50;      // %
     bool dnd = false;
     bool auto_night = true;
     uint8_t night_from = 23, night_to = 7;  // hours, used when no light sensor reading

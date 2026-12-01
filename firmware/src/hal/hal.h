@@ -8,8 +8,6 @@
 namespace hal {
 
 void set_backlight(uint8_t pct);           // 0..100, applied immediately
-void set_volume(uint8_t pct);
-void beep(uint16_t freq, uint16_t ms);     // short UI sound (respects volume / DND in caller)
 void led(uint8_t r, uint8_t g, uint8_t b); // RGB LED, 0..255
 void reboot();
 void factory_reset();                      // wipes state + Wi-Fi credentials
@@ -26,8 +24,6 @@ std::string wifi_ssid();
 std::string ip_address();
 std::string ap_ssid();                     // "Clawd-setup"
 std::string setup_url();                   // http://clawd.local/?k=<web key> (QR in settings)
-// Short melody: pairs of (frequency Hz, duration ms); 0 Hz = pause.
-void melody(const uint16_t *pairs, int n_pairs);
 uint8_t light_level();                     // 0..100 from LDR (100 = bright)
 
 }  // namespace hal

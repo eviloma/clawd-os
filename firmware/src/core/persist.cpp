@@ -14,7 +14,6 @@ std::string App::save_json() const {
 
     JsonObject s = d["settings"].to<JsonObject>();
     s["brightness"] = settings.brightness;
-    s["volume"] = settings.volume;
     s["dnd"] = settings.dnd;
     s["auto_night"] = settings.auto_night;
     s["night_from"] = settings.night_from;
@@ -92,16 +91,6 @@ std::string App::save_json() const {
         o["done"] = t.done;
         if (t.done_at) o["done_at"] = t.done_at;
     }
-    JsonArray al = d["alarms"].to<JsonArray>();
-    for (auto &a : alarms) {
-        JsonObject o = al.add<JsonObject>();
-        o["id"] = a.id;
-        o["h"] = a.hour;
-        o["m"] = a.min;
-        o["days"] = a.days;
-        o["on"] = a.enabled;
-        if (!a.label.empty()) o["label"] = a.label;
-    }
     d["salute_year"] = salute_year;
 
     std::string out;
@@ -116,7 +105,6 @@ bool App::load_json(const char *json, size_t len) {
 
     JsonObject s = d["settings"];
     settings.brightness = s["brightness"] | settings.brightness;
-    settings.volume = s["volume"] | settings.volume;
     settings.dnd = s["dnd"] | settings.dnd;
     settings.auto_night = s["auto_night"] | settings.auto_night;
     settings.night_from = s["night_from"] | settings.night_from;
@@ -204,19 +192,7 @@ bool App::load_json(const char *json, size_t len) {
         t.done_at = o["done_at"] | (int64_t)0;
         todos.push_back(t);
     }
-    alarms.clear();
-    for (JsonObjectConst o : d["alarms"].as<JsonArrayConst>()) {
-        Alarm a;
-        a.id = o["id"] | 0;
-        a.hour = o["h"] | 7;
-        a.min = o["m"] | 0;
-        a.days = o["days"] | 0x1F;
-        a.enabled = o["on"] | true;
-        a.label = o["label"] | "";
-        alarms.push_back(a);
-    }
     salute_year = d["salute_year"] | 0;
-    recompute_alarms();
     touch();
     return true;
 }

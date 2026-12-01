@@ -1,5 +1,5 @@
 // The shell: carousel with swipes (D-05, D-28), app list, status bar with
-// quiet indicators (D-34), modal overlays (permission, alarm, reminder,
+// quiet indicators (D-34), modal overlays (permission, reminder,
 // New Year, pairing, update), toasts and night mode.
 #pragma once
 #include <lvgl.h>

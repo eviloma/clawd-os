@@ -52,10 +52,9 @@
 | Метод і шлях | Тіло | Що робить |
 |---|---|---|
 | `GET /` | — | веб-застосунок (gzip) |
-| `GET /api/state` | — | налаштування, Clawd, каталог речей і бейджів, статистика, справи, будильники, фото, стан системи |
+| `GET /api/state` | — | налаштування, Clawd, каталог речей і бейджів, статистика, справи, фото, стан системи |
 | `POST /api/settings` | будь-яка підмножина полів `settings` + `name` | змінити налаштування |
 | `POST /api/todo` | `{op:"add",title,time}` / `{op:"toggle"|"del",id}` | справи |
-| `POST /api/alarm` | `{op:"add",h,m,days}` / `{op:"set",id,…}` / `{op:"del",id}` | будильники (`days` — біти Пн..Нд, 0 = один раз) |
 | `POST /api/pet` | `{op:"equip"|"buy",id}` | гардероб |
 | `GET /api/wifi/scan`, `POST /api/wifi` | `{ssid,pass}` | мережі Wi-Fi |
 | `POST /api/photo?name=x.jpg` | JPEG (сирі байти, ≤200 КБ) | фото 320×240 і мініатюра 200×120 (`x_t.jpg`), стискає телефон |

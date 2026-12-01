@@ -12,10 +12,10 @@ constexpr int SD_SCLK = 18, SD_MISO = 19, SD_MOSI = 23, SD_CS = 5;
 // RGB LED, active low
 constexpr int LED_R = 4, LED_G = 16, LED_B = 17;
 constexpr int LDR = 34;      // light sensor (ADC1)
-constexpr int SPEAKER = 26;  // DAC / amp input
+// GPIO26 (DAC, "SPEAK" connector) is unused: no speaker in the case (D-63)
 }  // namespace board
 
 // LEDC channels (backlight uses 7 inside LovyanGFX)
 namespace ledc_ch {
-constexpr int SPEAKER = 0, LED_R = 1, LED_G = 2, LED_B = 3;
+constexpr int LED_R = 1, LED_G = 2, LED_B = 3;
 }

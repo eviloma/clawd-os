@@ -87,8 +87,6 @@ a{color:var(--accent)}
       <div class="sec">
         <div class="row"><b>Яскравість</b><small id="brv"></small></div>
         <input type="range" min="5" max="100" id="brightness">
-        <div class="row"><b>Гучність</b><small id="vov"></small></div>
-        <input type="range" min="0" max="100" id="volume">
         <div class="row"><b>Не турбувати</b><input type="checkbox" class="tg" id="dnd"></div>
       </div>
       <div class="sec">
@@ -115,10 +113,6 @@ a{color:var(--accent)}
         <div class="list" id="todos"></div>
         <div class="row"><input type="text" id="tdnew" placeholder="Нова справа…" maxlength="60"><input type="time" id="tdtime" style="width:110px"></div>
         <button class="pri" id="tdadd">Додати</button>
-      </div>
-      <div class="sec">
-        <div class="row"><b>Будильники</b><button id="aladd">+ додати</button></div>
-        <div class="list" id="alarms"></div>
       </div>
       <div class="sec">
         <div class="row"><b>Календар (ICS)</b><small id="icsok"></small></div>
@@ -209,8 +203,7 @@ a{color:var(--accent)}
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APPS=["Clawd","Ліміти","Сповіщення","Годинник і погода","Фокус","Справи","Календар","Статистика","Догляд","Ігри","Рандомайзери","Фоторамка","Музика","Будильник","Монітор ПК","Налаштування"];
-const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];
+const APPS=["Clawd","Ліміти","Сповіщення","Годинник і погода","Фокус","Справи","Календар","Статистика","Догляд","Ігри","Рандомайзери","Фоторамка","Музика","Монітор ПК","Налаштування"];
 let KEY=new URLSearchParams(location.search).get("k");
 try{ if(KEY) localStorage.setItem("clawd_key",KEY); else KEY=localStorage.getItem("clawd_key"); }catch(e){}
 if(KEY && location.search) history.replaceState(null,"",location.pathname);
@@ -237,8 +230,8 @@ function render(){
   const st=S.settings,sys=S.sys,p=S.pet;
   $("#nokey").classList.add("hide");$("#ui").classList.remove("hide");$("#nav").classList.remove("hide");
   $("#banner").innerHTML=!sys.wifi?'<div class="banner">Clawd ще не в твоїй мережі Wi-Fi — відкрий «Система».</div>':"";
-  for(const k of ["brightness","volume"]){ if(document.activeElement!==$("#"+k)) $("#"+k).value=st[k]; }
-  $("#brv").textContent=st.brightness+"%";$("#vov").textContent=st.volume+"%";
+  if(document.activeElement!==$("#brightness")) $("#brightness").value=st.brightness;
+  $("#brv").textContent=st.brightness+"%";
   for(const k of ["dnd","auto_night"]) $("#"+k).checked=st[k];
   for(const k of ["night_from","night_to"]){const s=$("#"+k);if(!s.options.length)for(let i=0;i<24;i++)s.add(new Option(h2(i)+":00",i));s.value=st[k];}
   for(const k of ["focus","sbreak","lbreak"]) if(document.activeElement!==$("#"+k)) $("#"+k).value=st[k];
@@ -246,7 +239,6 @@ function render(){
   // data
   const done=S.todos.filter(t=>t.done).length;$("#tdc").textContent=done+" з "+S.todos.length;
   $("#todos").innerHTML=S.todos.map(t=>`<div class="item ${t.done?"done":""}"><input type="checkbox" class="cb" data-tg="${t.id}" ${t.done?"checked":""}><span class="grow">${esc(t.title)}</span><small>${esc(t.time||"")}</small><button class="x" data-del="${t.id}">✕</button></div>`).join("")||'<small>Поки порожньо</small>';
-  $("#alarms").innerHTML=S.alarms.map(a=>`<div class="item"><b style="font-size:20px">${h2(a.h)}:${h2(a.m)}</b><span class="grow muted">${daysText(a.days)}</span><input type="checkbox" class="tg" data-al="${a.id}" ${a.on?"checked":""}><button class="x" data-aldel="${a.id}">✕</button></div>`).join("")||'<small>Немає будильників</small>';
   if(document.activeElement!==$("#ics")) $("#ics").value=st.ics||"";
   $("#icsok").textContent=st.ics?(sys.cal_ok?"✓ подій: "+sys.cal_events:"не вдалось завантажити"):"";
   $("#citycur").textContent=st.city||"";
@@ -278,7 +270,6 @@ function render(){
   $("#sysinfo").textContent=`IP ${sys.ip} · SD ${sys.sd?"є":"немає"} · вільна пам'ять ${Math.round(sys.heap/1024)} КБ (мін. ${Math.round(sys.min_heap/1024)})`;
 }
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" млн":n>=1e3?Math.round(n/1e3)+" тис.":String(n);
-function daysText(d){if(!d)return"один раз";if(d===127)return"щодня";if(d===31)return"будні";if(d===96)return"вихідні";return DAYS.filter((_,i)=>(d>>i)&1).join(" ");}
 
 // ---------- carousel editor (pointer drag, works on phones)
 let car=[];
@@ -312,20 +303,14 @@ $("#carousel").addEventListener("change",e=>{const i=e.target.dataset.car;if(i==
 
 // ---------- device
 $("#brightness").oninput=e=>{$("#brv").textContent=e.target.value+"%";setLater({brightness:+e.target.value});};
-$("#volume").oninput=e=>{$("#vov").textContent=e.target.value+"%";setLater({volume:+e.target.value});};
 for(const k of ["dnd","auto_night"]) $("#"+k).onchange=e=>set({[k]:e.target.checked});
 for(const k of ["night_from","night_to"]) $("#"+k).onchange=e=>set({[k]:+e.target.value});
 for(const k of ["focus","sbreak","lbreak"]) $("#"+k).onchange=e=>set({[k]:Math.max(1,+e.target.value)});
 
-// ---------- todos & alarms
+// ---------- todos
 $("#tdadd").onclick=async()=>{const t=$("#tdnew").value.trim();if(!t)return;await api("/api/todo",{op:"add",title:t,time:$("#tdtime").value});$("#tdnew").value="";$("#tdtime").value="";load();};
 $("#tdnew").onkeydown=e=>{if(e.key==="Enter")$("#tdadd").click();};
 $("#todos").onclick=async e=>{const d=e.target.dataset;if(d.tg)await api("/api/todo",{op:"toggle",id:+d.tg});else if(d.del)await api("/api/todo",{op:"del",id:+d.del});else return;load();};
-$("#aladd").onclick=async()=>{const t=prompt("Час будильника (ГГ:ХХ)","07:30");if(!t)return;const m=t.match(/^(\d{1,2}):(\d{2})$/);if(!m)return toast("Формат ГГ:ХХ");
-  const d=prompt("Дні: будні / щодня / вихідні / один раз","будні")||"будні";const days={"будні":31,"щодня":127,"вихідні":96,"один раз":0}[d.trim()]??31;
-  await api("/api/alarm",{op:"add",h:+m[1],m:+m[2],days});load();};
-$("#alarms").onclick=async e=>{const d=e.target.dataset;if(d.aldel){await api("/api/alarm",{op:"del",id:+d.aldel});load();}};
-$("#alarms").onchange=async e=>{const d=e.target.dataset;if(d.al){await api("/api/alarm",{op:"set",id:+d.al,on:e.target.checked});load();}};
 
 // ---------- calendar & city
 $("#icssave").onclick=()=>set({ics:$("#ics").value.trim()}).then(load);

@@ -1,4 +1,4 @@
-// Small pure-logic pieces: pomodoro, limits pace, seasons/holidays, alarms, night.
+// Small pure-logic pieces: pomodoro, limits pace, seasons/holidays, night.
 #pragma once
 #include <stdint.h>
 #include <string>
@@ -50,11 +50,6 @@ int effective_outfit(const Pet &p, Season s, const Weather *w);
 void easter_date(int year, int &mon, int &day);
 // Midnight of January 1st (local) => salute window [start, start+60s).
 bool is_new_year_moment(const DateTime &local);
-
-// ---------------------------------------------------------------- alarms (D-29)
-// Next ring time (UTC) for an alarm after `now`, or 0 if disabled.
-int64_t alarm_next(const Alarm &a, int64_t now, const TzRule &tz);
-std::string alarm_days_text(uint8_t days);
 
 // ---------------------------------------------------------------- night mode
 bool is_night_by_schedule(const DateTime &local, const Settings &s);

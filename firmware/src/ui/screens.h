@@ -18,7 +18,6 @@ std::unique_ptr<Screen> make_games(clawd::App &a);
 std::unique_ptr<Screen> make_oracle(clawd::App &a);
 std::unique_ptr<Screen> make_photo(clawd::App &a);
 std::unique_ptr<Screen> make_music(clawd::App &a);
-std::unique_ptr<Screen> make_alarm(clawd::App &a);
 std::unique_ptr<Screen> make_pcmon(clawd::App &a);
 std::unique_ptr<Screen> make_settings(clawd::App &a);
 
