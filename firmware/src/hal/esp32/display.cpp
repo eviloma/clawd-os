@@ -10,7 +10,11 @@ LV_FONT_DECLARE(clawd_f14)
 namespace {
 
 class LGFX : public lgfx::LGFX_Device {
+#ifdef CLAWD_PANEL_ST7789
+    lgfx::Panel_ST7789 panel_;  // CYD "2USB" revision (ESP32-2432S028R with ST7789)
+#else
     lgfx::Panel_ILI9341 panel_;
+#endif
     lgfx::Bus_SPI bus_;
     lgfx::Light_PWM light_;
     lgfx::Touch_XPT2046 touch_;
@@ -46,7 +50,7 @@ public:
             cfg.dummy_read_pixel = 8;
             cfg.dummy_read_bits = 1;
             cfg.readable = true;
-#ifdef CLAWD_PANEL_INVERT
+#if defined(CLAWD_PANEL_INVERT) || defined(CLAWD_PANEL_ST7789)
             cfg.invert = true;  // some CYD revisions (ST7789 / "2USB") need this
 #else
             cfg.invert = false;

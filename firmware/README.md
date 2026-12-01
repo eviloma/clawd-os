@@ -40,7 +40,7 @@ pio run -e cyd -t upload       # прошити по USB
 pio device monitor             # лог (рядки з "#" — службові, JSON — протокол моста)
 ```
 
-Якщо кольори інвертовані (деякі ревізії CYD): додати `-DCLAWD_PANEL_INVERT` у `build_flags` середовища `cyd`.
+Ревізії плати: на звичайній (ILI9341, один micro-USB) — `-e cyd`; на «2USB» (micro-USB + USB-C, контролер ST7789) — `-e cyd2usb`. Якщо на `cyd` кольори інвертовані — додати `-DCLAWD_PANEL_INVERT` у `build_flags`.
 
 ## Симулятор і тести
 
