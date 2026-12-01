@@ -1,0 +1,11 @@
+{
+  "name": "clawd-web-tests",
+  "private": true,
+  "description": "Tests for the clawd.local web app (firmware/web/index.html) in jsdom",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "jsdom": "25.0.1"
+  }
+}

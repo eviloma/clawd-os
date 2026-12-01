@@ -6,6 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "== web app → firmware/src/net/web_index.h"
 node tools/web/build.mjs
+[ -d tools/web/node_modules ] || (cd tools/web && npm install --no-audit --no-fund >/dev/null)
+node tools/web/test.mjs
 cd firmware
 echo "== unit tests (core)"
 pio test -e test
