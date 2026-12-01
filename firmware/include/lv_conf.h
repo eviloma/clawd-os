@@ -8,11 +8,17 @@
 
 /* ---- Colour & memory ---- */
 #define LV_COLOR_DEPTH 16
+#ifdef CLAWD_SIM
+/* Fixed pool in the simulator so it catches out-of-memory early. */
 #define LV_USE_STDLIB_MALLOC LV_STDLIB_BUILTIN
+#define LV_MEM_SIZE (72U * 1024U)
+#else
+/* On the device LVGL allocates from the ESP32 heap: a 72 KB static pool does
+ * not fit into DRAM .bss next to Wi-Fi. */
+#define LV_USE_STDLIB_MALLOC LV_STDLIB_CLIB
+#endif
 #define LV_USE_STDLIB_STRING LV_STDLIB_BUILTIN
 #define LV_USE_STDLIB_SPRINTF LV_STDLIB_BUILTIN
-/* Same pool size on the PC so the simulator catches out-of-memory early. */
-#define LV_MEM_SIZE (72U * 1024U)
 #define LV_MEM_POOL_EXPAND_SIZE 0
 
 /* ---- HAL ---- */

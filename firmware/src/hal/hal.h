@@ -25,6 +25,9 @@ std::string read_letter();
 std::string wifi_ssid();
 std::string ip_address();
 std::string ap_ssid();                     // "Clawd-setup"
+std::string setup_url();                   // http://clawd.local/?k=<web key> (QR in settings)
+// Short melody: pairs of (frequency Hz, duration ms); 0 Hz = pause.
+void melody(const uint16_t *pairs, int n_pairs);
 uint8_t light_level();                     // 0..100 from LDR (100 = bright)
 
 }  // namespace hal

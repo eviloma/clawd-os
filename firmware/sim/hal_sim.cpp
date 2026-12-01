@@ -27,6 +27,10 @@ std::string read_letter() { return sim::hal_log.letter; }
 std::string wifi_ssid() { return "HomeNet"; }
 std::string ip_address() { return "192.168.1.42"; }
 std::string ap_ssid() { return "Clawd-setup"; }
+std::string setup_url() { return "http://clawd.local/?k=demo1234"; }
+void melody(const uint16_t *pairs, int n) {
+    for (int i = 0; i < n; i++) sim::hal_log.beeps.push_back(pairs[i * 2]);
+}
 uint8_t light_level() { return sim::hal_log.light; }
 
 }  // namespace hal
