@@ -73,6 +73,15 @@ lv_obj_t *pix_icon(lv_obj_t *parent, int x, int y, const uint8_t rows[8], int px
 // container holding the object that fired the event.
 void defer(std::function<void()> fn);
 
+// Whether `text` fits in `width` px on one line.
+bool fits(const lv_font_t *font, const char *text, int width);
+// Marks a label that shows text typed by a person (to-do titles, events…):
+// cutting it with "…" is expected; the simulator's UI lint flags any other cut.
+inline lv_obj_t *user_text(lv_obj_t *label) {
+    lv_obj_add_flag(label, LV_OBJ_FLAG_USER_1);
+    return label;
+}
+
 void init_theme();
 
 }  // namespace ui

@@ -66,14 +66,14 @@ void bubble_set(lv_obj_t *bubble, const std::string &text) {
 }
 
 lv_obj_t *need_meter(lv_obj_t *p, int x, int y, const char *name, int v, uint32_t color) {
-    lv_obj_t *w = panel(p, x, y, 76, 30);
+    // name on top; the bar and the percentage share the second line
+    lv_obj_t *w = panel(p, x, y, 74, 32);
     label(w, name, F12, col::muted, 0, 0);
     char b[8];
     snprintf(b, sizeof b, "%d%%", v);
-    lv_obj_t *pl = label(w, b, F12, v < 25 ? col::red : col::ink, 0, 0);
-    lv_obj_align(pl, LV_ALIGN_TOP_RIGHT, 0, 0);
-    lv_obj_t *br = bar(w, 0, 18, 76, 6, col::card2, color);
+    lv_obj_t *br = bar(w, 0, 19, 38, 6, col::card2, color);
     bar_set(br, v * 10, v < 25 ? col::red : color);
+    label_box(w, b, F12, v < 25 ? col::red : col::ink, 40, 14, 34, LV_TEXT_ALIGN_RIGHT);
     return w;
 }
 

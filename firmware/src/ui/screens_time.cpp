@@ -46,9 +46,13 @@ public:
             set_text(temp_, b);
             set_text(desc_, weather_text(w.code));
             if (w.next_hour >= 0) {
-                snprintf(b, sizeof b, "далі: %s, %.0f° о %02d:00", lower_first(weather_text(w.next_code)).c_str(),
-                         w.next_temp, w.next_hour);
-                set_text(next_, utf8_ellipsize(b, 32));
+                // longest form that fits: "далі: дощ, 3° о 18:00" → "о 18:00: дощ" → "о 18:00: 3°"
+                std::string desc = lower_first(weather_text(w.next_code));
+                char t2[64], t3[32];
+                snprintf(b, sizeof b, "далі: %s, %.0f° о %02d:00", desc.c_str(), w.next_temp, w.next_hour);
+                snprintf(t2, sizeof t2, "о %02d:00: %s", w.next_hour, desc.c_str());
+                snprintf(t3, sizeof t3, "о %02d:00: %.0f°", w.next_hour, w.next_temp);
+                set_text(next_, fits(F12, b, 158) ? b : fits(F12, t2, 158) ? t2 : t3);
             }
             if (app.now - w.at > 3 * 3600) set_text(next_, "станом на " + hhmm(to_local(w.at, app.settings.tz)));
         } else {
@@ -248,10 +252,10 @@ public:
                 lv_obj_set_style_border_color(card, c(col::yellow), 0);
             }
             label(card, "Наступна подія", F12, col::muted, 12, 8);
-            label_box(card, utf8_ellipsize(next->title, 28).c_str(), F16, col::ink, 12, 24, 200);
+            user_text(label_box(card, utf8_ellipsize(next->title, 28).c_str(), F16, col::ink, 12, 24, 200));
             std::string where = hhmm(to_local(next->start, app.settings.tz)) + "–" + hhmm(to_local(next->end, app.settings.tz));
             if (!next->location.empty()) where += " · " + utf8_ellipsize(next->location, 14);
-            label_box(card, where.c_str(), F12, col::muted, 12, 48, 200);
+            user_text(label_box(card, where.c_str(), F12, col::muted, 12, 48, 200));
             std::string cd;
             if (in <= 0) cd = "зараз";
             else if (in < 3600) cd = std::to_string((in + 59) / 60) + " хв";
@@ -276,7 +280,7 @@ public:
                 std::string t = e->all_day ? std::string("весь день") : hhmm(to_local(e->start, app.settings.tz));
                 lv_obj_t *row = box(content_, 10, y, 300, 26, col::card, 10);
                 label(row, t.c_str(), F12, col::accent, 10, 5);
-                label_box(row, utf8_ellipsize(e->title, 30).c_str(), F12, col::ink, 80, 5, 210);
+                user_text(label_box(row, utf8_ellipsize(e->title, 30).c_str(), F12, col::ink, 80, 5, 210));
                 y += 30;
             }
         };
@@ -321,10 +325,10 @@ public:
         lv_obj_clean(content_);
         label(content_, "Будильник", F20, col::ink, 12, 2);
         int64_t na = app.next_alarm();
-        std::string sub = na ? "Наступний " + std::string(kWeekdayShort[to_local(na, app.settings.tz).wday]) + " о " +
+        std::string sub = na ? std::string(kWeekdayShort[to_local(na, app.settings.tz).wday]) + " " +
                                    hhmm(to_local(na, app.settings.tz)) + " · " + in_duration(na - app.now)
                              : "Усі вимкнено";
-        label_box(content_, sub.c_str(), F12, col::muted, 12, 30, 230);
+        label_box(content_, sub.c_str(), F12, col::muted, 12, 30, 248);
         if (app.alarms.size() < 6)
             button(content_, "+", 266, 2, 42, 34, col::clawd, col::bg, add_cb, this, F20);
         lv_obj_t *list = panel(content_, 0, 50, W, 136);
@@ -347,7 +351,7 @@ public:
             label(row, hhmm(a.hour, a.min).c_str(), F30, a.enabled ? col::ink : col::card2, 12, 6);
             std::string d = alarm_days_text(a.days);
             if (!a.label.empty() && a.label != d && lower_first(a.label) != d) d = a.label + " · " + d;
-            label_box(row, d.c_str(), F12, a.enabled ? col::muted : col::card2, 104, 17, 120);
+            user_text(label_box(row, d.c_str(), F12, a.enabled ? col::muted : col::card2, 104, 17, 120));
             lv_obj_t *sw = lv_switch_create(row);
             lv_obj_set_pos(sw, 238, 12);
             lv_obj_set_size(sw, 50, 26);

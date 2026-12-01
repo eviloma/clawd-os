@@ -88,7 +88,7 @@ public:
             lv_obj_set_user_data(row, (void *)(intptr_t)t.id);
             lv_obj_add_event_cb(row, toggle_cb, LV_EVENT_CLICKED, this);
             checkbox(row, 7, 6, t.done ? 1 : 0);
-            lv_obj_t *l = label_box(row, t.title.c_str(), F14, t.done ? col::muted : col::ink, 38, 8, t.time.empty() ? 250 : 200);
+            lv_obj_t *l = user_text(label_box(row, t.title.c_str(), F14, t.done ? col::muted : col::ink, 38, 8, t.time.empty() ? 250 : 200));
             if (t.done) lv_obj_set_style_text_decor(l, LV_TEXT_DECOR_STRIKETHROUGH, 0);
             if (!t.time.empty()) label_box(row, t.time.c_str(), F12, col::accent, 236, 10, 56, LV_TEXT_ALIGN_RIGHT);
         }
@@ -112,7 +112,7 @@ public:
                 lv_obj_set_style_outline_color(row, c(col::clawd), 0);
             }
             checkbox(row, 6, 4, done ? 1 : run ? 2 : 0);
-            lv_obj_t *l = label_box(row, t.title.c_str(), F12, done ? col::muted : col::ink, 36, 7, run ? 200 : 250);
+            lv_obj_t *l = user_text(label_box(row, t.title.c_str(), F12, done ? col::muted : col::ink, 36, 7, run ? 200 : 250));
             if (done) lv_obj_set_style_text_decor(l, LV_TEXT_DECOR_STRIKETHROUGH, 0);
             if (run) label_box(row, "зараз", F12, col::clawd, 236, 7, 54, LV_TEXT_ALIGN_RIGHT);
         }
@@ -173,7 +173,8 @@ public:
         uint32_t lo = xp_for_level(lvl), hi = xp_for_level(lvl + 1);
         lv_obj_t *xb = bar(content_, 72, 42, 236, 8, col::card2, col::accent);
         bar_set(xb, (int)((app.pet.xp - lo) * 1000 / (hi - lo)), col::accent);
-        snprintf(b, sizeof b, "%u / %u XP", (unsigned)app.pet.xp, (unsigned)hi);
+        if (app.pet.xp >= hi) snprintf(b, sizeof b, "макс. рівень");
+        else snprintf(b, sizeof b, "%s / %s XP", big_number(app.pet.xp).c_str(), big_number(hi).c_str());
         label_box(content_, b, F12, col::muted, 200, 22, 108, LV_TEXT_ALIGN_RIGHT);
 
         struct {
@@ -184,12 +185,13 @@ public:
             {"серія", std::to_string(app.stats.streak) + " " + plural(app.stats.streak, "день", "дні", "днів"), col::clawd},
             {"сесій", std::to_string(app.stats.sessions_total), col::ink},
             {"токени", big_number(app.stats.tokens_total), col::ink},
-            {"сьогодні", "+" + std::to_string(app.stats.today.xp) + " XP", col::green},
+            {"сьогодні", "+" + big_number(app.stats.today.xp) + " XP", col::green},
         };
         for (int i = 0; i < 4; i++) {
             lv_obj_t *cd = box(content_, 10 + i * 76, 60, 70, 44, col::card, 12);
             label(cd, cards[i].k, F12, col::muted, 8, 4);
-            label_box(cd, cards[i].v.c_str(), F14, cards[i].col, 8, 21, 58);
+            // values that do not fit in F14 drop to F12
+            label_box(cd, cards[i].v.c_str(), fits(F14, cards[i].v.c_str(), 58) ? F14 : F12, cards[i].col, 8, 21, 58);
         }
         label(content_, "Досягнення", F12, col::muted, 12, 110);
         int got = 0;
@@ -200,11 +202,12 @@ public:
         for (auto &bd : badge_catalogue()) {
             bool on = (app.pet.badges >> bd.id) & 1u;
             static const uint32_t cs[] = {col::clawd, col::accent, col::green, col::yellow, col::blue, col::pink, col::teal, col::peach};
-            lv_obj_t *t = box(content_, 12 + (i % 8) * 34, 126 + (i / 8) * 31, 28, 27, on ? cs[i % 8] : col::card, 9);
+            lv_obj_t *t = box(content_, 12 + (i % 8) * 34, 126 + (i / 8) * 31, 28, 28, on ? cs[i % 8] : col::card, 9);
             lv_obj_t *l = label(t, badge_symbol(bd.id), &lv_font_montserrat_14, on ? col::bg : col::card2);
             lv_obj_center(l);
             lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_user_data(t, (void *)(intptr_t)bd.id);
+            lv_obj_set_ext_click_area(t, 4);
             lv_obj_add_event_cb(t, badge_cb, LV_EVENT_CLICKED, this);
             i++;
         }
@@ -234,7 +237,7 @@ public:
 
     void build(lv_obj_t *r) override {
         root = r;
-        top_ = panel(root, 0, 0, W, 30);
+        top_ = panel(root, 0, 0, W, 34);
         scene_ = panel(root, 0, 30, W, 140);
         actions_ = panel(root, 0, 170, W, 34);
         static const char *const names[] = {"Годувати", "Гратися", "Спати", "Речі"};
@@ -255,10 +258,12 @@ public:
         if (key == key_) return;
         key_ = key;
         lv_obj_clean(top_);
-        need_meter(top_, 8, 4, "Ситість", (int)app.pet.food, col::peach);
-        need_meter(top_, 88, 4, "Настрій", (int)app.pet.mood, col::pink);
-        need_meter(top_, 168, 4, "Енергія", (int)app.pet.energy, col::teal);
-        cookie_pill(top_, 256, 4, app.pet.cookies);
+        need_meter(top_, 8, 2, "Ситість", (int)app.pet.food, col::peach);
+        need_meter(top_, 86, 2, "Настрій", (int)app.pet.mood, col::pink);
+        need_meter(top_, 164, 2, "Енергія", (int)app.pet.energy, col::teal);
+        lv_obj_t *pill = cookie_pill(top_, 0, 4, app.pet.cookies);
+        lv_obj_update_layout(pill);
+        lv_obj_set_x(pill, W - 6 - lv_obj_get_width(pill));
         cv_.reset();
         lv_obj_clean(scene_);
         RoomOpts o;

@@ -26,6 +26,7 @@ public:
     enum class Mode { Menu, Bugs, Jumper, Memory, Over };
 
     bool swipe_ok() const override { return mode_ == Mode::Menu; }
+    bool chrome() const override { return mode_ == Mode::Menu || mode_ == Mode::Over; }
     bool status_bar() const override { return mode_ == Mode::Menu; }
 
     void build(lv_obj_t *r) override {
@@ -45,6 +46,7 @@ public:
     // ---------------------------------------------------------- menu
     void menu() {
         mode_ = Mode::Menu;
+        app.touch();  // the shell re-reads chrome()
         clear();
         RoomOpts o;
         o.floor_y = 150;
@@ -112,6 +114,7 @@ public:
     };
     void start_bugs() {
         mode_ = Mode::Bugs;
+        app.touch();  // the shell re-reads chrome()
         clear();
         hud("Лови баги");
         // the laptop screen with some "code" on it — the bugs crawl in it
@@ -227,6 +230,7 @@ public:
     };
     void start_jumper() {
         mode_ = Mode::Jumper;
+        app.touch();  // the shell re-reads chrome()
         clear();
         // corridor
         box(root, 0, 160, W, 80, col::floor);
@@ -321,6 +325,7 @@ public:
     };
     void start_memory() {
         mode_ = Mode::Memory;
+        app.touch();  // the shell re-reads chrome()
         clear();
         box(root, 0, 0, W, H, col::floor);
         box(root, 14, 24, 292, 178, 0x7c5c9c, 18, LV_OPA_50);  // rug
@@ -435,6 +440,7 @@ public:
         app.game_over(cookies, bugs);
         int got = (int)app.pet.cookies - before;
         mode_ = Mode::Over;
+        app.touch();  // the shell re-reads chrome()
         lv_obj_remove_event_cb(root, jump_cb);
         clear();
         cv_.reset(new ClawdView(root, 98, 30, 100));
@@ -592,7 +598,7 @@ public:
                 char b[8];
                 snprintf(b, sizeof b, "D%d", kinds[i]);
                 bool on = kinds[i] == sides_;
-                lv_obj_t *bt = button(root, b, 12 + i * 37, 152, 33, 26, on ? col::accent : col::card,
+                lv_obj_t *bt = button(root, b, 12 + i * 37, 150, 33, 30, on ? col::accent : col::card,
                                       on ? col::bg : col::ink, die_cb, this, F12);
                 lv_obj_set_user_data(bt, (void *)(intptr_t)kinds[i]);
             }
@@ -812,9 +818,9 @@ public:
         card_ = box(root, 10, 24, 300, 60, col::card, 16);
         cover_ = box(card_, 8, 8, 44, 44, col::accent, 10);
         lv_obj_center(label(cover_, LV_SYMBOL_AUDIO, &lv_font_montserrat_20, col::bg));
-        title_ = label_box(card_, "", F14, col::ink, 62, 6, 228);
-        artist_ = label_box(card_, "", F12, col::muted, 62, 26, 160);
-        time_ = label_box(card_, "", F12, col::muted, 220, 26, 70, LV_TEXT_ALIGN_RIGHT);
+        title_ = user_text(label_box(card_, "", F14, col::ink, 62, 6, 228));
+        artist_ = user_text(label_box(card_, "", F12, col::muted, 62, 26, 140));
+        time_ = label_box(card_, "", F12, col::muted, 196, 26, 94, LV_TEXT_ALIGN_RIGHT);
         prog_ = bar(card_, 62, 46, 228, 4, col::card2, col::accent);
         scene_ = panel(root, 0, 86, W, 90);
         int y = 176, w = 56;
@@ -834,9 +840,19 @@ public:
         set_text(title_, none ? "Нічого не грає" : utf8_ellipsize(m.title, 28));
         set_text(artist_, none ? (app.sys.bridge ? "увімкни музику на ПК" : "ПК не на зв'язку") : utf8_ellipsize(m.artist, 22));
         char b[24];
-        if (!none && m.dur) snprintf(b, sizeof b, "%d:%02d / %d:%02d", pos / 60, pos % 60, m.dur / 60, m.dur % 60);
+        auto mmss = [](int s) {
+            char t[16];
+            if (s >= 3600) snprintf(t, sizeof t, "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
+            else snprintf(t, sizeof t, "%d:%02d", s / 60, s % 60);
+            return std::string(t);
+        };
+        if (!none && m.dur) snprintf(b, sizeof b, "%s / %s", mmss(pos).c_str(), mmss(m.dur).c_str());
         else b[0] = 0;
         set_text(time_, b);
+        // the artist gets what the time leaves on that line
+        lv_point_t tsz;
+        lv_text_get_size(&tsz, b, F12, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+        lv_obj_set_width(artist_, 228 - tsz.x - 10);
         bar_set(prog_, m.dur ? pos * 1000 / m.dur : 0, col::accent);
         set_text(lv_obj_get_child(play_, 0), m.state == MediaState::Playing ? LV_SYMBOL_PAUSE : LV_SYMBOL_PLAY);
         int st = none ? 0 : m.state == MediaState::Playing ? 2 : 1;
@@ -984,7 +1000,7 @@ public:
         } else if (load_ == 1) {
             cv_->set_emotion(Emotion::Tired);  // dozing
             cv_->set_pose(Pose::Sit);
-            label_box(scene_, utf8_ellipsize(app.pc.top, 20).c_str(), F12, col::muted, 4, 10, 160);
+            user_text(label_box(scene_, utf8_ellipsize(app.pc.top, 20).c_str(), F12, col::muted, 4, 10, 160));
         } else {
             cv_->set_emotion(load_ == 3 ? Emotion::Worried : Emotion::Surprised);
             cv_->set_pose(Pose::Wave);  // fanning

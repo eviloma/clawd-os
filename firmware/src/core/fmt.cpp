@@ -63,7 +63,12 @@ std::string date_long(const DateTime &dt) {
 
 std::string big_number(uint64_t n) {
     char b[32];
-    if (n >= 1000000ULL) {
+    if (n >= 1000000000ULL) {
+        unsigned long whole = (unsigned long)(n / 1000000000ULL);
+        unsigned long frac = (unsigned long)((n % 1000000000ULL) / 100000000ULL);
+        if (whole >= 100 || frac == 0) snprintf(b, sizeof b, "%lu млрд", whole);
+        else snprintf(b, sizeof b, "%lu,%lu млрд", whole, frac);
+    } else if (n >= 1000000ULL) {
         unsigned long whole = (unsigned long)(n / 1000000ULL);
         unsigned long frac = (unsigned long)((n % 1000000ULL) / 100000ULL);
         if (whole >= 100 || frac == 0) snprintf(b, sizeof b, "%lu млн", whole);

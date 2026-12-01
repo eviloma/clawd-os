@@ -63,6 +63,7 @@ static void test_plural_and_duration() {
     TEST_ASSERT_EQUAL_STRING("зараз", in_duration(10).c_str());
     TEST_ASSERT_EQUAL_STRING("12 345", big_number(12345).c_str());
     TEST_ASSERT_EQUAL_STRING("1,2 млн", big_number(1234567).c_str());
+    TEST_ASSERT_EQUAL_STRING("9,8 млрд", big_number(9876543210ULL).c_str());
     TEST_ASSERT_EQUAL_STRING("вівторок, 1 грудня", date_long(utc_to_dt(T0)).c_str());
     TEST_ASSERT_EQUAL_STRING("Прив…", utf8_ellipsize("Привіт", 5).c_str());
     TEST_ASSERT_EQUAL_STRING("Привіт", utf8_ellipsize("Привіт", 6).c_str());

@@ -55,6 +55,9 @@
 #define LV_LOG_PRINTF 1
 #define LV_USE_ASSERT_MALLOC 1
 #define LV_USE_ASSERT_OBJ 1
+/* fail loudly instead of the default endless loop (out of memory etc.) */
+#define LV_ASSERT_HANDLER_INCLUDE <stdlib.h>
+#define LV_ASSERT_HANDLER abort();
 #else
 #define LV_USE_LOG 0
 #define LV_USE_ASSERT_MALLOC 1

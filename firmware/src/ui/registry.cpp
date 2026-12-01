@@ -151,10 +151,10 @@ public:
             hints_[i] = h;
         }
         // scroll track + arrows (resistive touch friendly)
-        track_ = box(root, 302, 70, 4, 114, col::card, 2);
-        thumb_ = box(track_, 0, 0, 4, 40, col::clawd, 2);
-        button(root, LV_SYMBOL_UP, 292, 48, 24, 20, col::card, col::ink, up_cb, this, &lv_font_montserrat_14);
-        button(root, LV_SYMBOL_DOWN, 292, 186, 24, 20, col::card, col::ink, down_cb, this, &lv_font_montserrat_14);
+        track_ = box(root, 302, 80, 4, 94, col::card, 2);
+        thumb_ = box(track_, 0, 0, 4, 30, col::clawd, 2);
+        button(root, LV_SYMBOL_UP, 288, 46, 30, 28, col::card, col::ink, up_cb, this, &lv_font_montserrat_14);
+        button(root, LV_SYMBOL_DOWN, 288, 178, 30, 28, col::card, col::ink, down_cb, this, &lv_font_montserrat_14);
     }
 
     void update() override {
@@ -165,7 +165,7 @@ public:
     void sync_thumb() {
         int y = lv_obj_get_scroll_y(list_);
         int total = lv_obj_get_scroll_bottom(list_) + y;
-        int pos = total > 0 ? y * (114 - 40) / total : 0;
+        int pos = total > 0 ? y * (94 - 30) / total : 0;
         lv_obj_set_y(thumb_, pos);
     }
 

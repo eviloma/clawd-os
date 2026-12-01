@@ -160,7 +160,7 @@ void prop_sofa(lv_obj_t *p, int x, int y, int w) {
 static void furniture(lv_obj_t *p, const App &app, const RoomOpts &o) {
     uint32_t items = app.pet.room_items;
     auto has = [&](int id) { return (items >> id) & 1u; };
-    if (has(17)) box(p, 90, o.floor_y + 28, 140, 16, 0x7c5c9c, 8, LV_OPA_70);  // rug
+    if (has(17)) box(p, 70, o.floor_y + 2, 170, 14, 0x7c5c9c, 7, LV_OPA_70);  // rug under Clawd
     if (has(18)) {  // poster
         lv_obj_t *ps = box(p, 150, 30, 30, 38, col::card, 3);
         box(ps, 4, 4, 22, 16, col::accent, 2);

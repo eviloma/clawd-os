@@ -27,6 +27,8 @@ public:
     virtual bool wants_media() const { return false; }
     virtual bool swipe_ok() const { return true; }       // games capture taps
     virtual bool status_bar() const { return true; }
+    // false while the screen draws its own buttons in the corners (games in play)
+    virtual bool chrome() const { return true; }
     virtual uint32_t status_color() const { return 0xa6adc8; }
 
     clawd::App &app;

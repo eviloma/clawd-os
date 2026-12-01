@@ -100,6 +100,13 @@ void Shell::restart() {
 
 void Shell::show(std::unique_ptr<Screen> s, int dir) {
     if (animating_) finish_anim();
+    // Without a slide the old screen goes first: two big screens at once can
+    // exhaust LVGL memory (found by the stress pass: 30 to-dos + the app list).
+    if (dir == 0 && cur_) {
+        lv_obj_t *r = cur_->root;
+        cur_.reset();
+        lv_obj_delete(r);
+    }
     s->shell = this;
     lv_obj_t *root = panel(stage_, dir * W, 0, W, H);
     lv_obj_set_style_bg_color(root, c(col::bg), 0);
@@ -321,7 +328,11 @@ void Shell::update_chrome() {
 
     // dots / buttons
     bool car = mode_ == Mode::Carousel;
-    if (car) {
+    if (cur_ && !cur_->chrome()) {
+        lv_obj_add_flag(dots_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(list_btn_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(close_btn_, LV_OBJ_FLAG_HIDDEN);
+    } else if (car) {
         lv_obj_remove_flag(dots_, LV_OBJ_FLAG_HIDDEN);
         auto &cs = app.settings.carousel;
         if ((int)lv_obj_get_child_count(dots_) != (int)cs.size()) {
@@ -398,7 +409,7 @@ static void build_alarm(lv_obj_t *ov, App &a) {
     const char *lbl = "Підйом!";
     for (auto &al : a.alarms)
         if (al.id == a.ringing_alarm && !al.label.empty()) lbl = al.label.c_str();
-    label_box(ov, lbl, F16, col::yellow, 150, 82, 160, LV_TEXT_ALIGN_CENTER);
+    user_text(label_box(ov, lbl, F16, col::yellow, 150, 82, 160, LV_TEXT_ALIGN_CENTER));
     Overlays::clawd.reset(new ClawdView(ov, 18, 60, 85));
     Overlays::clawd->set_emotion(Emotion::Happy);
     Overlays::clawd->set_pose(Pose::Jump);
@@ -447,7 +458,9 @@ static void build_reminder(lv_obj_t *ov, App &a) {
     lv_obj_set_style_border_width(card, 3, 0);
     lv_obj_set_style_border_color(card, c(col::yellow), 0);
     label(card, "Пора!", F20, col::yellow, 16, 12);
-    label_box(card, utf8_ellipsize(e->title, 40).c_str(), F16, col::ink, 16, 44, 180, LV_TEXT_ALIGN_LEFT, true);
+    lv_obj_t *tl = label_box(card, e->title.c_str(), F16, col::ink, 16, 44, 180, LV_TEXT_ALIGN_LEFT, true);
+    lv_obj_set_height(tl, 2 * lv_font_get_line_height(F16));  // two lines at most, then "…"
+    lv_label_set_long_mode(tl, LV_LABEL_LONG_DOT);
     DateTime st = to_local(e->start, a.settings.tz);
     std::string when = hhmm(st) + " · " + in_duration(e->start - a.now);
     if (!e->location.empty()) when += " · " + utf8_ellipsize(e->location, 16);
@@ -515,8 +528,9 @@ static void build_update(lv_obj_t *ov, App &a) {
     label(card, "Є оновлення!", F20, col::accent, 16, 12);
     std::string v = "Версія " + a.sys.update_fw + " (зараз " + a.sys.fw + ")";
     label_box(card, v.c_str(), F12, col::muted, 16, 42, 250);
-    label_box(card, utf8_ellipsize(a.sys.update_notes, 80).c_str(), F12, col::ink, 16, 62, 170, LV_TEXT_ALIGN_LEFT,
-              true);
+    lv_obj_t *notes = label_box(card, a.sys.update_notes.c_str(), F12, col::ink, 16, 62, 170, LV_TEXT_ALIGN_LEFT, true);
+    lv_obj_set_height(notes, 3 * lv_font_get_line_height(F12));  // three lines, then "…" (buttons below)
+    lv_label_set_long_mode(notes, LV_LABEL_LONG_DOT);
     Overlays::clawd.reset(new ClawdView(card, 196, 36, 60));
     Overlays::clawd->set_emotion(Emotion::Happy);
     button(card, "Оновити", 16, 110, 120, 36, col::accent, col::bg, Overlays::update_yes_cb, nullptr, F14);
@@ -584,7 +598,8 @@ void Shell::update_night(uint32_t now_ms) {
         label_box(night_, "", F54, col::card2, 0, 50, W, LV_TEXT_ALIGN_CENTER);
         label_box(night_, "", F12, col::card2, 0, 112, W, LV_TEXT_ALIGN_CENTER);
         // tiny sleeping Clawd
-        lv_obj_t *z = panel(night_, 130, 150, 70, 60);
+        lv_obj_t *z = panel(night_, 130, 150, 90, 70);
+        lv_obj_add_flag(z, LV_OBJ_FLAG_OVERFLOW_VISIBLE);  // "z Z" sticks out of Clawd
         ClawdView *cv = new ClawdView(z, 0, 0, 50);
         cv->set_emotion(Emotion::Sleep);
         cv->set_pose(Pose::Sit);

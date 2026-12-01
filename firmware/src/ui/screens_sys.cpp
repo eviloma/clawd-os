@@ -42,7 +42,7 @@ lv_obj_t *slider(lv_obj_t *p, int x, int y, int w, int v, lv_event_cb_t cb, void
     lv_obj_set_style_bg_opa(s, LV_OPA_COVER, LV_PART_KNOB);
     lv_obj_set_style_radius(s, LV_RADIUS_CIRCLE, LV_PART_KNOB);
     lv_obj_set_style_pad_all(s, 6, LV_PART_KNOB);
-    lv_obj_set_ext_click_area(s, 12);
+    lv_obj_set_ext_click_area(s, 14);
     lv_obj_add_event_cb(s, cb, LV_EVENT_VALUE_CHANGED, user);
     lv_obj_add_event_cb(s, cb, LV_EVENT_RELEASED, user);
     return s;

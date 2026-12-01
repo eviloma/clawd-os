@@ -49,7 +49,7 @@ public:
         // live bubble text while working
         if (bubble_) {
             const Session *s = app.active_session();
-            if (scene_ == 6 && s) bubble_set(bubble_, utf8_ellipsize(s->activity.empty() ? "Працюю…" : s->activity, 22));
+            if (scene_ == 6 && s) bubble_set(bubble_, utf8_ellipsize(s->activity.empty() ? "Працюю…" : s->activity, 24));
         }
         if (talk_until_ && lv_tick_get() > talk_until_) {
             talk_until_ = 0;
@@ -144,7 +144,11 @@ public:
         if (!say.empty()) {
             int bx = cx - 34;
             if (bx < 8) bx = 8;
-            bubble_ = bubble(root, say.c_str(), bx, cy - 26 < 22 ? 22 : cy - 26, 190, bub_bg, bub_fg, 60);
+            // one line, entirely above Clawd (and his hat)
+            bubble_ = bubble(root, utf8_ellipsize(say, 24).c_str(), bx, 22, 230, bub_bg, bub_fg, 60);
+            lv_obj_update_layout(bubble_);
+            int by = cy - 2 - lv_obj_get_height(bubble_);
+            lv_obj_set_y(bubble_, by < 22 ? 22 : by);
         }
     }
 
@@ -224,6 +228,10 @@ public:
     void update() override {
         const Limits &l = app.limits;
         bool any = l.five_hour.valid || l.seven_day.valid;
+        for (lv_obj_t *cd : {five_.card, week_.card}) {
+            if (any) lv_obj_remove_flag(cd, LV_OBJ_FLAG_HIDDEN);
+            else lv_obj_add_flag(cd, LV_OBJ_FLAG_HIDDEN);
+        }
         if (any) lv_obj_add_flag(empty_, LV_OBJ_FLAG_HIDDEN);
         else lv_obj_remove_flag(empty_, LV_OBJ_FLAG_HIDDEN);
         fill(five_, l.five_hour, 5 * 3600, col::clawd, false);

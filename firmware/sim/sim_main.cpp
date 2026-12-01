@@ -6,11 +6,14 @@
 #include <string.h>
 #include <string>
 #include <vector>
+#include <algorithm>
 #include "core/app.h"
 #include "core/fmt.h"
 #include "png.h"
 #include "demo.h"
 #include "sim.h"
+#include "stress.h"
+#include "ui_lint.h"
 #include "ui/shell.h"
 
 using namespace clawd;
@@ -26,6 +29,7 @@ static std::string g_out = "build/sim";
 static std::vector<std::string> g_shots;
 static int g_fail = 0;
 static std::vector<std::vector<uint8_t>> g_frames;
+static std::vector<std::pair<int, std::string>> g_mem;  // LVGL KB in use at each screenshot
 
 static uint32_t tick_cb() { return g_ms; }
 
@@ -86,6 +90,10 @@ static void shot(const char *name) {
     png::write(path.c_str(), rgb.data(), 320, 240);
     g_shots.push_back(name);
     g_frames.push_back(rgb);
+    lint::run(name);
+    lv_mem_monitor_t mm;
+    lv_mem_monitor(&mm);
+    g_mem.push_back({(int)((mm.total_size - mm.free_size) / 1024), name});
 }
 
 static void check(bool ok, const char *what) {
@@ -399,6 +407,96 @@ int main(int argc, char **argv) {
     shell.go(ScreenId::Home);
     step(300);
 
+    // ---------------------------------------------------------------- edge cases for the UI lint
+    {
+        static const ScreenId all[] = {ScreenId::Home,     ScreenId::Limits, ScreenId::Notify, ScreenId::Clock,
+                                       ScreenId::Focus,    ScreenId::Todo,   ScreenId::Calendar, ScreenId::Stats,
+                                       ScreenId::Care,     ScreenId::Games,  ScreenId::Oracle, ScreenId::Photo,
+                                       ScreenId::Music,    ScreenId::Alarm,  ScreenId::PcMonitor, ScreenId::Settings};
+        auto visit_all = [&](const char *prefix) {
+            for (ScreenId id : all) {
+                shell.go(id);
+                step(400);
+                char name[48];
+                snprintf(name, sizeof name, "%s-%02d", prefix, (int)id);
+                shot(name);
+            }
+            shell.open_list();
+            step(300);
+            shot((std::string(prefix) + "-list").c_str());
+            shell.back_to_carousel();
+            step(300);
+        };
+        size_t lint_before = lint::all().size();
+        data_empty(app);
+        step(300);
+        visit_all("e");
+        // Claude tab of the to-do list, empty
+        shell.go(ScreenId::Todo);
+        step(300);
+        tap(140, 38);
+        step(300);
+        shot("e-todo-claude");
+        data_extreme(app, app.now);
+        step(300);
+        visit_all("x");
+        shell.go(ScreenId::Todo); fprintf(stderr,"TRACE 0\n");
+        step(300); fprintf(stderr,"TRACE 1\n");
+        tap(140, 38); fprintf(stderr,"TRACE 2\n");
+        step(300); fprintf(stderr,"TRACE 3\n");
+        shot("x-todo-claude"); fprintf(stderr,"TRACE 4\n");
+        shell.go(ScreenId::Care); fprintf(stderr,"TRACE 5\n");
+        step(300); fprintf(stderr,"TRACE 6\n");
+        tap(251, 185); fprintf(stderr,"TRACE 7\n");
+        step(400); fprintf(stderr,"TRACE 8\n");
+        shot("x-wardrobe"); fprintf(stderr,"TRACE 9\n");
+        tap(140, 22);  // "Кімната" tab
+        step(300); fprintf(stderr,"TRACE 10\n");
+        shot("x-wardrobe-room"); fprintf(stderr,"TRACE 11\n");
+        tap(160, 218); fprintf(stderr,"TRACE 12\n");
+        step(300); fprintf(stderr,"TRACE 13\n");
+        shell.go(ScreenId::Home); fprintf(stderr,"TRACE 14\n");
+        step(300); fprintf(stderr,"TRACE 15\n");
+        // overlays with long content
+        std::string r2; fprintf(stderr,"TRACE 16\n");
+        const char *lp = R"({"t":"perm_request","id":"lp","project":"very-long-project-name-for-testing-layouts","tool":"Bash","summary":"docker compose -f docker-compose.production.yml run --rm migrate --force --verbose && npm run seed:all"})"; fprintf(stderr,"TRACE 17\n");
+        app.on_link(lp, strlen(lp), true, r2); fprintf(stderr,"TRACE 18\n");
+        step(300); fprintf(stderr,"TRACE 19\n");
+        shot("x-ov-permission"); fprintf(stderr,"TRACE 20\n");
+        app.perm_answer("lp", "deny"); fprintf(stderr,"TRACE 21\n");
+        step(300); fprintf(stderr,"TRACE 22\n");
+        app.alarms[0].label = "Дуже важливий ранковий підйом"; fprintf(stderr,"TRACE 23\n");
+        app.ringing_alarm = app.alarms[0].id; fprintf(stderr,"TRACE 24\n");
+        app.touch(); fprintf(stderr,"TRACE 25\n");
+        step(300); fprintf(stderr,"TRACE 26\n");
+        shot("x-ov-alarm"); fprintf(stderr,"TRACE 27\n");
+        app.alarm_stop(); fprintf(stderr,"TRACE 28\n");
+        step(300); fprintf(stderr,"TRACE 29\n");
+        app.cal.events[0].start = app.now + 200; fprintf(stderr,"TRACE 30\n");
+        app.cal.dismissed_uid.clear(); fprintf(stderr,"TRACE 31\n");
+        app.touch(); fprintf(stderr,"TRACE 32\n");
+        step(300); fprintf(stderr,"TRACE 33\n");
+        shot("x-ov-reminder"); fprintf(stderr,"TRACE 34\n");
+        app.reminder_ok(); fprintf(stderr,"TRACE 35\n");
+        step(300); fprintf(stderr,"TRACE 36\n");
+        app.sys.update_offer = true; fprintf(stderr,"TRACE 37\n");
+        app.sys.update_fw = "12.34.567"; fprintf(stderr,"TRACE 38\n");
+        app.sys.update_notes = "Нові костюми, швидша карусель, виправлення помилок і ще багато всього цікавого для Clawd"; fprintf(stderr,"TRACE 39\n");
+        app.touch(); fprintf(stderr,"TRACE 40\n");
+        step(300); fprintf(stderr,"TRACE 41\n");
+        shot("x-ov-update"); fprintf(stderr,"TRACE 42\n");
+        app.decline_update(); fprintf(stderr,"TRACE 43\n");
+        app.toasts.push_back("Ще ні: Місяць поспіль — 30 днів поспіль з Claude, і ще дуже довгий хвіст тексту"); fprintf(stderr,"TRACE 44\n");
+        step(400); fprintf(stderr,"TRACE 45\n");
+        shot("x-ov-toast"); fprintf(stderr,"TRACE 46\n");
+        step(4000); fprintf(stderr,"TRACE 47\n");
+        check(lint::all().size() == lint_before, "UI lint: no issues with empty and extreme data");
+        demo_data(app, g_base_utc);
+        app.sys.time_valid = true;
+        app.touch();
+        step(300);
+    }
+
     // ---------------------------------------------------------------- first run
     app.settings.first_run_done = false;
     shell.restart();
@@ -422,6 +520,12 @@ int main(int argc, char **argv) {
     check(shell.current() == ScreenId::Home, "after the first run the carousel starts at Home");
 
     contact_sheet();
+    lint::print_summary();
+    std::sort(g_mem.rbegin(), g_mem.rend());
+    printf("Heaviest screens (LVGL KB in use):");
+    for (size_t i = 0; i < g_mem.size() && i < 6; i++) printf(" %s=%d", g_mem[i].second.c_str(), g_mem[i].first);
+    printf("\n");
+    check(lint::all().empty(), "UI lint: no issues on any screen");
     lv_mem_monitor_t mon;
     lv_mem_monitor(&mon);
     printf("LVGL memory: peak %u KB of %u KB, fragmentation %u%%\n", (unsigned)(mon.max_used / 1024),

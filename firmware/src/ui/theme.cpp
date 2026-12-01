@@ -22,6 +22,12 @@ const lv_font_t *const HAND = &clawd_hand20;
 
 void init_theme() {}
 
+bool fits(const lv_font_t *font, const char *text, int width) {
+    lv_point_t sz;
+    lv_text_get_size(&sz, text, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    return sz.x <= width;
+}
+
 void defer(std::function<void()> fn) {
     auto *f = new std::function<void()>(std::move(fn));
     lv_async_call(
@@ -45,11 +51,13 @@ lv_obj_t *box(lv_obj_t *p, int x, int y, int w, int h, uint32_t color, int radiu
     lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_pos(o, x, y);
     lv_obj_set_size(o, w, h);
-    lv_obj_set_style_bg_color(o, c(color), 0);
-    lv_obj_set_style_bg_opa(o, opa, 0);
-    lv_obj_set_style_radius(o, radius, 0);
-    lv_obj_set_style_border_width(o, 0, 0);
-    lv_obj_set_style_pad_all(o, 0, 0);
+    // Without a theme LVGL already has no border, no padding and a transparent
+    // background, so only what differs is stored (local styles cost RAM per object).
+    if (opa != LV_OPA_TRANSP) {
+        lv_obj_set_style_bg_color(o, c(color), 0);
+        lv_obj_set_style_bg_opa(o, opa, 0);
+    }
+    if (radius) lv_obj_set_style_radius(o, radius, 0);
     return o;
 }
 
