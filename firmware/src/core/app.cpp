@@ -331,7 +331,11 @@ LinkResult App::on_link(const char *json, size_t len, bool authed, std::string &
         sys.update_notes = doc["notes"] | "";
     } else if (!strcmp(t, "time")) {
         // the bridge can provide time when NTP is unreachable (USB mode)
-        if (!time_valid_) set_time(doc["utc"] | (int64_t)0, true);
+        int64_t utc = doc["utc"] | (int64_t)0;
+        if (!time_valid_ && utc > 1700000000) {
+            if (set_clock) set_clock(utc);
+            set_time(utc, true);
+        }
     } else {
         return LinkResult::Ignored;
     }

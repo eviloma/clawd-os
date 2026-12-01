@@ -504,8 +504,7 @@ int main(int argc, char **argv) {
     contact_sheet();
     lv_mem_monitor_t mon;
     lv_mem_monitor(&mon);
-    printf("LVGL memory: peak %u KB of %u KB, fragmentation %u%%
-", (unsigned)(mon.max_used / 1024),
+    printf("LVGL memory: peak %u KB of %u KB, fragmentation %u%%\n", (unsigned)(mon.max_used / 1024),
            (unsigned)(mon.total_size / 1024), (unsigned)mon.frag_pct);
     check(mon.max_used < mon.total_size * 85 / 100, "LVGL peak memory stays below 85% of the 72 KB budget");
     printf("%d screenshots in %s, %d failed checks\n", (int)g_shots.size(), g_out.c_str(), g_fail);

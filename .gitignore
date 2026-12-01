@@ -17,3 +17,9 @@ spikes/permission-race/test.txt
 # OS
 .DS_Store
 Thumbs.db
+
+# Fake bridge token
+tools/.fake-bridge.json
+
+# Simulator output
+firmware/build/

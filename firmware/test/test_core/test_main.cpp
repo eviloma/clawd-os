@@ -364,6 +364,22 @@ static void test_protocol_flow() {
     TEST_ASSERT_FALSE(h.app.sys.bridge);
 }
 
+static void test_time_from_bridge() {
+    App app;
+    int64_t got = 0;
+    app.set_clock = [&](int64_t u) { got = u; };
+    app.set_time(0, false);
+    std::string r;
+    const char *m = R"({"t":"time","utc":1796126400})";
+    app.on_link(m, strlen(m), true, r);
+    TEST_ASSERT_EQUAL_INT64(1796126400, got);
+    TEST_ASSERT_TRUE(app.sys.time_valid);
+    const char *bad = R"({"t":"time","utc":5})";
+    got = 0;
+    app.on_link(bad, strlen(bad), true, r);  // already valid / nonsense → ignored
+    TEST_ASSERT_EQUAL_INT64(0, got);
+}
+
 static void test_alarm_ring_and_snooze() {
     Harness h;
     DateTime l = h.app.local;  // 14:00
@@ -449,6 +465,7 @@ int main(int, char **) {
     RUN_TEST(test_open_meteo);
     RUN_TEST(test_pairing_and_auth);
     RUN_TEST(test_protocol_flow);
+    RUN_TEST(test_time_from_bridge);
     RUN_TEST(test_alarm_ring_and_snooze);
     RUN_TEST(test_reminder);
     RUN_TEST(test_persist_roundtrip);

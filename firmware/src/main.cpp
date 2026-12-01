@@ -4,6 +4,7 @@
 #include <esp_random.h>
 #include <freertos/semphr.h>
 #include <lvgl.h>
+#include <sys/time.h>
 #include "core/app.h"
 #include "hal/esp32/display.h"
 #include "hal/esp32/storage.h"
@@ -152,6 +153,14 @@ void setup() {
 
     shell = new ui::Shell(app);
     shell->begin();
+    // No stored touch calibration yet (fresh device): calibrate before anything else.
+    bool calibrated = false;
+    for (uint16_t v : app.settings.cal) calibrated |= v != 0;
+    if (!calibrated) g_calibrate = true;
+    app.set_clock = [](int64_t utc) {
+        struct timeval tv = {(time_t)utc, 0};
+        settimeofday(&tv, nullptr);
+    };
     net::begin(app);
 }
 

@@ -5,6 +5,8 @@
 #include <lvgl.h>
 #include "board.h"
 
+LV_FONT_DECLARE(clawd_f14)
+
 namespace {
 
 class LGFX : public lgfx::LGFX_Device {
@@ -161,11 +163,25 @@ void apply_calibration(const uint16_t cal[8]) {
 }
 
 bool run_calibration(uint16_t out[8]) {
-    tft.fillScreen(TFT_BLACK);
-    tft.setTextColor(TFT_WHITE);
-    tft.setTextDatum(textdatum_t::middle_center);
-    tft.drawString("Touch the corners", 160, 120);
-    tft.calibrateTouch(out, TFT_ORANGE, TFT_BLACK, 14);
+    // Instructions are drawn by LVGL (Cyrillic fonts); LovyanGFX then draws
+    // the corner markers on top and waits for the four taps.
+    lv_obj_t *msg = lv_obj_create(lv_layer_top());
+    lv_obj_set_size(msg, 320, 240);
+    lv_obj_set_style_bg_color(msg, lv_color_hex(0x1e1e2e), 0);
+    lv_obj_set_style_bg_opa(msg, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(msg, 0, 0);
+    lv_obj_t *l = lv_label_create(msg);
+    lv_label_set_text(l,
+                      "Налаштуємо дотик!\n"
+                      "Торкнись по черзі кожного кута,\n"
+                      "де з'явиться помаранчева стрілка.");
+    lv_obj_set_style_text_color(l, lv_color_hex(0xcdd6f4), 0);
+    lv_obj_set_style_text_font(l, &clawd_f14, 0);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_center(l);
+    lv_refr_now(nullptr);
+    tft.calibrateTouch(out, 0xd97757u, 0x1e1e2eu, 16);
+    lv_obj_delete(msg);
     lv_obj_invalidate(lv_screen_active());
     return true;
 }

@@ -36,6 +36,7 @@ public:
     std::function<uint32_t()> rand32;               // platform RNG
     std::function<void(Effect)> effect;             // sound / LED cues
     std::function<void()> request_save;             // persist state soon
+    std::function<void(int64_t)> set_clock;         // set the system clock (time from the bridge)
 
     // ---- persistence (see persist.cpp)
     std::string save_json() const;

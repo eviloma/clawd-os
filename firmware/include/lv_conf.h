@@ -131,7 +131,7 @@
 #ifdef CLAWD_SIM
 #define LV_USE_FS_STDIO 1
 #define LV_FS_STDIO_LETTER 'S'
-#define LV_FS_STDIO_PATH "build/sdcard" /* simulator: local copy of the SD card */
+#define LV_FS_STDIO_PATH "sim/sdcard" /* simulator: local copy of the SD card */
 #define LV_FS_STDIO_CACHE_SIZE 0
 #else
 #define LV_USE_FS_ARDUINO_SD 1
