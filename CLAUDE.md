@@ -13,7 +13,16 @@
 - Питання до користувача — по одному, з варіантами в UI (AskUserQuestion); для дизайну — HTML-артефакт з ≥3 варіантами.
 - Після змін у макетах перезібрати специфікацію: `powershell -ExecutionPolicy Bypass -File tools/design/build-spec.ps1` (файл скрипта зберігати в UTF-8 з BOM).
 
+## Прошивка
+- Інструменти на цій машині: `. /d/tools/env.sh` (Node, MinGW GCC, PlatformIO у `D:	ools`).
+- Усі перевірки: `bash tools/check.sh` — unit-тести core, симулятор (скриншоти в `firmware/build/sim/sheet-*.png` — переглядати після змін UI), веб-сторінка, збірка під ESP32.
+- Логіка — лише в `firmware/src/core` (без Arduino/LVGL) і з тестами; UI — у `src/ui`, залізо — `src/hal/esp32`, мережа — `src/net`.
+- Після змін `firmware/web/index.html` — `node tools/web/build.mjs`; після змін шрифтів — `cd tools/fonts && npm run gen`.
+- Колбеки LVGL, що перебудовують свій контейнер, — лише через `Screen::later()` / `ui::defer()`.
+
 ## Відомі ризики
 - Паралельні відповіді на дозвіл (D-45) — підтверджено spike; див. уточнення в D-45 (хук не дізнається про відповідь у терміналі).
+- Прошивку не перевірено на справжній платі — список у `firmware/README.md` («Перевірка на залізі»).
+- D-55 (графіка в коді замість SD-спрайтів) чекає підтвердження користувача.
 - Ліміти доступні лише з `statusLine` на підписках Pro/Max/Ultra.
 - Статистика з журналів Claude Code — внутрішній формат, best-effort.

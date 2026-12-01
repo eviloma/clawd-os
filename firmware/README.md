@@ -1,12 +1,72 @@
-# firmware/ — прошивка Clawd OS (план)
+# firmware/ — прошивка Clawd OS
 
-Стек: PlatformIO + Arduino core для ESP32 + LVGL 9 + LovyanGFX (D-40). Плата і піни: [docs/hardware.md](../docs/hardware.md). Архітектура і модулі: [docs/architecture.md](../docs/architecture.md#2-прошивка-firmware).
+ESP32-2432S028R (CYD, ILI9341 320×240, тач XPT2046). Стек: PlatformIO + Arduino core + LVGL 9.2 + LovyanGFX (D-40). Плата і піни: [docs/hardware.md](../docs/hardware.md), архітектура: [docs/architecture.md](../docs/architecture.md), протокол з мостом: [docs/protocol.md](../docs/protocol.md).
 
-Коду ще немає. Перші кроки:
-1. `platformio.ini` для ESP32-2432S028R, таблиця розділів з двома OTA-розділами і LittleFS.
-2. LovyanGFX: дисплей + тач XPT2046, калібрування.
-3. LVGL 9 з частковими буферами, базовий кириличний шрифт Nunito.
-4. Карусель з двома порожніми екранами і кнопкою списку — перевірка жестів на резистивному тачі.
-5. SD-драйвер для LVGL і перший спрайт Clawd з картки.
+## Структура
 
-`ui/` і `state/` пишуться без залежностей від Arduino, щоб збиратися в [simulator/](../simulator/README.md).
+```
+firmware/
+  platformio.ini      середовища: cyd (пристрій), sim (симулятор), test (unit-тести)
+  partitions.csv      2 × 1.875 МБ OTA + 128 КБ LittleFS + coredump (D-54)
+  include/lv_conf.h   конфіг LVGL (спільний для пристрою і симулятора)
+  src/core/           логіка без Arduino/LVGL: час і пояси, економіка Clawd, помодоро, ліміти,
+                      сезони і свята, будильники, ICS, Open-Meteo, протокол моста, збереження
+  src/ui/             LVGL: тема і шрифти, Clawd, кімната, оболонка (карусель, оверлеї, нічний
+                      режим), усі екрани (screens_*.cpp), реєстр застосунків
+  src/ui/fonts/       Nunito 12/14/16/20/30/54 і Caveat 20 з кирилицею (tools/fonts)
+  src/hal/hal.h       сервіси платформи для UI; src/hal/esp32/ — реалізація на пристрої
+  src/net/            Wi-Fi, mDNS, NTP, HTTP API + веб-застосунок, WebSocket, USB-serial, OTA,
+                      погода і календар у фоні
+  src/main.cpp        точка входу пристрою
+  web/index.html      веб-застосунок clawd.local (пакується в src/net/web_index.h)
+  sim/                headless-симулятор: справжній UI + core на ПК, сценарій дій, PNG-скриншоти
+  test/test_core/     unit-тести core (Unity)
+```
+
+## Інструменти
+
+- [PlatformIO Core](https://platformio.org/install/cli) (`pio`).
+- Для `sim` і `test` — компілятор C++ для ПК (на Windows — MinGW-w64, напр. winlibs GCC 14).
+- Node.js 18+ — лише для перегенерації шрифтів (`tools/fonts`) і веб-сторінки (`tools/web/build.mjs`).
+
+Усе разом: `bash tools/check.sh` (з кореня репозиторію) — тести, симулятор, веб, збірка під ESP32.
+
+## Збирання і прошивка
+
+```bash
+cd firmware
+pio run -e cyd                 # зібрати
+pio run -e cyd -t upload       # прошити по USB
+pio device monitor             # лог (рядки з "#" — службові, JSON — протокол моста)
+```
+
+Якщо кольори інвертовані (деякі ревізії CYD): додати `-DCLAWD_PANEL_INVERT` у `build_flags` середовища `cyd`.
+
+## Симулятор і тести
+
+```bash
+cd firmware
+pio test -e test                                   # 21 unit-тест core
+pio run -e sim && .pio/build/sim/program build/sim  # сценарій: свайпи, тапи, оверлеї, ігри, перший запуск
+```
+
+Симулятор пише кожен кадр у `build/sim/NN-*.png` і зведені аркуші `build/sim/sheet-N.png` (4×3), перевіряє 17 тверджень (відповіді на дозвіл, будильник утриманням, гра, перший запуск…) і пам'ять LVGL. Диск `S:` симулятора — `sim/sdcard/` (тестові фото).
+
+## Підготовка подарунка
+
+1. Прошити (`pio run -e cyd -t upload`).
+2. microSD (FAT32): покласти лист Таємного Санти в `/clawd/letter.txt` (UTF-8). Можна й пізніше — з телефона, вкладка «Система».
+3. Увімкнути: при першому старті Clawd попросить відкалібрувати тач (торкнутися 4 кутів), потім почнеться знайомство: привітання → лист → QR точки «Clawd-setup» → QR сторінки clawd.local → підказка про `npx clawd-bridge setup`.
+
+## Перевірка на залізі
+
+Без плати перевірено лише збирання і поведінку в симуляторі. На реальному CYD треба перевірити (і за потреби поправити `src/hal/esp32/`):
+
+- орієнтацію екрана і кольори (`setRotation(1)`, `invert`), напрям тачу після калібрування;
+- датчик світла: напрям і діапазон `analogRead(34)` (`hal::light_level`);
+- гучність і тон на GPIO26, RGB-світлодіод (активний низький);
+- SD на VSPI (18/19/23/5), читання JPEG з `/clawd/photos/`;
+- Wi-Fi AP «Clawd-setup» + captive portal, mDNS `clawd.local`, OTA через `/update`;
+- вільну пам'ять у роботі (`/api/state` → `sys.heap`, `sys.min_heap`), особливо під час HTTPS-запиту календаря.
+
+Для перевірки зв'язку з ПК без справжнього моста: `node tools/fake-bridge.mjs [clawd.local]` — спарювання кодом з екрана, демо-дані, запити дозволу з клавіатури.

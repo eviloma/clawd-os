@@ -10,23 +10,23 @@
 |---|---|
 | Дизайн усіх екранів | ✅ завершено, див. [docs/design-spec.md](docs/design-spec.md) |
 | Архітектура | ✅ рішення ухвалено, див. [docs/architecture.md](docs/architecture.md) |
-| Тест паралельних дозволів | ⏳ заготовка в [spikes/permission-race](spikes/permission-race/README.md), треба прогнати вручну |
-| Прошивка | ⏳ не розпочато |
-| Симулятор | ⏳ не розпочато |
-| ПК-міст | ⏳ не розпочато |
-| Графіка для SD | ⏳ не розпочато |
+| Тест паралельних дозволів | ✅ D-45 підтверджено, див. [spikes/permission-race](spikes/permission-race/README.md) |
+| Прошивка | ✅ усі екрани, мережа, OTA, веб-застосунок; збирається під ESP32 — [firmware/README.md](firmware/README.md). Чекає перевірки на платі |
+| Симулятор | ✅ headless-сценарій зі скриншотами (`pio run -e sim`) |
+| ПК-міст | ⏳ не розпочато (для перевірки прошивки — `tools/fake-bridge.mjs`) |
+| Графіка для SD | ⏸ не потрібна, поки графіка в коді (D-55, чекає підтвердження) |
 
 ## Структура репозиторію
 
 ```
 design/      HTML-макети всіх екранів (по 3–4 варіанти) і зведена специфікація 00-spec.html
 docs/        Рішення, архітектура, протокол, залізо, специфікація дизайну, журнал робіт
-firmware/    Прошивка ESP32 (PlatformIO + Arduino + LVGL 9 + LovyanGFX)       — план
-simulator/   Збірка того самого UI під ПК (LVGL + SDL), вікно 320×240         — план
+firmware/    Прошивка ESP32 (PlatformIO + Arduino + LVGL 9 + LovyanGFX), тести, симулятор
+simulator/   Вказівник на симулятор (середовище sim у firmware/)
 bridge/      ПК-міст на Node.js / TypeScript, пакет clawd-bridge                — план
 assets/      Джерела графіки (HTML/SVG) і скрипт рендеру у формат LVGL для SD — план
 spikes/      Короткі експерименти для перевірки ризикових припущень
-tools/       Допоміжні скрипти (збірка специфікації з макетів тощо)
+tools/       Скрипти: check.sh (усі перевірки), шрифти, веб-сторінка, fake-bridge, збірка специфікації
 ```
 
 ## Документи
@@ -34,7 +34,7 @@ tools/       Допоміжні скрипти (збірка специфіка�
 - [docs/decisions.md](docs/decisions.md) — журнал усіх ухвалених рішень з причинами і відкинутими варіантами.
 - [docs/design-spec.md](docs/design-spec.md) — специфікація дизайну: основа, палітра, правила системи, усі екрани.
 - [docs/architecture.md](docs/architecture.md) — архітектура прошивки, моста, даних і оновлень.
-- [docs/protocol.md](docs/protocol.md) — чернетка протоколу міст ↔ пристрій.
+- [docs/protocol.md](docs/protocol.md) — протокол міст ↔ пристрій і HTTP API (v1, реалізовано в прошивці).
 - [docs/hardware.md](docs/hardware.md) — плата, піни, обмеження пам'яті.
 - [docs/worklog.md](docs/worklog.md) — хронологія всіх дій у проєкті.
 

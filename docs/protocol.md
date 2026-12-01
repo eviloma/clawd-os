@@ -1,48 +1,72 @@
-# Протокол міст ↔ пристрій (чернетка v0)
+# Протокол міст ↔ пристрій (v1)
 
-Статус: чернетка, до реалізації може змінитися. Рішення: D-44.
+Статус: реалізовано в прошивці (`firmware/src/core/app.cpp`, `firmware/src/net/`), покрито unit-тестами. Рішення: D-44, D-53. Міст (`bridge/`) ще не написаний — для перевірки є `tools/fake-bridge.mjs`.
 
 ## Транспорт
 
 - **Wi-Fi:** пристрій — WebSocket-сервер `ws://clawd.local/ws`. Міст — клієнт, перепідключається з наростаючою затримкою.
-- **USB:** ті самі повідомлення JSON, по одному на рядок (`\n`), 115200 бод.
-- Кодування UTF-8. Кожне повідомлення — об'єкт з полями `t` (тип) і, де потрібно, `id`.
+- **USB:** ті самі повідомлення JSON, по одному на рядок (`\n`), 115200 бод. Рядки, що починаються з `#`, — лог прошивки, міст їх ігнорує. Без повідомлень 45 с пристрій вважає USB-міст від'єднаним (міст шле `ping` кожні 15 с).
+- Кодування UTF-8. Кожне повідомлення — об'єкт з полем `t` (тип) і, де потрібно, `id`.
+- До автентифікації пристрій приймає лише `hello`, `pair_start`, `pair`; решту ігнорує.
 
-## Спарювання
+## Спарювання (D-53)
 
-1. `setup` знаходить пристрій; пристрій показує 6-значний код.
-2. Міст → `{"t":"pair","code":"123456","name":"DESKTOP-K7"}`.
-3. Пристрій → `{"t":"paired","token":"<random>"}`; міст зберігає токен.
-4. Кожне наступне з'єднання починається з `{"t":"hello","token":"…","v":0}`; пристрій відповідає `{"t":"welcome","fw":"1.0.0","assets":"1.0.0"}` або закриває з'єднання.
+1. Міст → `{"t":"pair_start"}` — пристрій показує 6-значний код на 2 хвилини (так само відкривається з «Налаштування → Під'єднати ПК» і з clawd.local).
+2. Користувач вводить код у міст: `{"t":"pair","code":"123456","name":"DESKTOP-K7"}`.
+3. Пристрій → `{"t":"paired","token":"<24 символи>"}`; міст зберігає токен. Спарений лише один міст: нове спарювання замінює токен.
+4. Кожне наступне з'єднання починається з `{"t":"hello","token":"…","v":1}`; пристрій відповідає `{"t":"welcome","fw":"1.0.0","assets":"-","name":"Clawd"}`.
+5. Невірний код або токен → `{"t":"error","code":"bad_code"|"bad_token"}` і закриття з'єднання.
 
 ## Міст → пристрій
 
 | `t` | Поля | Призначення |
 |---|---|---|
-| `limits` | `five_hour:{pct,resets_at}`, `seven_day:{pct,resets_at}`, `at` | ліміти Claude (будь-яке вікно може бути відсутнім) |
-| `session` | `sid`, `project`, `state` (`working`/`idle`/`waiting`/`ended`), `activity` | стан сесії Claude Code для сцени кімнати |
-| `perm_request` | `id`, `sid`, `project`, `tool`, `summary`, `can_always` | запит дозволу (оверлей) |
+| `limits` | `five_hour:{pct,resets_at}`, `seven_day:{pct,resets_at}`, `at` | ліміти Claude; відсутнє вікно = «немає даних». `resets_at` — Unix-секунди |
+| `session` | `sid`, `project`, `state` (`working`/`idle`/`waiting`/`ended`), `activity` | стан сесії для сцени кімнати; `ended` дає XP і печиво |
+| `perm_request` | `id`, `sid`, `project`, `tool`, `summary`, `can_always` | запит дозволу (оверлей); повторний `id` ігнорується |
 | `perm_cancel` | `id`, `reason` (`answered_in_terminal`/`timeout`) | прибрати запит |
-| `event` | `kind` (`done`/`asks`/`error`/`limit`), `sid`, `project`, `text`, `at` | історія сповіщень |
-| `tasks` | `sid`, `items:[{id,title,status}]` | план задач Claude (вкладка «Claude») |
-| `stats` | `day`, `tokens`, `sessions`, `minutes`, `lines_added`, `lines_removed` | денні агрегати для XP і статистики |
-| `pc` | `cpu`, `cpu_temp`, `gpu`, `gpu_temp`, `ram`, `top` | монітор ПК, раз на 1–2 с, лише коли екран відкрито |
-| `media` | `state` (`playing`/`paused`/`none`), `title`, `artist`, `pos`, `dur`, `source`, `art` (URL на мості, 96×96) | музика |
+| `event` | `kind` (`done`/`asks`/`error`/`limit`), `project`, `text`, `at` | історія сповіщень (до 20) |
+| `tasks` | `sid`, `items:[{id,title,status}]`; `status`: `pending`/`in_progress`/`completed` | план задач Claude (вкладка «Claude»); перехід у `completed` дає +2 XP |
+| `stats` | `day`, `tokens`, `sessions`, `minutes`, `lines_added`, `lines_removed` | денні агрегати; приріст `tokens` нараховує XP і печиво |
+| `pc` | `cpu`, `cpu_temp`, `gpu`, `gpu_temp`, `ram`, `top` | монітор ПК, раз на 1–2 с, лише за підпискою |
+| `media` | `state` (`playing`/`paused`/`none`), `title`, `artist`, `pos`, `dur`, `source` | музика, лише за підпискою; пристрій сам рахує `pos` між оновленнями |
 | `update_available` | `fw`, `assets`, `notes` | запропонувати оновлення |
-| `ping` | — | перевірка зв'язку |
+| `time` | `utc` | час для режиму без Wi-Fi (USB): пристрій ставить системний годинник, якщо NTP ще не дав часу |
+| `ping` | — | перевірка зв'язку, відповідь `pong` |
 
 ## Пристрій → міст
 
 | `t` | Поля | Призначення |
 |---|---|---|
-| `perm_answer` | `id`, `decision` (`allow`/`deny`/`always`) | відповідь на запит дозволу |
+| `perm_answer` | `id`, `decision` (`allow`/`deny`/`always`) | відповідь людини на запит дозволу |
 | `media_cmd` | `cmd` (`play_pause`/`next`/`prev`) | керування музикою |
-| `subscribe` | `topics:["pc","media"]` | які потокові дані зараз потрібні (відкритий екран) |
-| `update_accept` | `fw`, `assets` | власник погодився на оновлення |
+| `subscribe` | `topics:["pc","media"]` | які потокові дані потрібні зараз (відкритий екран); порожній масив — нічого |
+| `update_accept` | `fw` | власник погодився на оновлення |
 | `pong` | — | відповідь на `ping` |
+| `error` | `code` | `bad_token`, `bad_code` |
+
+## HTTP API (clawd.local, D-52)
+
+Для телефона і моста. Автентифікація — заголовок `X-Clawd-Key: <ключ>` (ключ з QR у налаштуваннях пристрою) **або** `X-Clawd-Token: <токен моста>`. Без них — `401`.
+
+| Метод і шлях | Тіло | Що робить |
+|---|---|---|
+| `GET /` | — | веб-застосунок (gzip) |
+| `GET /api/state` | — | налаштування, Clawd, каталог речей і бейджів, статистика, справи, будильники, фото, стан системи |
+| `POST /api/settings` | будь-яка підмножина полів `settings` + `name` | змінити налаштування |
+| `POST /api/todo` | `{op:"add",title,time}` / `{op:"toggle"|"del",id}` | справи |
+| `POST /api/alarm` | `{op:"add",h,m,days}` / `{op:"set",id,…}` / `{op:"del",id}` | будильники (`days` — біти Пн..Нд, 0 = один раз) |
+| `POST /api/pet` | `{op:"equip"|"buy",id}` | гардероб |
+| `GET /api/wifi/scan`, `POST /api/wifi` | `{ssid,pass}` | мережі Wi-Fi |
+| `POST /api/photo?name=x.jpg` | JPEG (сирі байти, ≤200 КБ) | фото 320×240 і мініатюра 200×120 (`x_t.jpg`), стискає телефон |
+| `POST /api/photo/del`, `GET /photo?name=` | `{name}` | видалити / отримати фото |
+| `POST /api/system` | `{op:"pair"|"unpair"|"refresh"|"reboot"|"reset"|"letter"|"first_run",text?}` | системні дії |
+| `POST /update` | multipart, поле `firmware` | OTA прошивки (D-48); міст надсилає з `X-Clawd-Token` |
 
 ## Правила
 
 - Пристрій ніколи не надсилає `perm_answer` без дії людини.
-- Якщо на `perm_request` немає відповіді за таймаут хука, міст сам шле `perm_cancel` з `reason:"timeout"`.
-- Потокові дані (`pc`, `media`) міст шле лише на підписку, щоб економити ефір і CPU пристрою.
+- Відповідь у терміналі хук не бачить (spike D-45) — міст сам зіставляє `PostToolUse` з відкритим запитом і шле `perm_cancel` з `reason:"answered_in_terminal"`.
+- Якщо на `perm_request` немає відповіді за таймаут хука, міст шле `perm_cancel` з `reason:"timeout"`.
+- Коли міст від'єднується, пристрій прибирає всі запити дозволу (відповісти можна лише в терміналі).
+- Потокові дані (`pc`, `media`) міст шле лише на підписку.
