@@ -141,6 +141,8 @@ static void demo_data(App &a) {
     a.stats.today.tokens = 182000;
     a.stats.today.sessions = 4;
     a.stats.today.xp = 120;
+    a.stats.today.day = (int)days_from_civil(2026, 12, 1);
+    a.stats.last_active_day = a.stats.today.day;
     a.limits.five_hour = {true, 37, g_base_utc + 3 * 3600 + 12 * 60};
     a.limits.seven_day = {true, 7, g_base_utc + 2 * 86400 + 5 * 3600};
     a.limits.at = g_base_utc;
@@ -187,6 +189,7 @@ static void demo_data(App &a) {
     e3.end = e3.start + 3 * 3600;
     a.cal.events = {e1, e2, e3};
     a.cal.ok = true;
+    a.settings.ics_url = "https://calendar.example/basic.ics";
     a.cal.at = g_base_utc;
     a.media.state = MediaState::Playing;
     a.media.title = "Щедрик";
@@ -204,6 +207,7 @@ static void demo_data(App &a) {
     a.events = {{EventKind::Done, "clawd-os", "Тести проходять: 20 з 20", g_base_utc - 120},
                 {EventKind::Asks, "api-server", "Питає, чи можна оновити залежності", g_base_utc - 900},
                 {EventKind::Error, "website", "Збірка впала: не знайдено модуль", g_base_utc - 3600}};
+    sim::hal_log.photos = {"S:/clawd/photos/mountains.jpg"};
     sim::hal_log.letter =
         "Привіт! Це маленький Clawd — він житиме в тебе на столі, стежитиме за Claude Code і нагадуватиме "
         "про перерви. Бережи його! Твій Таємний Санта";
@@ -391,11 +395,111 @@ int main(int argc, char **argv) {
     app.sys.night = false;
     step(300);
 
+    // ---------------------------------------------------------------- interactions
+    shell.go(ScreenId::Todo);
+    step(400);
+    uint32_t xp0 = app.pet.xp;
+    tap(160, 75);  // first row: "Купити ялинку"
+    step(300);
+    check(app.todos[0].done, "tap toggles a to-do");
+    check(app.pet.xp > xp0, "a finished to-do gives XP");
+    tap(140, 38);  // "Claude" tab
+    step(300);
+    shot("10b-todo-claude");
+
+    shell.go(ScreenId::Care);
+    step(400);
+    unsigned ck = app.pet.cookies;
+    app.pet.food = 40;
+    tap(42, 185);  // Годувати
+    step(300);
+    check(app.pet.cookies == ck - 1, "feeding costs one cookie");
+    shot("13b-care-fed");
+    tap(251, 185);  // Речі
+    step(300);
+    shot("13c-wardrobe");
+    tap(160, 218);  // Готово
+    step(300);
+
+    shell.go(ScreenId::Alarm);
+    step(400);
+    size_t alarms0 = app.alarms.size();
+    tap(287, 39);  // "+"
+    step(300);
+    shot("18c-alarm-editor");
+    tap(249, 143);  // Зберегти
+    step(300);
+    check(app.alarms.size() == alarms0 + 1, "the editor adds an alarm");
+
+    shell.go(ScreenId::Oracle);
+    step(400);
+    tap(80, 86);  // coin
+    step(1200);
+    shot("15b-oracle-coin");
+    tap(148, 181);  // Назад
+    step(300);
+    tap(230, 86);  // die
+    step(1200);
+    shot("15c-oracle-die");
+
+    shell.go(ScreenId::Games);
+    step(400);
+    tap(51, 184);  // Лови баги
+    step(1500);
+    shot("14b-bugs");
+    step(20000);  // nobody catches them → three bugs escape → game over
+    shot("14c-game-over");
+    check(app.stats.games_total >= 1, "a finished game is counted");
+    tap(207, 209);  // Меню
+    step(300);
+    tap(143, 184);  // Стрибун
+    step(600);
+    tap(160, 120);
+    step(150);
+    shot("14d-jumper");
+    step(15000);  // it will hit an obstacle sooner or later
+    tap(207, 209);
+    step(300);
+    tap(235, 184);  // Пам'ять
+    step(300);
+    tap(57, 57);
+    tap(127, 57);
+    step(100);
+    shot("14e-memory");
+    step(1000);
+
+    shell.go(ScreenId::Photo);
+    step(400);
+    tap(160, 90);
+    step(400);
+    shot("16b-photo-full");
+    tap(160, 120);
+    step(400);
+
+    shell.go(ScreenId::Home);
+    step(300);
+
     // ---------------------------------------------------------------- first run
     app.settings.first_run_done = false;
     shell.restart();
     step(500);
-    shot("08-first-run");
+    shot("08a-first-run");
+    tap(238, 218);
+    step(300);
+    shot("08b-first-run-letter-ask");
+    tap(238, 218);
+    step(300);
+    shot("08c-first-run-letter");
+    tap(133, 218);  // Дякую!  (Wi-Fi is up in the demo → straight to clawd.local)
+    step(300);
+    shot("08d-first-run-qr");
+    tap(238, 218);
+    step(300);
+    shot("08e-first-run-bridge");
+    tap(253, 218);  // Готово
+    step(600);
+    check(app.settings.first_run_done, "first run finishes and is remembered");
+    check(shell.current() == ScreenId::Home, "after the first run the carousel starts at Home");
 
     contact_sheet();
     printf("%d screenshots in %s, %d failed checks\n", (int)g_shots.size(), g_out.c_str(), g_fail);

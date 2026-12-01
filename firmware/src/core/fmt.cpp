@@ -78,6 +78,23 @@ std::string big_number(uint64_t n) {
     return b;
 }
 
+std::string lower_first(const std::string &s) {
+    std::string o = s;
+    if (o.empty()) return o;
+    unsigned char a = o[0];
+    if (a >= 'A' && a <= 'Z') {
+        o[0] = (char)(a + 32);
+        return o;
+    }
+    if (o.size() < 2) return o;
+    unsigned char b = o[1];
+    if (a == 0xD0 && b >= 0x90 && b <= 0x9F) o[1] = (char)(b + 0x20);                 // А..П
+    else if (a == 0xD0 && b >= 0xA0 && b <= 0xAF) o[0] = (char)0xD1, o[1] = (char)(b - 0x20);  // Р..Я
+    else if (a == 0xD0 && (b == 0x84 || b == 0x86 || b == 0x87)) o[0] = (char)0xD1, o[1] = (char)(b + 0x10);  // Є І Ї
+    else if (a == 0xD2 && b == 0x90) o[1] = (char)0x91;                                  // Ґ
+    return o;
+}
+
 size_t utf8_length(const std::string &s) {
     size_t n = 0;
     for (unsigned char c : s)

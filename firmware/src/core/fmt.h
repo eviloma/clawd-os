@@ -27,5 +27,7 @@ std::string big_number(uint64_t n);
 // Sub-string by UTF-8 code points, appends "…" when truncated.
 std::string utf8_ellipsize(const std::string &s, size_t max_cp);
 size_t utf8_length(const std::string &s);
+// First letter to lower case (ASCII and Cyrillic А-Я, Є, І, Ї, Ґ).
+std::string lower_first(const std::string &s);
 
 }  // namespace clawd

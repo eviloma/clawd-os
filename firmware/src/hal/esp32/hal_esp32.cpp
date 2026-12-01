@@ -10,6 +10,8 @@
 #include "net/net.h"
 #include "storage.h"
 
+void request_touch_calibration();  // main.cpp
+
 namespace {
 uint8_t g_volume = 50;
 uint32_t g_beep_end = 0;
@@ -88,10 +90,7 @@ void factory_reset() {
     reboot();
 }
 
-void start_touch_calibration() {
-    extern void request_touch_calibration();
-    request_touch_calibration();
-}
+void start_touch_calibration() { ::request_touch_calibration(); }
 
 void request_save() { g_save_requested = true; }
 

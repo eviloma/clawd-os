@@ -44,8 +44,12 @@ struct Overlays {
     static void update_yes_cb(lv_event_t *) { shell->app.accept_update(); }
     static void update_no_cb(lv_event_t *) { shell->app.decline_update(); }
     static void night_tap_cb(lv_event_t *) { shell->user_activity(); }
-    static void list_cb(lv_event_t *) { shell->open_list(); }
-    static void close_cb(lv_event_t *) { shell->back_to_carousel(); }
+    static void list_cb(lv_event_t *) {
+        defer([]() { shell->open_list(); });
+    }
+    static void close_cb(lv_event_t *) {
+        defer([]() { shell->back_to_carousel(); });
+    }
 };
 Shell *Overlays::shell = nullptr;
 std::unique_ptr<ClawdView> Overlays::clawd;

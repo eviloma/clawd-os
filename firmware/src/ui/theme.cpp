@@ -1,4 +1,5 @@
 #include "theme.h"
+#include "screen.h"
 #include <string.h>
 
 LV_FONT_DECLARE(clawd_f12)
@@ -20,6 +21,17 @@ const lv_font_t *const F54 = &clawd_f54;
 const lv_font_t *const HAND = &clawd_hand20;
 
 void init_theme() {}
+
+void defer(std::function<void()> fn) {
+    auto *f = new std::function<void()>(std::move(fn));
+    lv_async_call(
+        [](void *p) {
+            auto *fp = static_cast<std::function<void()> *>(p);
+            (*fp)();
+            delete fp;
+        },
+        f);
+}
 
 void no_scroll(lv_obj_t *o) {
     lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
@@ -66,6 +78,7 @@ lv_obj_t *label_box(lv_obj_t *p, const char *text, const lv_font_t *font, uint32
     lv_obj_set_width(l, w);
     lv_obj_set_style_text_align(l, align, 0);
     lv_label_set_long_mode(l, wrap ? LV_LABEL_LONG_WRAP : LV_LABEL_LONG_DOT);
+    if (!wrap) lv_obj_set_height(l, lv_font_get_line_height(font));  // single line, "…" when too long
     return l;
 }
 
@@ -218,4 +231,13 @@ lv_obj_t *pix_icon(lv_obj_t *p, int x, int y, const uint8_t rows[8], int px, uin
     return wrap;
 }
 
+}  // namespace ui
+
+namespace ui {
+void Screen::later(std::function<void()> fn) {
+    std::shared_ptr<bool> a = alive_;
+    defer([a, fn]() {
+        if (*a) fn();
+    });
+}
 }  // namespace ui

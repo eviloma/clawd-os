@@ -1,6 +1,7 @@
 // Base class for every app screen + the app registry (names, icons, hints).
 #pragma once
 #include <lvgl.h>
+#include <functional>
 #include <memory>
 #include <string>
 #include "core/app.h"
@@ -12,7 +13,9 @@ class Shell;
 class Screen {
 public:
     explicit Screen(clawd::App &a) : app(a) {}
-    virtual ~Screen() = default;
+    virtual ~Screen() { *alive_ = false; }
+    // Deferred call that is skipped if the screen is gone by then.
+    void later(std::function<void()> fn);
     // Build into `root` (320×240). The shell overlays the status bar (top 20 px)
     // and, in the carousel, dots + list button (bottom ~30 px).
     virtual void build(lv_obj_t *root) = 0;
@@ -29,6 +32,9 @@ public:
     clawd::App &app;
     Shell *shell = nullptr;
     lv_obj_t *root = nullptr;
+
+private:
+    std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };
 
 struct AppInfo {

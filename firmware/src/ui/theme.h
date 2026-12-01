@@ -1,6 +1,7 @@
 // Palette M1 (D-07), fonts and small widget helpers shared by all screens.
 #pragma once
 #include <lvgl.h>
+#include <functional>
 #include <string>
 
 namespace ui {
@@ -67,6 +68,10 @@ void clickable(lv_obj_t *o, lv_event_cb_t cb, void *user);
 void fade_in(lv_obj_t *o, int ms = 180);
 // Pixel-grid icon (8×8 bits per row, MSB left) — small UI pictograms.
 lv_obj_t *pix_icon(lv_obj_t *parent, int x, int y, const uint8_t rows[8], int px, uint32_t color);
+
+// Run after the current event finishes — for callbacks that rebuild the
+// container holding the object that fired the event.
+void defer(std::function<void()> fn);
 
 void init_theme();
 

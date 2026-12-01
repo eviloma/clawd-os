@@ -180,7 +180,8 @@ public:
     static void open_cb(lv_event_t *e) {
         auto *s = static_cast<AppListScreen *>(lv_event_get_user_data(e));
         int i = (int)(intptr_t)lv_obj_get_user_data((lv_obj_t *)lv_event_get_current_target(e));
-        s->shell->go(kApps[i].id);
+        Shell *sh = s->shell;
+        defer([sh, i]() { sh->go(kApps[i].id); });
     }
 
 private:
