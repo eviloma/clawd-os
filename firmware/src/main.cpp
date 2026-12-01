@@ -105,7 +105,11 @@ static void update_night(uint32_t ms) {
             dark_since = 0;
         }
         bool dark = dark_since && ms - dark_since > 60000;
-        night = dark || (app.sys.time_valid && clawd::is_night_by_schedule(app.local, app.settings));
+        // The light sensor alone may only start night mode in the evening / at
+        // night: a mis-read (or inverted) sensor must never dim the screen by day.
+        bool evening = !app.sys.time_valid || app.local.hour >= 19 || app.local.hour < 9;
+        night = (dark && evening) || (app.sys.time_valid && clawd::is_night_by_schedule(app.local, app.settings));
+        if (!app.settings.first_run_done) night = false;  // never during the gift unboxing
     }
     if (night != app.sys.night) {
         app.sys.night = night;
@@ -193,9 +197,9 @@ void loop() {
         lv_timer_handler();
         update_led(ms);
         alarm_sound(ms);
+        hal::service();  // sound queue is also filled by effects from the network task
     }
     net::loop();
-    hal::service();
 
     if (hal::take_save_request()) last_save_ms = last_save_ms ? last_save_ms : ms;
     if (last_save_ms && ms - last_save_ms > 3000) {

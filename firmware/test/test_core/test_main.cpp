@@ -380,6 +380,20 @@ static void test_time_from_bridge() {
     TEST_ASSERT_EQUAL_INT64(0, got);
 }
 
+static void test_clock_jump_after_boot() {
+    App app;
+    app.set_time(15, false);  // seconds since boot, before NTP
+    app.tick();
+    app.alarm_add(7, 0, 0);   // one-shot alarm
+    app.focus_start();        // pomodoro started before time sync
+    app.set_time(T0, true);   // NTP arrives
+    app.tick();
+    TEST_ASSERT_EQUAL(FocusPhase::Focus, app.pomo.phase);
+    TEST_ASSERT_INT_WITHIN(2, 25 * 60, app.pomo.left(app.now));
+    TEST_ASSERT_TRUE(app.alarms[0].enabled);  // not "used up" by the jump
+    TEST_ASSERT_EQUAL(-1, app.ringing_alarm);
+}
+
 static void test_alarm_ring_and_snooze() {
     Harness h;
     DateTime l = h.app.local;  // 14:00
@@ -466,6 +480,7 @@ int main(int, char **) {
     RUN_TEST(test_pairing_and_auth);
     RUN_TEST(test_protocol_flow);
     RUN_TEST(test_time_from_bridge);
+    RUN_TEST(test_clock_jump_after_boot);
     RUN_TEST(test_alarm_ring_and_snooze);
     RUN_TEST(test_reminder);
     RUN_TEST(test_persist_roundtrip);

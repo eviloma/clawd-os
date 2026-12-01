@@ -46,7 +46,7 @@ pio device monitor             # лог (рядки з "#" — службові,
 
 ```bash
 cd firmware
-pio test -e test                                   # 21 unit-тест core
+pio test -e test                                   # 22 unit-тести core
 pio run -e sim && .pio/build/sim/program build/sim  # сценарій: свайпи, тапи, оверлеї, ігри, перший запуск
 ```
 
@@ -63,7 +63,7 @@ pio run -e sim && .pio/build/sim/program build/sim  # сценарій: свай
 Без плати перевірено лише збирання і поведінку в симуляторі. На реальному CYD треба перевірити (і за потреби поправити `src/hal/esp32/`):
 
 - орієнтацію екрана і кольори (`setRotation(1)`, `invert`), напрям тачу після калібрування;
-- датчик світла: напрям і діапазон `analogRead(34)` (`hal::light_level`);
+- датчик світла: напрям і діапазон `analogRead(34)` (`hal::light_level`); поки не перевірено, нічний режим за ним вмикається лише з 19:00 до 9:00;
 - гучність і тон на GPIO26, RGB-світлодіод (активний низький);
 - SD на VSPI (18/19/23/5), читання JPEG з `/clawd/photos/`;
 - Wi-Fi AP «Clawd-setup» + captive portal, mDNS `clawd.local`, OTA через `/update`;

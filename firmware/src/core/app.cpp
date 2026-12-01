@@ -18,10 +18,16 @@ App::App() {
 // ================================================================ time & tick
 
 void App::set_time(int64_t utc, bool valid) {
+    // A clock jump (NTP sync after boot, time from the bridge): keep running
+    // timers relative and recompute alarms, so nothing fires or ends by accident.
+    bool jumped = now != 0 && (utc - now > 3600 || now - utc > 3600);
+    if (jumped && pomo.phase != FocusPhase::Idle && !pomo.paused) pomo.ends_at += utc - now;
+    if (jumped && alarm_snooze_until) alarm_snooze_until += utc - now;
     now = utc;
     time_valid_ = valid;
     sys.time_valid = valid;
     local = to_local(utc, settings.tz);
+    if (jumped) recompute_alarms();
 }
 
 void App::tick() {
