@@ -139,6 +139,17 @@
 #define LV_FS_ARDUINO_SD_PATH ""
 #endif
 
+/* Interactive simulator window (env:sim_window) */
+#ifdef CLAWD_SIM_WINDOW
+#define LV_USE_SDL 1
+#define LV_SDL_INCLUDE_PATH <SDL2/SDL.h>
+#define LV_SDL_RENDER_MODE LV_DISPLAY_RENDER_MODE_DIRECT
+#define LV_SDL_BUF_COUNT 1
+#define LV_SDL_FULLSCREEN 0
+#define LV_SDL_DIRECT_EXIT 1
+#define LV_SDL_MOUSEWHEEL_MODE LV_SDL_MOUSEWHEEL_MODE_ENCODER
+#endif
+
 #define LV_USE_SNAPSHOT 0
 #define LV_USE_OBSERVER 0
 #define LV_USE_SYSMON 0

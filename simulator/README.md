@@ -7,4 +7,4 @@ cd firmware
 pio run -e sim && .pio/build/sim/program build/sim
 ```
 
-Інтерактивне вікно (SDL, мишка як тач) з плану D-50 поки не зроблено — headless-сценарій покриває перевірку і скриншоти. Його можна додати як окреме середовище з драйвером `lv_sdl` без змін у UI.
+Інтерактивне вікно (SDL2, мишка як тач, клавіші-події) — середовище `sim_window`, ярлик `tools/simulator.cmd`. Інструкція: [docs/emulator-test.md](../docs/emulator-test.md).
