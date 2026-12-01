@@ -699,10 +699,14 @@ void Shell::loop(uint32_t now_ms) {
         lv_obj_set_style_pad_ver(toast_, 6, 0);
         lv_obj_set_style_border_width(toast_, 2, 0);
         lv_obj_set_style_border_color(toast_, c(col::clawd), 0);
-        label(toast_, utf8_ellipsize(s, 34).c_str(), F14, col::ink);
+        // long messages wrap to a second line instead of being cut
+        lv_obj_t *tl = label(toast_, utf8_ellipsize(s, 80).c_str(), F14, col::ink);
+        lv_obj_set_style_max_width(tl, W - 24 - 28 - 4, 0);
+        lv_label_set_long_mode(tl, LV_LABEL_LONG_WRAP);
+        lv_obj_set_style_text_align(tl, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_align(toast_, LV_ALIGN_TOP_MID, 0, 26);
         fade_in(toast_, 150);
-        toast_until_ = now_ms + 2600;
+        toast_until_ = now_ms + 2200 + 40 * (uint32_t)utf8_length(s);  // longer text stays longer
     }
     update_night(now_ms);
     if (mode_ != Mode::FirstRun) update_boot(now_ms);

@@ -105,4 +105,130 @@ lv_obj_t *cookie_pill(lv_obj_t *p, int x, int y, unsigned n) {
     return pill;
 }
 
+lv_obj_t *item_icon(lv_obj_t *p, int id, int x, int y) {
+    lv_obj_t *o = panel(p, x, y, 36, 26);
+    lv_obj_add_flag(o, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    const uint32_t kRed = 0xe8505b, kPurple = 0x8f6bd8, kGold = 0xf9d56e, kGreen = 0x40a02b, kGreen2 = 0x5fae6e;
+    switch (id) {
+        case 0:  // Santa hat
+            box(o, 20, 1, 12, 8, kRed, 4);
+            box(o, 6, 5, 24, 14, kRed, 7);
+            box(o, 3, 16, 30, 7, col::white, 3);
+            circle(o, 32, 4, 4, col::white);
+            break;
+        case 1:  // scarf
+            box(o, 3, 6, 30, 8, kRed, 4);
+            box(o, 9, 6, 3, 8, col::white, 0);
+            box(o, 19, 6, 3, 8, col::white, 0);
+            box(o, 22, 10, 8, 15, kRed, 3);
+            box(o, 22, 19, 8, 3, col::white, 0);
+            break;
+        case 2: {  // wreath
+            static const uint32_t cs[] = {col::pink, col::yellow, col::white, col::pink, col::yellow};
+            static const int ys[] = {16, 11, 9, 11, 16};
+            for (int i = 0; i < 5; i++) circle(o, 6 + i * 6, ys[i], 4, cs[i]);
+            box(o, 4, 18, 28, 3, kGreen, 2);
+            break;
+        }
+        case 3:  // sunglasses
+            box(o, 2, 8, 14, 10, col::crust, 4);
+            box(o, 20, 8, 14, 10, col::crust, 4);
+            box(o, 15, 10, 6, 3, col::crust, 0);
+            box(o, 5, 10, 5, 2, col::surface2, 1);
+            box(o, 23, 10, 5, 2, col::surface2, 1);
+            break;
+        case 4:  // cap with a leaf
+            box(o, 7, 5, 24, 13, col::wood, 6);
+            box(o, 2, 15, 18, 5, col::wood, 2);
+            circle(o, 28, 6, 5, col::peach);
+            break;
+        case 5:  // bow
+            circle(o, 11, 13, 7, col::pink);
+            circle(o, 25, 13, 7, col::pink);
+            circle(o, 18, 13, 3, 0xe48fc6);
+            break;
+        case 6:  // headphones
+            arc_shape(o, 5, 1, 26, 180, 360, 4, col::muted);
+            box(o, 2, 11, 9, 14, col::accent, 4);
+            box(o, 25, 11, 9, 14, col::accent, 4);
+            break;
+        case 7:  // wizard hat
+            box(o, 14, 0, 8, 7, kPurple, 2);
+            box(o, 11, 6, 14, 6, kPurple, 2);
+            box(o, 8, 11, 20, 7, kPurple, 2);
+            box(o, 2, 18, 32, 5, kPurple, 2);
+            circle(o, 15, 14, 2, col::yellow);
+            break;
+        case 8:  // crown
+            box(o, 6, 10, 24, 13, kGold, 2);
+            box(o, 6, 3, 6, 9, kGold, 2);
+            box(o, 15, 1, 6, 11, kGold, 2);
+            box(o, 24, 3, 6, 9, kGold, 2);
+            circle(o, 18, 16, 3, col::red);
+            break;
+        case 9:  // glasses
+            for (int cx : {10, 26}) {
+                lv_obj_t *r = box(o, cx - 7, 6, 14, 14, 0, LV_RADIUS_CIRCLE, LV_OPA_TRANSP);
+                lv_obj_set_style_border_width(r, 2, 0);
+                lv_obj_set_style_border_color(r, c(col::muted), 0);
+            }
+            box(o, 16, 11, 4, 2, col::muted, 0);
+            break;
+        case 10:  // bow tie
+            box(o, 4, 7, 12, 12, col::accent, 4);
+            box(o, 20, 7, 12, 12, col::accent, 4);
+            box(o, 14, 9, 8, 8, 0xa281d6, 2);
+            break;
+        case 16:  // plant
+            circle(o, 12, 9, 6, kGreen);
+            circle(o, 18, 6, 6, kGreen2);
+            circle(o, 24, 9, 6, kGreen);
+            box(o, 11, 14, 14, 11, 0xc4744f, 3);
+            break;
+        case 17:  // rug
+            box(o, 1, 9, 34, 12, 0x7c5c9c, 6);
+            box(o, 6, 13, 24, 2, col::pink, 1);
+            box(o, 6, 16, 24, 2, col::yellow, 1);
+            break;
+        case 18:  // poster
+            box(o, 8, 1, 20, 24, col::card2, 2);
+            box(o, 11, 4, 14, 9, col::accent, 2);
+            box(o, 11, 16, 14, 2, col::muted, 1);
+            box(o, 11, 20, 9, 2, col::muted, 1);
+            break;
+        case 19: {  // garland
+            box(o, 2, 9, 32, 2, col::muted, 1);
+            static const uint32_t cs[] = {col::red, col::yellow, col::green, col::blue, col::pink};
+            for (int i = 0; i < 5; i++) circle(o, 4 + i * 7, 13 + (i % 2) * 3, 3, cs[i]);
+            break;
+        }
+        case 20:  // coffee machine
+            box(o, 9, 2, 18, 22, col::surface2, 3);
+            box(o, 12, 5, 12, 4, col::crust, 1);
+            box(o, 14, 15, 8, 7, col::white, 2);
+            break;
+        case 21:  // lava lamp
+            box(o, 13, 2, 10, 19, 0x6c3b8f, 5);
+            circle(o, 18, 8, 3, col::peach);
+            circle(o, 17, 15, 2, col::peach);
+            box(o, 11, 20, 14, 5, col::surface2, 2);
+            break;
+        case 22:  // aquarium
+            box(o, 2, 4, 32, 20, 0x1e66f5, 4, LV_OPA_70);
+            box(o, 7, 10, 8, 5, col::peach, 3);
+            box(o, 21, 15, 6, 4, col::yellow, 2);
+            break;
+        case 23:  // Christmas tree
+            box(o, 16, 21, 4, 5, col::wood, 1);
+            box(o, 7, 14, 22, 8, kGreen, 4);
+            box(o, 10, 8, 16, 8, kGreen, 4);
+            box(o, 13, 3, 10, 7, kGreen, 3);
+            circle(o, 18, 2, 2, col::yellow);
+            break;
+        default:
+            circle(o, 18, 13, 9, col::muted);
+    }
+    return o;
+}
+
 }  // namespace ui

@@ -130,6 +130,7 @@ public:
         title(root, "Застосунки");
         list_ = panel(root, 0, 50, 290, 154);
         lv_obj_add_flag(list_, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_flag(list_, LV_OBJ_FLAG_CLICKABLE);  // scrolling starts only on a clickable object
         lv_obj_set_scroll_dir(list_, LV_DIR_VER);
         lv_obj_set_scrollbar_mode(list_, LV_SCROLLBAR_MODE_OFF);
         lv_obj_set_flex_flow(list_, LV_FLEX_FLOW_COLUMN);

@@ -262,8 +262,10 @@ public:
         root = r;
         title(root, "Сповіщення");
         mini_clawd(root, 268, 24, 40, 30, Emotion::Normal);
-        list_ = panel(root, 0, 52, W, 156);
+        list_ = panel(root, 0, 52, W, 152);
+        lv_obj_set_style_pad_bottom(list_, 8, 0);
         lv_obj_add_flag(list_, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_flag(list_, LV_OBJ_FLAG_CLICKABLE);  // scrolling starts only on a clickable object
         lv_obj_set_scroll_dir(list_, LV_DIR_VER);
         lv_obj_set_scrollbar_mode(list_, LV_SCROLLBAR_MODE_OFF);
         lv_obj_set_flex_flow(list_, LV_FLEX_FLOW_COLUMN);
@@ -293,8 +295,11 @@ public:
                                                             : col::accent;
             lv_obj_t *row = box(list_, 0, 0, W - 24, LV_SIZE_CONTENT, col::card, 12);
             lv_obj_set_style_pad_all(row, 8, 0);
-            lv_obj_set_style_pad_left(row, 14, 0);
-            box(row, -8, -2, 4, 28, stripe, 2);
+            lv_obj_set_style_pad_left(row, 12, 0);
+            // colour stripe along the whole left edge of the card
+            lv_obj_set_style_border_side(row, LV_BORDER_SIDE_LEFT, 0);
+            lv_obj_set_style_border_width(row, 4, 0);
+            lv_obj_set_style_border_color(row, c(stripe), 0);
             std::string head = ev.project.empty() ? "Claude" : ev.project;
             label(row, utf8_ellipsize(head, 22).c_str(), F12, col::muted, 0, 0);
             std::string ago = hhmm(to_local(ev.at, app.settings.tz));

@@ -329,6 +329,7 @@ public:
             button(content_, "+", 266, 2, 42, 34, col::clawd, col::bg, add_cb, this, F20);
         lv_obj_t *list = panel(content_, 0, 50, W, 136);
         lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_flag(list, LV_OBJ_FLAG_CLICKABLE);  // scrolling starts only on a clickable object
         lv_obj_set_scroll_dir(list, LV_DIR_VER);
         lv_obj_set_scrollbar_mode(list, LV_SCROLLBAR_MODE_OFF);
         lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);

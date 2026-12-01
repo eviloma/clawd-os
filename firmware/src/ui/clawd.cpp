@@ -12,6 +12,17 @@ static constexpr uint32_t kGold = 0xf9d56e;
 ClawdView::ClawdView(lv_obj_t *parent, int x, int y, int scale) : scale_(scale) {
     root_ = panel(parent, x, y, S(124), S(108));
     lv_obj_add_flag(root_, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    // Hats, raised paws and "z Z" stick out of the box. When the box moves
+    // (bobbing, jumping) LVGL must redraw that margin too, or it leaves trails.
+    lv_obj_add_event_cb(
+        root_,
+        [](lv_event_t *e) {
+            int32_t *s = static_cast<int32_t *>(lv_event_get_param(e));
+            int32_t need = (int32_t)(intptr_t)lv_event_get_user_data(e);
+            if (*s < need) *s = need;
+        },
+        LV_EVENT_REFR_EXT_DRAW_SIZE, (void *)(intptr_t)S(40));
+    lv_obj_refresh_ext_draw_size(root_);
     // arms behind the body
     arm_l_ = box(root_, 0, S(42), S(14), S(24), col::clawd, S(7));
     arm_r_ = box(root_, S(110), S(42), S(14), S(24), col::clawd, S(7));

@@ -350,9 +350,17 @@ int main(int argc, char **argv) {
     shot("15b-oracle-coin");
     tap(148, 181);  // Назад
     step(300);
-    tap(230, 86);  // die
+    tap(230, 86);  // die (D6)
     step(1200);
     shot("15c-oracle-die");
+    tap(28, 165);  // D4
+    step(1200);
+    shot("15d-oracle-d4");
+    tap(176, 165);  // D20
+    step(1200);
+    shot("15e-oracle-d20");
+    tap(250, 165);  // D12 is not there: back to the list via Назад
+    step(200);
 
     shell.go(ScreenId::Games);
     step(400);

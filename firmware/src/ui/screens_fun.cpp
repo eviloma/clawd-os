@@ -35,6 +35,7 @@ public:
 
     void clear() {
         cv_.reset();
+        hint_ = nullptr;
         lv_obj_clean(root);
         bugs_.clear();
         obstacles_.clear();
@@ -67,10 +68,13 @@ public:
         cv_->set_outfit(app.outfit());
         cv_->set_bob(true);
         bubble(root, "Зіграємо?", 12, 30, 110, col::card, col::ink, 30);
+        // cookies won in games today (max 10, D-20), right-aligned under the window
         char b[32];
-        snprintf(b, sizeof b, "%d/10 за день", app.pet.game_cookies_today);
-        lv_obj_t *pill = cookie_pill(root, 226, 92, 0);
+        snprintf(b, sizeof b, "%d/10", app.pet.game_cookies_today);
+        lv_obj_t *pill = cookie_pill(root, 0, 96, 0);
         set_text(lv_obj_get_child(pill, 1), b);
+        lv_obj_update_layout(pill);
+        lv_obj_set_x(pill, W - 12 - lv_obj_get_width(pill));
         static const char *const names[] = {"Лови баги", "Стрибун", "Пам'ять"};
         static const uint32_t cols[] = {col::green, col::clawd, col::accent};
         for (int i = 0; i < 3; i++) {
@@ -104,16 +108,32 @@ public:
         lv_obj_t *o;
         int hp;
         uint32_t ttl;
+        bool red;
     };
     void start_bugs() {
         mode_ = Mode::Bugs;
         clear();
         hud("Лови баги");
-        // the laptop screen
+        // the laptop screen with some "code" on it — the bugs crawl in it
         lv_obj_t *lid = box(root, 10, 22, 300, 176, col::surface2, 10);
         field_ = box(lid, 6, 6, 288, 164, col::crust, 6);
         lv_obj_set_style_clip_corner(field_, true, 0);
+        lv_obj_add_flag(field_, LV_OBJ_FLAG_CLICKABLE);  // missed taps land here
+        static const uint32_t syn[] = {col::accent, col::blue, col::green, col::peach, col::muted, col::yellow};
+        for (int row = 0; row < 11; row++) {
+            int x = 8 + (row % 4 == 0 ? 0 : row % 3 == 0 ? 24 : 12);
+            for (int k = 0; k < 3; k++) {
+                int w = 14 + (row * 7 + k * 13) % 34;
+                if (x + w > 280) break;
+                box(field_, x, 8 + row * 14, w, 5, syn[(row + k) % 6], 2, LV_OPA_40);
+                x += w + 6;
+            }
+        }
         box(root, 0, 198, 320, 8, col::card2, 3);
+        hint_ = box(field_, 34, 58, 220, 48, col::bg, 12, LV_OPA_90);
+        label_box(hint_, "Тапай багів, поки не втекли!", F14, col::ink, 0, 6, 220, LV_TEXT_ALIGN_CENTER);
+        label_box(hint_, "Червоні — 3 тапи, але дають +3", F12, col::red, 0, 26, 220, LV_TEXT_ALIGN_CENTER);
+        hint_ms_ = 2500;
         score_v_ = 0;
         lives_ = 3;
         spawn_ms_ = 0;
@@ -122,19 +142,24 @@ public:
         update_hud();
     }
     void spawn_bug() {
-        bool red = rnd(0, 5) == 0;
-        lv_obj_t *b = box(field_, rnd(4, 250), rnd(4, 128), 30, 26, red ? col::red : col::green, 12);
+        bool red = rnd(0, 4) == 0;
+        uint32_t body = red ? col::red : col::green, legs = red ? 0xc0566f : 0x6fae6a;
+        lv_obj_t *b = box(field_, rnd(10, 244), rnd(14, 120), 30, 24, body, 11);
         lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_set_ext_click_area(b, 8);
-        box(b, 7, 7, 4, 4, col::bg, 2);
-        box(b, 19, 7, 4, 4, col::bg, 2);
-        for (int i = 0; i < 3; i++) {
-            box(b, -3, 6 + i * 6, 4, 2, col::bg, 1);
-            box(b, 29, 6 + i * 6, 4, 2, col::bg, 1);
-        }
         lv_obj_add_flag(b, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+        lv_obj_set_ext_click_area(b, 10);
+        for (int i = 0; i < 3; i++) {  // legs
+            box(b, -5, 4 + i * 7, 6, 3, legs, 1);
+            box(b, 29, 4 + i * 7, 6, 3, legs, 1);
+        }
+        box(b, 7, -5, 3, 6, legs, 1);  // antennae
+        box(b, 20, -5, 3, 6, legs, 1);
+        box(b, 7, 6, 5, 5, col::crust, 3);  // eyes
+        box(b, 18, 6, 5, 5, col::crust, 3);
+        if (red)  // three health pips
+            for (int i = 0; i < 3; i++) box(b, 8 + i * 5, 16, 4, 4, col::white, 2);
         lv_obj_add_event_cb(b, bug_cb, LV_EVENT_PRESSED, this);
-        bugs_.push_back({b, red ? 3 : 1, (uint32_t)(1800 / speed_)});
+        bugs_.push_back({b, red ? 3 : 1, (uint32_t)(1900 / speed_), red});
     }
     static void bug_cb(lv_event_t *e) {
         auto *s = static_cast<GamesScreen *>(lv_event_get_user_data(e));
@@ -143,18 +168,30 @@ public:
             if (b.o == o && b.hp > 0) {
                 b.hp--;
                 if (b.hp == 0) {
-                    s->score_v_ += lv_obj_get_style_bg_color(o, 0).red > 200 ? 3 : 1;
+                    s->score_v_ += b.red ? 3 : 1;
                     s->bugs_caught_++;
                     b.ttl = 0;
                     lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
                     hal::beep(1760, 30);
                 } else {
-                    lv_obj_set_style_opa(o, LV_OPA_COVER - (3 - b.hp) * 60, 0);
+                    // knock one health pip off (pips are the last children)
+                    uint32_t n = lv_obj_get_child_count(o);
+                    lv_obj_add_flag(lv_obj_get_child(o, n - 3 + b.hp), LV_OBJ_FLAG_HIDDEN);
+                    b.ttl += 300;  // a moment to finish it off
+                    hal::beep(1320, 20);
                 }
                 s->update_hud();
             }
     }
     void frame_bugs(uint32_t dt) {
+        if (hint_) {
+            if (hint_ms_ > dt) {
+                hint_ms_ -= dt;
+                return;  // the game starts after the hint
+            }
+            lv_obj_delete(hint_);
+            hint_ = nullptr;
+        }
         spawn_ms_ += dt;
         if (spawn_ms_ > (uint32_t)(900 / speed_)) {
             spawn_ms_ = 0;
@@ -444,7 +481,8 @@ private:
     std::vector<Obstacle> obstacles_;
     std::vector<Card> cards_;
     int score_v_ = 0, lives_ = 3, bugs_caught_ = 0, moves_ = 0, first_ = -1, second_ = -1;
-    uint32_t spawn_ms_ = 0, flip_back_ms_ = 0, pressed_ms_ = 0;
+    uint32_t spawn_ms_ = 0, flip_back_ms_ = 0, pressed_ms_ = 0, hint_ms_ = 0;
+    lv_obj_t *hint_ = nullptr;
     float speed_ = 1, py_ = 0, vy_ = 0, dist_ = 0, next_ob_ = 0;
     bool holding_ = false;
 };
@@ -463,9 +501,9 @@ public:
         cv_.reset();
         lv_obj_clean(root);
         spinning_ = 0;
+        result_ = face_ = nullptr;
         title(root, "Рандомайзери");
         static const char *const names[] = {"Монетка", "Кубик", "Так чи ні", "Число"};
-        static const char *const subs[] = {"орел / решка", "1–6", "відповідь Clawd", nullptr};
         static const uint32_t cols[] = {col::yellow, col::accent, col::green, col::blue};
         for (int i = 0; i < 4; i++) {
             lv_obj_t *t = box(root, 12 + (i % 2) * 150, 54 + (i / 2) * 72, 142, 64, col::card, 16);
@@ -475,9 +513,12 @@ public:
             lv_obj_add_event_cb(t, pick_cb, LV_EVENT_CLICKED, this);
             box(t, 10, 12, 10, 40, cols[i], 5);
             label(t, names[i], F16, col::ink, 30, 12);
-            char b[24];
-            snprintf(b, sizeof b, "1–%d", max_);
-            label(t, subs[i] ? subs[i] : b, F12, col::muted, 30, 36);
+            char sub[40];
+            if (i == 0) snprintf(sub, sizeof sub, "орел / решка");
+            else if (i == 1) snprintf(sub, sizeof sub, "D4 – D20");
+            else if (i == 2) snprintf(sub, sizeof sub, "відповідь Clawd");
+            else snprintf(sub, sizeof sub, "1–%d", max_);
+            label_box(t, sub, F12, col::muted, 30, 36, 108);
         }
         // Clawd in the corner of the menu (D-25)
         cv_.reset(new ClawdView(root, 248, 14, 38));
@@ -494,7 +535,7 @@ public:
     std::string value(int kind) {
         switch (kind) {
             case 0: return rnd(0, 1) ? "Орел" : "Решка";
-            case 1: return std::to_string(rnd(1, 6));
+            case 1: return std::to_string(rnd(1, sides_));
             case 2: {
                 static const char *const a[] = {"Так!", "Ні", "Так", "Скоріше ні", "Звісно!", "Не зараз"};
                 return a[rnd(0, 5)];
@@ -503,40 +544,95 @@ public:
         }
     }
 
+    // Outline polygon around (cx, cy); points live in a member array (lv_line keeps the pointer).
+    lv_obj_t *polygon(lv_obj_t *p, lv_point_precise_t *pts, int n, int cx, int cy, int r, int rot_deg, uint32_t color) {
+        for (int i = 0; i <= n; i++) {
+            int32_t ang = (rot_deg + i * 360 / n + 360) % 360;
+            pts[i].x = cx + r * lv_trigo_cos(ang) / LV_TRIGO_SIN_MAX;
+            pts[i].y = cy + r * lv_trigo_sin(ang) / LV_TRIGO_SIN_MAX;
+        }
+        return line(p, pts, n + 1, 5, color);
+    }
+
+    // The die body for the current number of sides (D4, D6, D8, D12, D20).
+    void draw_die() {
+        lv_obj_clean(face_);
+        const int cx = 50, cy = 50;
+        switch (sides_) {
+            case 4: polygon(face_, pts_, 3, cx, cy + 10, 52, 270, col::peach); break;
+            case 8: polygon(face_, pts_, 4, cx, cy, 50, 270, col::blue); break;
+            case 12: polygon(face_, pts_, 5, cx, cy + 2, 48, 270, col::green); break;
+            case 20:
+                polygon(face_, pts_, 6, cx, cy, 50, 270, col::accent);
+                lv_obj_set_style_line_opa(polygon(face_, pts2_, 3, cx, cy + 6, 30, 270, col::accent), LV_OPA_40, 0);
+                break;
+            default: box(face_, 6, 6, 88, 88, col::white, 18); break;  // D6: pips are drawn in show()
+        }
+        result_ = label(face_, "", sides_ == 6 ? F12 : F30, sides_ == 6 ? col::white : col::ink, 0, 0);
+        if (sides_ == 6) lv_obj_add_flag(result_, LV_OBJ_FLAG_HIDDEN);
+    }
+
     void roll(int kind) {
         kind_ = kind;
         cv_.reset();
         lv_obj_clean(root);
         static const char *const names[] = {"Монетка", "Кубик", "Так чи ні", "Число"};
         title(root, names[kind]);
-        // a coin, a die, a bubble or a big number (D-25)
         if (kind == 0) {
-            face_ = circle(root, 100, 92, 46, col::yellow);
+            face_ = circle(root, 100, 96, 48, col::yellow);
             lv_obj_set_style_border_width(face_, 5, 0);
             lv_obj_set_style_border_color(face_, c(0xd9b45a), 0);
-            result_ = label_box(face_, "", F20, col::brown, 0, 30, 92, LV_TEXT_ALIGN_CENTER);
+            result_ = label(face_, "", F20, col::brown);
         } else if (kind == 1) {
-            face_ = box(root, 56, 48, 88, 88, col::white, 18);
-            result_ = label(face_, "", F12, col::white, 0, 0);  // value only; pips are drawn
-            lv_obj_add_flag(result_, LV_OBJ_FLAG_HIDDEN);
+            face_ = panel(root, 50, 46, 100, 100);
+            lv_obj_add_flag(face_, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+            draw_die();
+            static const int kinds[] = {4, 6, 8, 12, 20};
+            for (int i = 0; i < 5; i++) {
+                char b[8];
+                snprintf(b, sizeof b, "D%d", kinds[i]);
+                bool on = kinds[i] == sides_;
+                lv_obj_t *bt = button(root, b, 12 + i * 37, 152, 33, 26, on ? col::accent : col::card,
+                                      on ? col::bg : col::ink, die_cb, this, F12);
+                lv_obj_set_user_data(bt, (void *)(intptr_t)kinds[i]);
+            }
         } else if (kind == 2) {
-            face_ = box(root, 20, 56, 170, 70, col::card, 20);
-            result_ = label_box(face_, "", F20, col::ink, 0, 22, 170, LV_TEXT_ALIGN_CENTER);
+            face_ = box(root, 20, 60, 170, 70, col::card, 20);
+            result_ = label(face_, "", F20, col::ink);
         } else {
-            face_ = nullptr;
-            result_ = label_box(root, "", F54, col::ink, 0, 52, 200, LV_TEXT_ALIGN_CENTER);
+            face_ = panel(root, 0, 56, 200, 70);
+            result_ = label(face_, "", F54, col::ink);
+            button(root, "1–10", 20, 132, 52, 26, max_ == 10 ? col::accent : col::card, max_ == 10 ? col::bg : col::ink,
+                   max_cb, this, F12);
+            button(root, "1–100", 78, 132, 60, 26, max_ == 100 ? col::accent : col::card,
+                   max_ == 100 ? col::bg : col::ink, max_cb, this, F12);
         }
-        cv_.reset(new ClawdView(root, 196, 70, 80));
+        cv_.reset(new ClawdView(root, 204, 70, 80));
         cv_->set_emotion(Emotion::Surprised);
         cv_->set_pose(Pose::HoldUp);
         spinning_ = 700;
         final_ = value(kind);
-        button(root, "Ще", 20, 164, 80, 34, col::clawd, col::bg, again_cb, this, F14);
-        button(root, "Назад", 108, 164, 80, 34, col::card, col::ink, back_cb, this, F14);
-        if (kind == 3) {
-            button(root, "1–10", 20, 124, 52, 28, max_ == 10 ? col::accent : col::card, max_ == 10 ? col::bg : col::ink, max_cb, this, F12);
-            button(root, "1–100", 78, 124, 60, 28, max_ == 100 ? col::accent : col::card, max_ == 100 ? col::bg : col::ink, max_cb, this, F12);
+        int by = kind == 1 ? 188 : 172;
+        button(root, "Ще", 20, by, 80, 32, col::clawd, col::bg, again_cb, this, F14);
+        button(root, "Назад", 108, by, 80, 32, col::card, col::ink, back_cb, this, F14);
+    }
+
+    void show(const std::string &v) {
+        if (!result_ || !face_) return;
+        if (kind_ == 1 && sides_ == 6) {  // pips on the white square
+            draw_die();
+            set_text(result_, v);
+            int n = atoi(v.c_str());
+            static const int P[7][6][2] = {{}, {{1, 1}}, {{0, 0}, {2, 2}}, {{0, 0}, {1, 1}, {2, 2}},
+                                           {{0, 0}, {2, 0}, {0, 2}, {2, 2}},
+                                           {{0, 0}, {2, 0}, {1, 1}, {0, 2}, {2, 2}},
+                                           {{0, 0}, {2, 0}, {0, 1}, {2, 1}, {0, 2}, {2, 2}}};
+            for (int i = 0; i < n && n <= 6; i++) circle(face_, 24 + P[n][i][0] * 26, 24 + P[n][i][1] * 26, 8, col::bg);
+            return;
         }
+        set_text(result_, v);
+        lv_obj_center(result_);  // centred inside the coin / card / die
+        if (kind_ == 1 && sides_ == 4) lv_obj_align(result_, LV_ALIGN_CENTER, 0, 12);  // a triangle's centre sits lower
     }
 
     void frame(uint32_t dt) override {
@@ -553,25 +649,11 @@ public:
         }
         spinning_ = 0;
         show(final_);
-        if (kind_ == 3 || kind_ == 2) lv_obj_set_style_text_color(result_, c(col::clawd), 0);
+        if ((kind_ == 1 && sides_ != 6) || kind_ >= 2) lv_obj_set_style_text_color(result_, c(col::clawd), 0);
         if (cv_) {
             cv_->set_emotion(Emotion::Happy);
             cv_->set_pose(Pose::Jump);
         }
-    }
-
-    void show(const std::string &v) {
-        set_text(result_, v);
-        if (kind_ != 1 || !face_) return;
-        // die pips
-        lv_obj_clean(face_);
-        result_ = label(face_, v.c_str(), F12, col::white, 0, 0);
-        lv_obj_add_flag(result_, LV_OBJ_FLAG_HIDDEN);
-        int n = atoi(v.c_str());
-        static const int P[7][6][2] = {{}, {{1, 1}}, {{0, 0}, {2, 2}}, {{0, 0}, {1, 1}, {2, 2}},
-                                       {{0, 0}, {2, 0}, {0, 2}, {2, 2}}, {{0, 0}, {2, 0}, {1, 1}, {0, 2}, {2, 2}},
-                                       {{0, 0}, {2, 0}, {0, 1}, {2, 1}, {0, 2}, {2, 2}}};
-        for (int i = 0; i < n && n <= 6; i++) circle(face_, 18 + P[n][i][0] * 26, 18 + P[n][i][1] * 26, 8, col::bg);
     }
 
     static void again_cb(lv_event_t *e) {
@@ -587,11 +669,17 @@ public:
         s->max_ = s->max_ == 10 ? 100 : 10;
         s->later([s]() { s->roll(3); });
     }
+    static void die_cb(lv_event_t *e) {
+        auto *s = static_cast<OracleScreen *>(lv_event_get_user_data(e));
+        s->sides_ = (int)(intptr_t)lv_obj_get_user_data((lv_obj_t *)lv_event_get_current_target(e));
+        s->later([s]() { s->roll(1); });
+    }
 
 private:
     std::unique_ptr<ClawdView> cv_;
     lv_obj_t *result_ = nullptr, *face_ = nullptr;
-    int kind_ = 0, max_ = 100;
+    lv_point_precise_t pts_[8] = {}, pts2_[8] = {};
+    int kind_ = 0, max_ = 100, sides_ = 6;
     uint32_t spinning_ = 0, tick_ms_ = 0;
     std::string final_;
 };

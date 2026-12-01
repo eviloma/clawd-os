@@ -22,5 +22,7 @@ void empty_state(lv_obj_t *parent, int y, const char *title, const char *hint);
 // Cookie counter pill: "🍪 12" drawn with a CSS-like cookie (no emoji on device).
 lv_obj_t *cookie_pill(lv_obj_t *parent, int x, int y, unsigned n);
 lv_obj_t *cookie_icon(lv_obj_t *parent, int x, int y, int d);
+// Pictogram of a wardrobe / room item (catalogue id), 36×26 px.
+lv_obj_t *item_icon(lv_obj_t *parent, int id, int x, int y);
 
 }  // namespace ui

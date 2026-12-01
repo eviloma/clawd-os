@@ -17,10 +17,12 @@ namespace {
 lv_obj_t *scroll_list(lv_obj_t *p, int x, int y, int w, int h) {
     lv_obj_t *l = panel(p, x, y, w, h);
     lv_obj_add_flag(l, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE);  // scrolling starts only on a clickable object
     lv_obj_set_scroll_dir(l, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(l, LV_SCROLLBAR_MODE_OFF);
     lv_obj_set_flex_flow(l, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_row(l, 5, 0);
+    lv_obj_set_style_pad_bottom(l, 6, 0);
     return l;
 }
 
@@ -78,7 +80,7 @@ public:
         // progress of the day
         lv_obj_t *br = bar(content_, 226, 14, 84, 8, col::card2, col::green);
         bar_set(br, (int)(done * 1000 / app.todos.size()), col::green);
-        lv_obj_t *list = scroll_list(content_, 10, 38, 300, 146);
+        lv_obj_t *list = scroll_list(content_, 10, 38, 300, 140);
         for (auto &t : app.todos) {
             lv_obj_t *row = box(list, 0, 0, 300, 34, col::card, 11);
             lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE);
@@ -100,13 +102,14 @@ public:
             empty_state(content_, 60, "Плану ще немає", "Коли Claude Code складе план задач, він з'явиться тут.");
             return;
         }
-        lv_obj_t *list = scroll_list(content_, 10, 38, 300, 146);
+        lv_obj_t *list = scroll_list(content_, 10, 38, 300, 140);
         for (auto &t : app.tasks.items) {
             bool run = t.status == TaskStatus::InProgress, done = t.status == TaskStatus::Completed;
             lv_obj_t *row = box(list, 0, 0, 300, 30, col::card, 10);
-            if (run) {
-                lv_obj_set_style_border_width(row, 2, 0);
-                lv_obj_set_style_border_color(row, c(col::clawd), 0);
+            if (run) {  // outline, unlike a border, does not shift the row's content
+                lv_obj_set_style_outline_width(row, 2, 0);
+                lv_obj_set_style_outline_pad(row, -2, 0);
+                lv_obj_set_style_outline_color(row, c(col::clawd), 0);
             }
             checkbox(row, 6, 4, done ? 1 : run ? 2 : 0);
             lv_obj_t *l = label_box(row, t.title.c_str(), F12, done ? col::muted : col::ink, 36, 7, run ? 200 : 250);
@@ -323,6 +326,11 @@ public:
 
     // ---- wardrobe ("Речі")
     void open_wardrobe() {
+        // free the room scene underneath while the wardrobe is open (memory);
+        // closing it clears key_, so update() rebuilds the scene
+        cv_.reset();
+        lv_obj_clean(scene_);
+        lv_obj_clean(top_);
         wardrobe_ = panel(root, 0, 0, W, H);
         lv_obj_set_style_bg_color(wardrobe_, c(col::bg), 0);
         lv_obj_set_style_bg_opa(wardrobe_, LV_OPA_COVER, 0);
@@ -337,6 +345,7 @@ public:
         cookie_pill(wardrobe_, 250, 10, app.pet.cookies);
         lv_obj_t *grid = panel(wardrobe_, 8, 44, 304, 156);
         lv_obj_add_flag(grid, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_flag(grid, LV_OBJ_FLAG_CLICKABLE);  // scrolling starts only on a clickable object
         lv_obj_set_scroll_dir(grid, LV_DIR_VER);
         lv_obj_set_scrollbar_mode(grid, LV_SCROLLBAR_MODE_OFF);
         lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
@@ -349,16 +358,15 @@ public:
             bool own = app.eco.owns(it.id);
             bool worn = kind == ItemKind::Outfit ? app.pet.outfit == it.id : ((app.pet.room_items >> it.id) & 1u);
             bool locked = !own && it.min_level > lvl;
-            lv_obj_t *t = box(grid, 0, 0, 71, 68, col::card, 12);
+            lv_obj_t *t = box(grid, 0, 0, 71, 84, col::card, 12);
             if (worn) {
                 lv_obj_set_style_border_width(t, 2, 0);
                 lv_obj_set_style_border_color(t, c(col::accent), 0);
             }
             if (locked || (!own && it.price == 0)) lv_obj_set_style_opa(t, LV_OPA_50, 0);
-            static const uint32_t sw[] = {col::red, col::pink, col::green, col::yellow, col::peach, col::accent,
-                                          col::blue, col::teal, col::clawd, col::muted, col::green};
-            circle(t, 35, 18, 11, sw[it.id % 11]);
-            label_box(t, it.name, F12, col::ink, 2, 32, 67, LV_TEXT_ALIGN_CENTER);
+            item_icon(t, it.id, 17, 5);
+            lv_obj_t *nm = label_box(t, it.name, F12, col::ink, 0, 33, 71, LV_TEXT_ALIGN_CENTER, true);
+            lv_obj_set_height(nm, 30);  // up to two lines
             std::string tag;
             uint32_t tc = col::muted;
             if (worn) tag = kind == ItemKind::Outfit ? "вдягнено" : "стоїть", tc = col::accent;
@@ -366,7 +374,7 @@ public:
             else if (it.price == 0) tag = "сезонна";
             else if (locked) tag = "рів. " + std::to_string(it.min_level);
             else tag = std::to_string(it.price) + " печ.", tc = col::yellow;
-            label_box(t, tag.c_str(), F12, tc, 2, 50, 67, LV_TEXT_ALIGN_CENTER);
+            label_box(t, tag.c_str(), F12, tc, 2, 64, 67, LV_TEXT_ALIGN_CENTER);
             lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_user_data(t, (void *)(intptr_t)it.id);
             lv_obj_add_event_cb(t, item_cb, LV_EVENT_CLICKED, this);
