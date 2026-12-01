@@ -1,0 +1,403 @@
+// Headless simulator: runs the real UI (src/ui) and core (src/core) on the PC,
+// scripts touches and data, and writes PNG screenshots + a contact sheet.
+//   pio run -e sim && .pio/build/sim/program build/sim
+#include <lvgl.h>
+#include <stdio.h>
+#include <string.h>
+#include <string>
+#include <vector>
+#include "core/app.h"
+#include "core/fmt.h"
+#include "png.h"
+#include "sim.h"
+#include "ui/shell.h"
+
+using namespace clawd;
+
+static uint32_t g_ms = 0;
+static int64_t g_base_utc = 0;
+static uint16_t g_fb[320 * 240];
+static int g_px = 0, g_py = 0;
+static bool g_pressed = false;
+static ui::Shell *g_shell = nullptr;
+static App *g_app = nullptr;
+static std::string g_out = "build/sim";
+static std::vector<std::string> g_shots;
+static int g_fail = 0;
+static std::vector<std::vector<uint8_t>> g_frames;
+
+static uint32_t tick_cb() { return g_ms; }
+
+static void flush_cb(lv_display_t *d, const lv_area_t *, uint8_t *) { lv_display_flush_ready(d); }
+
+static void read_cb(lv_indev_t *, lv_indev_data_t *data) {
+    data->point.x = g_px;
+    data->point.y = g_py;
+    data->state = g_pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+    if (g_pressed && g_shell) g_shell->user_activity();
+}
+
+// Advance virtual time by `ms`, running LVGL and the app like the device loop.
+static void step(uint32_t ms) {
+    for (uint32_t t = 0; t < ms; t += 5) {
+        g_ms += 5;
+        g_app->set_time(g_base_utc + g_ms / 1000, true);
+        g_app->tick();
+        g_shell->loop(g_ms);
+        lv_timer_handler();
+    }
+}
+
+static void tap(int x, int y, uint32_t hold = 80) {
+    g_px = x;
+    g_py = y;
+    g_pressed = true;
+    step(hold);
+    g_pressed = false;
+    step(150);
+}
+
+static void swipe(int x0, int x1, int y = 120) {
+    g_px = x0;
+    g_py = y;
+    g_pressed = true;
+    step(20);
+    int steps = 8;
+    for (int i = 1; i <= steps; i++) {
+        g_px = x0 + (x1 - x0) * i / steps;
+        step(10);
+    }
+    g_pressed = false;
+    step(400);
+}
+
+static void shot(const char *name) {
+    lv_refr_now(nullptr);
+    std::vector<uint8_t> rgb(320 * 240 * 3);
+    for (int i = 0; i < 320 * 240; i++) {
+        uint16_t v = g_fb[i];
+        uint8_t r = (v >> 11) & 0x1f, g = (v >> 5) & 0x3f, b = v & 0x1f;
+        rgb[i * 3] = (r << 3) | (r >> 2);
+        rgb[i * 3 + 1] = (g << 2) | (g >> 4);
+        rgb[i * 3 + 2] = (b << 3) | (b >> 2);
+    }
+    std::string path = g_out + "/" + name + ".png";
+    png::write(path.c_str(), rgb.data(), 320, 240);
+    g_shots.push_back(name);
+    g_frames.push_back(rgb);
+}
+
+static void check(bool ok, const char *what) {
+    if (!ok) {
+        printf("FAIL: %s\n", what);
+        g_fail++;
+    } else {
+        printf("ok:   %s\n", what);
+    }
+}
+
+// Sheets of 4×3 screenshots (sheet-1.png, …) for quick review.
+static void contact_sheet() {
+    const int cols = 4, rows = 3, gap = 8, w = 320, h = 240;
+    const int sw = cols * w + (cols + 1) * gap, sh = rows * h + (rows + 1) * gap;
+    int n = 1;
+    for (size_t first = 0; first < g_frames.size(); first += cols * rows, n++) {
+        std::vector<uint8_t> img((size_t)sw * sh * 3, 0x55);
+        for (int k = 0; k < cols * rows && first + k < g_frames.size(); k++) {
+            int ox = gap + (k % cols) * (w + gap), oy = gap + (k / cols) * (h + gap);
+            const auto &f = g_frames[first + k];
+            for (int y = 0; y < h; y++) memcpy(&img[((size_t)(oy + y) * sw + ox) * 3], &f[(size_t)y * w * 3], w * 3);
+        }
+        std::string p = g_out + "/sheet-" + std::to_string(n) + ".png";
+        png::write(p.c_str(), img.data(), sw, sh);
+    }
+    std::string p = g_out + "/index.txt";
+    FILE *f = fopen(p.c_str(), "w");
+    if (!f) return;
+    for (size_t i = 0; i < g_shots.size(); i++) fprintf(f, "%d %s\n", (int)i + 1, g_shots[i].c_str());
+    fclose(f);
+}
+
+static void demo_data(App &a) {
+    a.settings.first_run_done = true;
+    a.settings.pair_token = "demo";
+    a.sys.wifi = true;
+    a.sys.bridge = true;
+    a.sys.sd = true;
+    a.sys.ip = "192.168.1.42";
+    a.pet.cookies = 23;
+    a.pet.xp = 1240;
+    a.pet.food = 72;
+    a.pet.mood = 81;
+    a.pet.energy = 64;
+    a.pet.owned = (1u << 0) | (1u << 1) | (1u << 5) | (1u << 16) | (1u << 18) | (1u << 23);
+    a.pet.room_items = (1u << 16) | (1u << 23);
+    a.pet.badges = 0x0423;
+    a.stats.tokens_total = 3400000;
+    a.stats.sessions_total = 148;
+    a.stats.streak = 12;
+    a.stats.best_streak = 19;
+    a.stats.pomodoros_total = 37;
+    a.stats.today.tokens = 182000;
+    a.stats.today.sessions = 4;
+    a.stats.today.xp = 120;
+    a.limits.five_hour = {true, 37, g_base_utc + 3 * 3600 + 12 * 60};
+    a.limits.seven_day = {true, 7, g_base_utc + 2 * 86400 + 5 * 3600};
+    a.limits.at = g_base_utc;
+    a.weather.valid = true;
+    a.weather.temp = -2;
+    a.weather.feels = -6;
+    a.weather.code = 71;
+    a.weather.t_min = -5;
+    a.weather.t_max = 1;
+    a.weather.next_hour = 18;
+    a.weather.next_code = 3;
+    a.weather.next_temp = -3;
+    a.weather.sunrise = g_base_utc - 6 * 3600;
+    a.weather.sunset = g_base_utc + 2 * 3600;
+    a.weather.at = g_base_utc;
+    a.todos = {{1, "Купити ялинку", "18:00", false, 0},
+               {2, "Подзвонити мамі", "", true, g_base_utc - 3600},
+               {3, "Код-рев'ю PR #42", "11:00", true, g_base_utc - 7200},
+               {4, "Спортзал", "19:30", false, 0},
+               {5, "Загорнути подарунки", "", false, 0}};
+    a.alarms = {{1, 7, 30, 0x1F, true, ""}, {2, 9, 0, 0x60, false, "Вихідні"}};
+    a.tasks.sid = "s1";
+    a.tasks.items = {{"1", "Прочитати протокол", TaskStatus::Completed},
+                     {"2", "Написати парсер ICS", TaskStatus::Completed},
+                     {"3", "Тести для економіки", TaskStatus::InProgress},
+                     {"4", "Екран лімітів", TaskStatus::Pending},
+                     {"5", "Симулятор", TaskStatus::Pending}};
+    CalEvent e1;
+    e1.uid = "e1";
+    e1.title = "Стендап з командою";
+    e1.location = "Zoom";
+    e1.start = g_base_utc + 25 * 60;
+    e1.end = e1.start + 900;
+    CalEvent e2;
+    e2.uid = "e2";
+    e2.title = "Йога";
+    e2.start = g_base_utc + 5 * 3600;
+    e2.end = e2.start + 3600;
+    CalEvent e3;
+    e3.uid = "e3";
+    e3.title = "Новорічний корпоратив";
+    e3.location = "Офіс";
+    e3.start = g_base_utc + 26 * 3600;
+    e3.end = e3.start + 3 * 3600;
+    a.cal.events = {e1, e2, e3};
+    a.cal.ok = true;
+    a.cal.at = g_base_utc;
+    a.media.state = MediaState::Playing;
+    a.media.title = "Щедрик";
+    a.media.artist = "Mykola Leontovych";
+    a.media.pos = 74;
+    a.media.dur = 215;
+    a.media.at = g_base_utc;
+    a.pc.valid = true;
+    a.pc.cpu = 34;
+    a.pc.cpu_temp = 52;
+    a.pc.gpu = 12;
+    a.pc.gpu_temp = 41;
+    a.pc.ram = 61;
+    a.pc.at = g_base_utc;
+    a.events = {{EventKind::Done, "clawd-os", "Тести проходять: 20 з 20", g_base_utc - 120},
+                {EventKind::Asks, "api-server", "Питає, чи можна оновити залежності", g_base_utc - 900},
+                {EventKind::Error, "website", "Збірка впала: не знайдено модуль", g_base_utc - 3600}};
+    sim::hal_log.letter =
+        "Привіт! Це маленький Clawd — він житиме в тебе на столі, стежитиме за Claude Code і нагадуватиме "
+        "про перерви. Бережи його! Твій Таємний Санта";
+}
+
+int main(int argc, char **argv) {
+    if (argc > 1) g_out = argv[1];
+    // 2026-12-01 14:00 Kyiv (12:00 UTC), Tuesday
+    g_base_utc = 1796126400;
+
+    lv_init();
+    lv_tick_set_cb(tick_cb);
+    lv_display_t *disp = lv_display_create(320, 240);
+    lv_display_set_color_format(disp, LV_COLOR_FORMAT_RGB565);
+    lv_display_set_buffers(disp, g_fb, nullptr, sizeof g_fb, LV_DISPLAY_RENDER_MODE_DIRECT);
+    lv_display_set_flush_cb(disp, flush_cb);
+    lv_indev_t *ind = lv_indev_create();
+    lv_indev_set_type(ind, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(ind, read_cb);
+
+    static App app;
+    g_app = &app;
+    uint32_t seed = 7;
+    app.rand32 = [seed]() mutable {
+        seed = seed * 1664525u + 1013904223u;
+        return seed;
+    };
+    lv_rand_set_seed(42);
+    std::vector<std::string> sent;
+    app.send = [&](const std::string &s) { sent.push_back(s); };
+    app.set_time(g_base_utc, true);
+    demo_data(app);
+
+    static ui::Shell shell(app);
+    g_shell = &shell;
+    shell.begin();
+    step(500);
+
+    // ---------------------------------------------------------------- carousel
+    shot("01-home");
+    swipe(260, 40);
+    check(shell.current() == ScreenId::Limits, "swipe left opens Limits");
+    shot("02-limits");
+    swipe(260, 40);
+    shot("04-clock");
+    swipe(260, 40);
+    shot("05-focus");
+    swipe(260, 40);
+    shot("10-todo");
+    swipe(40, 260);
+    check(shell.current() == ScreenId::Focus, "swipe right goes back");
+    tap(300, 221);  // list button
+    check(shell.in_list(), "list button opens the app list");
+    shot("06-app-list");
+
+    // every app via go()
+    struct {
+        ScreenId id;
+        const char *name;
+    } apps[] = {{ScreenId::Notify, "03-notify"},   {ScreenId::Calendar, "11-calendar"}, {ScreenId::Stats, "12-stats"},
+                {ScreenId::Care, "13-care"},       {ScreenId::Games, "14-games"},       {ScreenId::Oracle, "15-oracle"},
+                {ScreenId::Photo, "16-photo"},     {ScreenId::Music, "17-music"},       {ScreenId::Alarm, "18-alarm"},
+                {ScreenId::PcMonitor, "09-pc"},    {ScreenId::Settings, "07-settings"}};
+    for (auto &a : apps) {
+        shell.go(a.id);
+        step(400);
+        shot(a.name);
+    }
+    shell.back_to_carousel();
+    shell.go(ScreenId::Home);
+    step(300);
+
+    // ---------------------------------------------------------------- home scenes
+    app.sessions.push_back({"s1", "clawd-os", "Пишу тести…", SessionState::Working, app.now});
+    app.touch();
+    step(300);
+    shot("01b-home-working");
+    app.sessions.back().state = SessionState::Waiting;
+    app.touch();
+    step(300);
+    shot("01c-home-waiting");
+    app.sessions.clear();
+    app.sys.bridge = false;
+    app.touch();
+    step(300);
+    shot("21a-home-pc-offline");
+    app.sys.wifi = false;
+    app.touch();
+    step(300);
+    shot("21b-home-no-wifi");
+    app.sys.wifi = true;
+    app.sys.bridge = true;
+    app.pet.sleeping = true;
+    app.touch();
+    step(300);
+    shot("01d-home-night");
+    app.pet.sleeping = false;
+    app.touch();
+    step(300);
+
+    // ---------------------------------------------------------------- limits danger
+    shell.go(ScreenId::Limits);
+    app.limits.five_hour.pct = 92;
+    app.limits.seven_day.pct = 84;
+    app.touch();
+    step(300);
+    shot("02b-limits-danger");
+    app.limits.five_hour.valid = app.limits.seven_day.valid = false;
+    app.touch();
+    step(300);
+    shot("02c-limits-empty");
+    app.limits.five_hour = {true, 37, g_base_utc + 3 * 3600};
+    app.limits.seven_day = {true, 7, g_base_utc + 2 * 86400};
+
+    // ---------------------------------------------------------------- overlays
+    shell.go(ScreenId::Home);
+    step(300);
+    std::string reply;
+    const char *perm = R"({"t":"perm_request","id":"p1","sid":"s1","project":"api-server","tool":"Bash","summary":"npm run migrate --force"})";
+    app.on_link(perm, strlen(perm), true, reply);
+    const char *perm2 = R"({"t":"perm_request","id":"p2","sid":"s1","project":"api-server","tool":"Edit","summary":"src/db.ts"})";
+    app.on_link(perm2, strlen(perm2), true, reply);
+    step(400);
+    shot("03b-permission");
+    tap(60, 212);  // "Так"
+    check(!sent.empty() && sent.back().find("\"allow\"") != std::string::npos && sent.back().find("p1") != std::string::npos,
+          "tapping Так sends perm_answer allow for p1");
+    check(app.perms.size() == 1, "queue shows the next request");
+    tap(260, 212);  // "Ні"
+    check(sent.back().find("\"deny\"") != std::string::npos, "tapping Ні sends deny");
+    step(300);
+
+    app.ringing_alarm = 1;
+    app.touch();
+    step(400);
+    shot("18b-alarm-ringing");
+    // hold the stop button 3 s
+    g_px = 208;
+    g_py = 150;
+    g_pressed = true;
+    step(3200);
+    g_pressed = false;
+    step(200);
+    check(app.ringing_alarm < 0, "holding stop for 3 s stops the alarm");
+
+    app.cal.events[0].start = app.now + 240;
+    app.touch();
+    step(400);
+    shot("11b-reminder");
+    tap(90, 172);  // Ок
+    check(app.reminder() == nullptr, "reminder Ок dismisses");
+
+    app.salute_until = app.now + 60;
+    app.touch();
+    step(800);
+    shot("19-new-year");
+    tap(160, 120);
+    check(app.salute_until == 0, "tap closes the salute");
+
+    const char *ps = R"({"t":"pair_start"})";
+    app.on_link(ps, strlen(ps), false, reply);
+    step(300);
+    shot("07b-pairing");
+    app.close_pairing();
+    app.sys.update_offer = true;
+    app.sys.update_fw = "1.1.0";
+    app.sys.update_notes = "Нові костюми і швидша карусель";
+    app.touch();
+    step(300);
+    shot("07c-update");
+    app.decline_update();
+    step(300);
+
+    app.toasts.push_back("Бейдж: Тиждень поспіль");
+    step(400);
+    shot("12b-toast");
+    step(3000);
+
+    // ---------------------------------------------------------------- night mode
+    app.sys.night = true;
+    app.touch();
+    step(31000);
+    shot("21c-night");
+    tap(160, 120);
+    app.sys.night = false;
+    step(300);
+
+    // ---------------------------------------------------------------- first run
+    app.settings.first_run_done = false;
+    shell.restart();
+    step(500);
+    shot("08-first-run");
+
+    contact_sheet();
+    printf("%d screenshots in %s, %d failed checks\n", (int)g_shots.size(), g_out.c_str(), g_fail);
+    return g_fail ? 1 : 0;
+}

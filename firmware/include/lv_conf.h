@@ -4,7 +4,7 @@
 #ifndef LV_CONF_H
 #define LV_CONF_H
 
-#include <stdint.h>
+/* No includes here: LVGL also feeds this file to the assembler. */
 
 /* ---- Colour & memory ---- */
 #define LV_COLOR_DEPTH 16
@@ -31,7 +31,7 @@
 #define LV_DRAW_SW_SUPPORT_XRGB8888 0
 #define LV_DRAW_SW_SUPPORT_ARGB8888 1
 #define LV_DRAW_SW_SUPPORT_L8 1
-#define LV_DRAW_SW_SUPPORT_AL88 0
+#define LV_DRAW_SW_SUPPORT_AL88 1
 #define LV_DRAW_SW_SUPPORT_A8 1
 #define LV_DRAW_SW_SUPPORT_I1 1
 #define LV_DRAW_SW_COMPLEX 1
@@ -68,7 +68,7 @@
 #define LV_USE_FONT_PLACEHOLDER 1
 #define LV_USE_FONT_COMPRESSED 0
 #define LV_TXT_ENC LV_TXT_ENC_UTF8
-#define LV_TXT_BREAK_CHARS " ,.;:-_)]}"
+#define LV_TXT_BREAK_CHARS " ,;:)]}"
 
 /* ---- Widgets ---- */
 #define LV_WIDGETS_HAS_DEFAULT_VALUE 0
@@ -78,7 +78,7 @@
 #define LV_USE_BUTTON 1
 #define LV_USE_BUTTONMATRIX 0
 #define LV_USE_CALENDAR 0
-#define LV_USE_CANVAS 0
+#define LV_USE_CANVAS 1 /* needed by LV_USE_QRCODE */
 #define LV_USE_CHART 0
 #define LV_USE_CHECKBOX 0
 #define LV_USE_DROPDOWN 0

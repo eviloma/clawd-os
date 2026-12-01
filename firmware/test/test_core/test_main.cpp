@@ -333,9 +333,13 @@ static void test_protocol_flow() {
     h.msg(R"({"t":"perm_request","id":"p1","sid":"s1","project":"clawd-os","tool":"Bash","summary":"npm test"})");
     h.msg(R"({"t":"perm_request","id":"p1","sid":"s1","project":"clawd-os","tool":"Bash","summary":"npm test"})");
     TEST_ASSERT_EQUAL(1, (int)h.app.perms.size());
-    h.app.perm_answer("p1", "allow");
+    h.msg(R"({"t":"perm_request","id":"p9","summary":"ls"})");
+    h.app.perm_answer(h.app.perms.front().id, "allow");  // reference into the queue (as the UI does)
+    TEST_ASSERT_TRUE(h.sent.back().find("\"id\":\"p1\"") != std::string::npos);
+    TEST_ASSERT_EQUAL_STRING("p9", h.app.perms.front().id.c_str());
+    h.app.perm_answer("p9", "deny");
     TEST_ASSERT_EQUAL(0, (int)h.app.perms.size());
-    TEST_ASSERT_TRUE(h.sent.back().find("\"decision\":\"allow\"") != std::string::npos);
+    TEST_ASSERT_TRUE(h.sent.back().find("\"decision\":\"deny\"") != std::string::npos);
     h.msg(R"({"t":"perm_request","id":"p2","summary":"rm -rf build"})");
     h.msg(R"({"t":"perm_cancel","id":"p2","reason":"answered_in_terminal"})");
     TEST_ASSERT_EQUAL(0, (int)h.app.perms.size());

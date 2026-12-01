@@ -353,7 +353,8 @@ void App::on_link_state(bool connected, bool usb) {
 
 // ================================================================ actions
 
-void App::perm_answer(const std::string &id, const char *decision) {
+void App::perm_answer(const std::string &id_ref, const char *decision) {
+    const std::string id = id_ref;  // id_ref may point into perms, which we modify below
     for (size_t i = 0; i < perms.size(); i++)
         if (perms[i].id == id) {
             perms.erase(perms.begin() + i);

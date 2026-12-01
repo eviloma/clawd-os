@@ -1,6 +1,7 @@
 // Generates firmware/src/ui/fonts/*.c with lv_font_conv.
 // Usage: cd tools/fonts && npm install && npm run gen
 import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,5 +32,9 @@ for (const f of fonts) {
   const cyr = f.cyr === undefined ? CYR : f.cyr;
   if (cyr) args.push('--font', fs(f.fam, 'cyrillic', f.w), '-r', cyr);
   execFileSync(process.execPath, args, { stdio: 'inherit' });
+  // LVGL symbols (LV_SYMBOL_*) come from the built-in Montserrat font.
+  const file = join(out, `${f.name}.c`);
+  const fb = f.size >= 18 ? 'lv_font_montserrat_20' : 'lv_font_montserrat_14';
+  writeFileSync(file, readFileSync(file, 'utf8').replace('.fallback = NULL,', `.fallback = &${fb},`));
   console.log('ok', f.name);
 }
