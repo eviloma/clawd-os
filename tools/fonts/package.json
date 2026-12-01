@@ -1,0 +1,11 @@
+{
+  "name": "clawd-fonts",
+  "private": true,
+  "description": "Generates LVGL fonts for Clawd OS (Nunito, Caveat) with Cyrillic",
+  "scripts": { "gen": "node gen.mjs" },
+  "dependencies": {
+    "@fontsource/caveat": "5.1.0",
+    "@fontsource/nunito": "5.1.0",
+    "lv_font_conv": "1.5.3"
+  }
+}
