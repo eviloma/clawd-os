@@ -39,6 +39,7 @@ private:
     void update_chrome();
     void update_overlay();
     void update_night(uint32_t now_ms);
+    void update_boot(uint32_t now_ms);
     void subscribe_for(Screen *s);
     void finish_anim();
     static void gesture_cb(lv_event_t *e);
@@ -58,7 +59,9 @@ private:
     std::string ov_key_;
     lv_obj_t *toast_ = nullptr;
     uint32_t toast_until_ = 0;
-    lv_obj_t *night_ = nullptr;
+    lv_obj_t *night_ = nullptr, *boot_ = nullptr;
+    uint32_t boot_started_ = 0;
+    bool boot_done_ = false;
     uint32_t last_touch_ms_ = 0, last_update_ms_ = 0, last_frame_ms_ = 0;
     uint32_t seen_rev_ = 0;
     int64_t seen_sec_ = 0;

@@ -89,7 +89,8 @@ void Shell::restart() {
     lv_obj_clean(lv_layer_top());
     lv_obj_remove_event_cb(scr_, gesture_cb);
     lv_obj_clean(scr_);
-    ov_ = night_ = toast_ = nullptr;
+    ov_ = night_ = toast_ = boot_ = nullptr;
+    boot_done_ = true;
     ov_kind_ = 0;
     ov_key_.clear();
     begin();
@@ -605,6 +606,60 @@ void Shell::update_night(uint32_t now_ms) {
     }
 }
 
+// ================================================================ boot checklist (D-34)
+
+void Shell::update_boot(uint32_t now_ms) {
+    if (boot_done_) return;
+    if (!boot_) {
+        boot_started_ = now_ms;
+        boot_ = box(lv_layer_top(), 0, 0, W, H, col::bg);
+        lv_obj_add_flag(boot_, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_event_cb(boot_, [](lv_event_t *e) { static_cast<Shell *>(lv_event_get_user_data(e))->boot_started_ = 0; },
+                            LV_EVENT_CLICKED, this);
+        ClawdView *cv = new ClawdView(boot_, 16, 64, 70);
+        cv->set_emotion(Emotion::Happy);
+        cv->set_pose(Pose::Wave);
+        lv_obj_add_event_cb(boot_, [](lv_event_t *e) { delete static_cast<ClawdView *>(lv_event_get_user_data(e)); },
+                            LV_EVENT_DELETE, cv);
+        label(boot_, "Прокидаюсь…", F20, col::ink, 116, 22);
+        lv_obj_t *list = panel(boot_, 116, 58, 196, 170);
+        lv_obj_set_user_data(boot_, list);
+    }
+    struct Item {
+        const char *name;
+        int state;  // 0 waiting, 1 ok, 2 problem
+        std::string note;
+    };
+    bool paired = !app.settings.pair_token.empty();
+    Item items[] = {
+        {"Екран і тач", 1, ""},
+        {"SD-картка", app.sys.sd ? 1 : 2, app.sys.sd ? "" : "немає"},
+        {"Wi-Fi", app.sys.wifi ? 1 : app.sys.ap_mode ? 2 : 0, app.sys.wifi ? "" : app.sys.ap_mode ? "Clawd-setup" : ""},
+        {"ПК-міст", app.sys.bridge ? 1 : paired ? 0 : 2, app.sys.bridge ? "" : paired ? "" : "не спарено"},
+        {"Час і погода", app.sys.time_valid && app.weather.valid ? 1 : 0, ""},
+    };
+    lv_obj_t *list = (lv_obj_t *)lv_obj_get_user_data(boot_);
+    lv_obj_clean(list);
+    bool all = true;
+    for (int i = 0; i < 5; i++) {
+        const Item &it = items[i];
+        all &= it.state != 0;
+        uint32_t cc = it.state == 1 ? col::green : it.state == 2 ? col::yellow : col::card2;
+        lv_obj_t *dot = box(list, 0, i * 32 + 2, 22, 22, cc, 7);
+        lv_obj_center(label(dot, it.state == 1 ? LV_SYMBOL_OK : it.state == 2 ? "!" : "", &lv_font_montserrat_14, col::bg));
+        label(list, it.name, F14, it.state ? col::ink : col::muted, 32, i * 32 + 3);
+        if (!it.note.empty()) label_box(list, it.note.c_str(), F12, col::muted, 100, i * 32 + 5, 94, LV_TEXT_ALIGN_RIGHT);
+    }
+    uint32_t elapsed = now_ms - boot_started_;
+    bool timeout = boot_started_ == 0 || elapsed > 10000;
+    if ((all && elapsed > 1500) || timeout) {
+        boot_done_ = true;
+        lv_obj_fade_out(boot_, 250, 0);
+        lv_obj_delete_delayed(boot_, 300);
+        boot_ = nullptr;
+    }
+}
+
 // ================================================================ loop
 
 void Shell::loop(uint32_t now_ms) {
@@ -650,6 +705,8 @@ void Shell::loop(uint32_t now_ms) {
         toast_until_ = now_ms + 2600;
     }
     update_night(now_ms);
+    if (mode_ != Mode::FirstRun) update_boot(now_ms);
+    else boot_done_ = true;
 }
 
 }  // namespace ui

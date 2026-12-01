@@ -243,8 +243,13 @@ int main(int argc, char **argv) {
 
     static ui::Shell shell(app);
     g_shell = &shell;
+    app.sys.bridge = false;   // the bridge connects a bit later
     shell.begin();
-    step(500);
+    step(300);
+    shot("21d-boot-checklist");
+    app.sys.bridge = true;
+    app.touch();
+    step(2500);  // everything is ready → the checklist goes away
 
     // ---------------------------------------------------------------- carousel
     shot("01-home");
