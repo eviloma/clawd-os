@@ -248,7 +248,7 @@ public:
         // stale marker (D-34): data older than 15 min
         if (any && app.now - l.at > 15 * 60 && l.at) {
             std::string s = "станом на " + hhmm(to_local(l.at, app.settings.tz));
-            if (!stale_) stale_ = label(root, "", F12, col::muted, 150, 30);
+            if (!stale_) stale_ = label_box(root, "", F12, col::muted, 160, 30, 100, LV_TEXT_ALIGN_RIGHT);
             set_text(stale_, s);
         } else if (stale_) {
             set_text(stale_, "");

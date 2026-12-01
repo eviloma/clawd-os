@@ -710,6 +710,7 @@ void Shell::loop(uint32_t now_ms) {
         std::string s = app.toasts.front();
         app.toasts.erase(app.toasts.begin());
         toast_ = box(lv_layer_top(), 0, 26, LV_SIZE_CONTENT, LV_SIZE_CONTENT, col::card, 14);
+        lv_obj_add_flag(toast_, LV_OBJ_FLAG_USER_2);  // floats over everything for a moment (UI lint skips it)
         lv_obj_set_style_pad_hor(toast_, 14, 0);
         lv_obj_set_style_pad_ver(toast_, 6, 0);
         lv_obj_set_style_border_width(toast_, 2, 0);

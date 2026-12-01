@@ -3,6 +3,7 @@
 //   pio run -e sim && .pio/build/sim/program build/sim
 #include <lvgl.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <string>
 #include <vector>
@@ -128,6 +129,146 @@ static void contact_sheet() {
 }
 
 
+
+// ---------------------------------------------------------------- monkey test
+// Thousands of random taps, swipes, long presses, bridge messages and state
+// flips. Crashes and LVGL asserts abort the process; memory must not creep.
+static uint32_t mk_seed = 1;
+static uint32_t mk_rand(uint32_t n) {
+    mk_seed = mk_seed * 1103515245u + 12345u;
+    return (mk_seed >> 8) % n;
+}
+
+static int monkey(App &app, ui::Shell &shell, int actions, uint32_t seed) {
+    mk_seed = seed;
+    std::string reply;
+    int perm_n = 0, problems = 0;
+    lv_mem_monitor_t mon;
+    long baseline = -1;
+    auto link = [&](const std::string &j) { app.on_link(j.c_str(), j.size(), true, reply); };
+    static const ScreenId all[] = {ScreenId::Home, ScreenId::Limits, ScreenId::Notify, ScreenId::Clock,
+                                   ScreenId::Focus, ScreenId::Todo, ScreenId::Calendar, ScreenId::Stats,
+                                   ScreenId::Care, ScreenId::Games, ScreenId::Oracle, ScreenId::Photo,
+                                   ScreenId::Music, ScreenId::Alarm, ScreenId::PcMonitor, ScreenId::Settings};
+    size_t lint0 = lint::all().size();
+    for (int i = 1; i <= actions; i++) {
+        uint32_t r = mk_rand(100);
+        char b[256];
+        if (r < 50) {
+            tap((int)mk_rand(320), (int)mk_rand(240), 40 + mk_rand(150));
+        } else if (r < 62) {
+            if (mk_rand(2)) swipe(280, 40, 40 + (int)mk_rand(160));
+            else swipe(40, 280, 40 + (int)mk_rand(160));
+        } else if (r < 66) {
+            tap((int)mk_rand(320), (int)mk_rand(240), 600 + mk_rand(3000));  // long press / hold
+        } else if (r < 80) {
+            switch (mk_rand(12)) {
+                case 0:
+                    snprintf(b, sizeof b, R"({"t":"perm_request","id":"m%d","sid":"s1","project":"proj","tool":"Bash","summary":"cmd %d"})", ++perm_n, perm_n);
+                    link(b);
+                    break;
+                case 1:
+                    snprintf(b, sizeof b, R"({"t":"perm_cancel","id":"m%d"})", (int)mk_rand(perm_n + 1));
+                    link(b);
+                    break;
+                case 2: {
+                    static const char *const st[] = {"working", "idle", "waiting", "ended"};
+                    snprintf(b, sizeof b, R"({"t":"session","sid":"s%d","project":"p","state":"%s","activity":"роблю щось"})",
+                             (int)mk_rand(3), st[mk_rand(4)]);
+                    link(b);
+                    break;
+                }
+                case 3: link(R"({"t":"event","kind":"done","project":"p","text":"готово"})"); break;
+                case 4:
+                    snprintf(b, sizeof b, R"({"t":"limits","five_hour":{"pct":%d,"resets_at":%lld},"seven_day":{"pct":%d,"resets_at":%lld}})",
+                             (int)mk_rand(101), (long long)app.now + 3600, (int)mk_rand(101), (long long)app.now + 86400);
+                    link(b);
+                    break;
+                case 5:
+                    snprintf(b, sizeof b, R"({"t":"tasks","sid":"s1","items":[{"id":"1","title":"a","status":"%s"},{"id":"2","title":"b","status":"pending"}]})",
+                             mk_rand(2) ? "completed" : "in_progress");
+                    link(b);
+                    break;
+                case 6: link(mk_rand(2) ? R"({"t":"media","state":"playing","title":"T","artist":"A","pos":5,"dur":100})"
+                                        : R"({"t":"media","state":"none"})"); break;
+                case 7:
+                    snprintf(b, sizeof b, R"({"t":"pc","cpu":%d,"cpu_temp":%d,"gpu":%d,"ram":%d})", (int)mk_rand(101), (int)mk_rand(110),
+                             (int)mk_rand(101), (int)mk_rand(101));
+                    link(b);
+                    break;
+                case 8: link(R"({"t":"update_available","fw":"2.0.0","notes":"n"})"); break;
+                case 9: link(R"({"t":"pair_start"})"); break;
+                case 10:
+                    snprintf(b, sizeof b, R"({"t":"stats","day":"x","tokens":%u})", (unsigned)(app.stats.today.tokens + mk_rand(50000)));
+                    link(b);
+                    break;
+                default: link(R"({"t":"ping"})"); break;
+            }
+        } else if (r < 86) {
+            shell.go(all[mk_rand(kScreenCount)]);
+        } else if (r < 89) {
+            shell.open_list();
+        } else if (r < 93) {
+            switch (mk_rand(7)) {
+                case 0: app.on_link_state(!app.sys.bridge, false); break;
+                case 1: app.sys.wifi = !app.sys.wifi; break;
+                case 2: app.sys.night = !app.sys.night; break;
+                case 3: app.ringing_alarm = app.alarms.empty() ? 0 : app.alarms[0].id; break;
+                case 4: app.salute_until = app.now + 5; break;
+                case 5: app.toasts.push_back("тост"); break;
+                default:
+                    if (!app.cal.events.empty()) {
+                        app.cal.events[0].start = app.now + 120;
+                        app.cal.dismissed_uid.clear();
+                    }
+            }
+            app.touch();
+        } else if (r < 95) {
+            g_base_utc += 600 + mk_rand(86400);  // time jumps
+        } else {
+            step(500 + mk_rand(4000));  // idle (timers, night mode)
+        }
+        step(30 + mk_rand(300));
+        if (i % 37 == 0 && !shell.animating()) lint::run("monkey-state");  // whatever random state we are in
+        if (i % 250 == 0) {
+            // settle on Home with no overlays, then look at the memory in use
+            app.perms.clear();
+            app.ringing_alarm = -1;
+            app.salute_until = 0;
+            app.sys.pair_code.clear();
+            app.sys.update_offer = false;
+            app.cal.dismissed_uid = app.cal.events.empty() ? "" : app.cal.events[0].uid;
+            app.toasts.clear();
+            app.sys.night = false;
+            app.touch();
+            shell.back_to_carousel();
+            shell.go(ScreenId::Home);
+            step(4000);
+            lv_mem_monitor(&mon);
+            long used = (long)(mon.total_size - mon.free_size);
+            if (baseline < 0) baseline = used;
+            printf("monkey %5d actions: LVGL in use %ld B (start %ld), peak %u B\n", i, used, baseline, (unsigned)mon.max_used);
+            // a leak keeps memory up; a one-off overlay at the checkpoint does not
+            static long last3[3] = {0, 0, 0};
+            last3[(i / 250) % 3] = used;
+            long low = last3[0] < last3[1] ? last3[0] : last3[1];
+            if (last3[2] < low) low = last3[2];
+            if (i / 250 >= 3 && low > baseline + 6000) {
+                printf("FAIL: memory keeps growing (%ld B more than after the first round)\n", low - baseline);
+                problems++;
+            }
+            lint::run("monkey-" + std::to_string(i));
+        }
+    }
+    size_t lint_new = lint::all().size() - lint0;
+    if (lint_new) {
+        lint::print_summary();
+        problems++;
+    }
+    printf("%s: %d random actions, %d problem(s)\n", problems ? "FAIL" : "ok", actions, problems);
+    return problems ? 1 : 0;
+}
+
 int main(int argc, char **argv) {
     if (argc > 1) g_out = argv[1];
     // 2026-12-01 14:00 Kyiv (12:00 UTC), Tuesday
@@ -160,6 +301,13 @@ int main(int argc, char **argv) {
     g_shell = &shell;
     app.sys.bridge = false;   // the bridge connects a bit later
     shell.begin();
+    for (int i = 2; i < argc; i++)
+        if (!strcmp(argv[i], "--monkey")) {
+            int n = i + 1 < argc ? atoi(argv[i + 1]) : 2000;
+            uint32_t seed = i + 2 < argc ? (uint32_t)atoi(argv[i + 2]) : 1;
+            step(3000);
+            return monkey(app, shell, n, seed);
+        }
     step(300);
     shot("21d-boot-checklist");
     app.sys.bridge = true;

@@ -27,6 +27,7 @@ public:
     void user_activity();              // any touch: wakes night mode
     clawd::ScreenId current() const { return cur_id_; }
     bool in_list() const { return mode_ == Mode::List; }
+    bool animating() const { return animating_; }
     void rebuild();                    // settings changed (carousel order etc.)
     void toast(const std::string &s);
 

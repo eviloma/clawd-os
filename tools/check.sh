@@ -13,6 +13,8 @@ echo "== simulator"
 pio run -e sim
 mkdir -p build/sim
 ./.pio/build/sim/program build/sim
+echo "== monkey test (5000 random actions)"
+./.pio/build/sim/program build/sim --monkey 5000 1
 echo "== ESP32 firmware"
 pio run -e cyd
 cd ..

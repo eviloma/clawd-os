@@ -15,6 +15,7 @@ static const int kMinTouch = 36;  // design-spec §1: minimum finger target
 
 static bool visible(lv_obj_t *o) {
     for (lv_obj_t *p = o; p; p = lv_obj_get_parent(p)) {
+        if (lv_obj_has_flag(p, LV_OBJ_FLAG_USER_2)) return false;  // toast: floats over everything briefly
         if (lv_obj_has_flag(p, LV_OBJ_FLAG_HIDDEN)) return false;
         if (lv_obj_get_style_opa(p, 0) < 10) return false;
     }
@@ -92,12 +93,24 @@ static std::string short_text(lv_obj_t *l) {
     return "\"" + s + "\"";
 }
 
+static std::string first_text(lv_obj_t *o) {
+    if (lv_obj_check_type(o, &lv_label_class)) return lv_label_get_text(o);
+    uint32_t n = lv_obj_get_child_count(o);
+    for (uint32_t i = 0; i < n; i++) {
+        std::string t = first_text(lv_obj_get_child(o, i));
+        if (!t.empty()) return t;
+    }
+    return "";
+}
+
 static std::string where(lv_obj_t *o) {
     lv_area_t a;
     lv_obj_get_coords(o, &a);
     char b[64];
     snprintf(b, sizeof b, " @%d,%d %dx%d", (int)a.x1, (int)a.y1, (int)lv_area_get_width(&a), (int)lv_area_get_height(&a));
-    return b;
+    std::string t = first_text(o);
+    if (t.size() > 24) t = t.substr(0, 24);
+    return std::string(b) + (t.empty() ? "" : " [" + t + "]");
 }
 
 static void add(std::vector<Issue> &out, const std::string &screen, const char *kind, const std::string &detail) {

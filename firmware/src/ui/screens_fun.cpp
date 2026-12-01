@@ -608,9 +608,9 @@ public:
         } else {
             face_ = panel(root, 0, 56, 200, 70);
             result_ = label(face_, "", F54, col::ink);
-            button(root, "1–10", 20, 132, 52, 26, max_ == 10 ? col::accent : col::card, max_ == 10 ? col::bg : col::ink,
+            button(root, "1–10", 20, 130, 52, 30, max_ == 10 ? col::accent : col::card, max_ == 10 ? col::bg : col::ink,
                    max_cb, this, F12);
-            button(root, "1–100", 78, 132, 60, 26, max_ == 100 ? col::accent : col::card,
+            button(root, "1–100", 78, 130, 60, 30, max_ == 100 ? col::accent : col::card,
                    max_ == 100 ? col::bg : col::ink, max_cb, this, F12);
         }
         cv_.reset(new ClawdView(root, 204, 70, 80));
