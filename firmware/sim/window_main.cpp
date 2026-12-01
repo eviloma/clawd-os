@@ -7,6 +7,9 @@
 #include <string.h>
 #include <time.h>
 #include <string>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include "core/app.h"
 #include "demo.h"
 #include "sim.h"
@@ -99,6 +102,9 @@ static int key_watch(void *, SDL_Event *ev) {
 
 int main(int argc, char **argv) {
     SDL_SetMainReady();
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);  // Ukrainian text and dashes in the console
+#endif
     bool first_run = false;
     int zoom = 3;
     for (int i = 1; i < argc; i++) {

@@ -47,7 +47,11 @@
 /* ---- Logging / asserts ---- */
 #ifdef CLAWD_SIM
 #define LV_USE_LOG 1
+#ifdef CLAWD_SIM_WINDOW
+#define LV_LOG_LEVEL LV_LOG_LEVEL_ERROR /* the mouse leaving the window is not worth a warning */
+#else
 #define LV_LOG_LEVEL LV_LOG_LEVEL_WARN
+#endif
 #define LV_LOG_PRINTF 1
 #define LV_USE_ASSERT_MALLOC 1
 #define LV_USE_ASSERT_OBJ 1
