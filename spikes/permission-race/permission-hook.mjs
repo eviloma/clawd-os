@@ -38,7 +38,9 @@ const timer = setInterval(() => {
     rmSync(DECISION);
     const decision = { behavior: d.behavior };
     if (d.behavior === 'deny') decision.message = 'Відхилено з пристрою Clawd (spike)';
-    if (d.always && Array.isArray(req.permission_suggestions) && req.permission_suggestions.length) {
+    if (Array.isArray(d.updatedPermissions)) {
+      decision.updatedPermissions = d.updatedPermissions;
+    } else if (d.always && Array.isArray(req.permission_suggestions) && req.permission_suggestions.length) {
       decision.updatedPermissions = [req.permission_suggestions[0]];
     }
     const out = { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision } };
