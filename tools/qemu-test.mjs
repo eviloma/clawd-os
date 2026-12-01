@@ -24,21 +24,27 @@ run('pio', ['pkg', 'exec', '-p', 'tool-esptoolpy', '--', 'esptool.py', '--chip',
   '-o', img, '0x1000', join(b, 'bootloader.bin'), '0x8000', join(b, 'partitions.bin'), '0xe000', app0, '0x10000', join(b, 'firmware.bin')]);
 if (!existsSync(QEMU)) { console.error('QEMU not found:', QEMU); process.exit(2); }
 
-console.log('== boot in QEMU');
-const q = spawn(QEMU, ['-nographic', '-machine', 'esp32', '-m', '4M', '-drive', `file=${img},if=mtd,format=raw`]);
-let buf = '', failures = 0;
+let q, buf = '', failures = 0;
 const waiters = [];
-q.stdout.on('data', (d) => {
-  buf += d.toString();
-  let i;
-  while ((i = buf.indexOf('\n')) >= 0) {
-    const line = buf.slice(0, i).replace(/\r$/, '');
-    buf = buf.slice(i + 1);
-    if (process.env.VERBOSE) console.log('  |', line);
-    if (/Guru Meditation|Backtrace:|abort\(\)|assert failed/.test(line)) { console.log('CRASH:', line); failures++; }
-    for (const w of [...waiters]) if (w.re.test(line)) { waiters.splice(waiters.indexOf(w), 1); w.ok(line.match(w.re)); }
-  }
-});
+// Starts QEMU on the flash image (which it writes back — state survives restarts).
+function boot() {
+  buf = '';
+  q = spawn(QEMU, ['-nographic', '-machine', 'esp32', '-m', '4M', '-drive', `file=${img},if=mtd,format=raw`]);
+  q.stdout.on('data', (d) => {
+    buf += d.toString();
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).replace(/\r$/, '');
+      buf = buf.slice(i + 1);
+      if (process.env.VERBOSE) console.log('  |', line);
+      if (/Guru Meditation|Backtrace:|abort\(\)|assert failed/.test(line)) { console.log('CRASH:', line); failures++; }
+      for (const w of [...waiters]) if (w.re.test(line)) { waiters.splice(waiters.indexOf(w), 1); w.ok(line.match(w.re)); }
+    }
+  });
+}
+const stop = () => new Promise((r) => { q.once('exit', r); q.kill(); });
+console.log('== boot in QEMU');
+boot();
 const expect = (re, ms = 15000) => new Promise((ok, fail) => {
   const w = { re, ok };
   waiters.push(w);
@@ -116,6 +122,17 @@ try {
   const d3 = await expect(DIAG, 12000);
   check(+d3[2] > 40000, `minimum free heap ${d3[2]} B (> 40 KB)`);
   check(Math.abs(+d3[1] - +d2[1]) < 8000, `heap is stable (${d2[1]} → ${d3[1]} B)`);
+
+  // ---- power cycle: the state (pairing token) must survive on flash (LittleFS backup, no SD)
+  console.log('== restart QEMU on the same flash');
+  await stop();
+  outq.length = 0;
+  boot();
+  await expect(/# Clawd OS/, 30000);
+  await expect(/# loop: net/, 30000);
+  send({ t: 'hello', token, v: 1 });
+  await expect(/"t":"welcome"/);
+  check(true, 'after a restart the saved token is accepted without pairing again');
 } catch (e) {
   console.log('FAIL:', e.message);
   failures++;
