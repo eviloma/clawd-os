@@ -141,8 +141,9 @@ const char *badge_symbol(int id) {
     static const char *const s[] = {LV_SYMBOL_PLAY,  LV_SYMBOL_CHARGE, LV_SYMBOL_CHARGE, LV_SYMBOL_UPLOAD,
                                     LV_SYMBOL_UPLOAD, LV_SYMBOL_BELL,  LV_SYMBOL_BELL,   LV_SYMBOL_OK,
                                     LV_SYMBOL_WARNING, LV_SYMBOL_SHUFFLE, LV_SYMBOL_EYE_CLOSE, LV_SYMBOL_EYE_OPEN,
-                                    LV_SYMBOL_IMAGE, LV_SYMBOL_HOME,  LV_SYMBOL_UP,     LV_SYMBOL_UP};
-    return (id >= 0 && id < 16) ? s[id] : LV_SYMBOL_DUMMY;
+                                    LV_SYMBOL_IMAGE, LV_SYMBOL_HOME,  LV_SYMBOL_UP,     LV_SYMBOL_UP,
+                                    LV_SYMBOL_TINT,  LV_SYMBOL_CLOSE};
+    return (id >= 0 && id < 18) ? s[id] : LV_SYMBOL_OK;
 }
 
 class StatsScreen : public Screen {
@@ -193,34 +194,30 @@ public:
             // values that do not fit in F14 drop to F12
             label_box(cd, cards[i].v.c_str(), fits(F14, cards[i].v.c_str(), 58) ? F14 : F12, cards[i].col, 8, 21, 58);
         }
-        label(content_, "Досягнення", F12, col::muted, 12, 110);
+        // the latest badge; the whole collection lives in the Diary (D-67)
         int got = 0;
-        for (auto &bd : badge_catalogue()) got += (app.pet.badges >> bd.id) & 1u;
-        snprintf(b, sizeof b, "%d з %d", got, (int)badge_catalogue().size());
-        label_box(content_, b, F12, col::muted, 200, 110, 108, LV_TEXT_ALIGN_RIGHT);
-        int i = 0;
+        const Badge *last = nullptr;
         for (auto &bd : badge_catalogue()) {
-            bool on = (app.pet.badges >> bd.id) & 1u;
-            static const uint32_t cs[] = {col::clawd, col::accent, col::green, col::yellow, col::blue, col::pink, col::teal, col::peach};
-            lv_obj_t *t = box(content_, 12 + (i % 8) * 34, 126 + (i / 8) * 31, 28, 28, on ? cs[i % 8] : col::card, 9);
-            lv_obj_t *l = label(t, badge_symbol(bd.id), &lv_font_montserrat_14, on ? col::bg : col::card2);
-            lv_obj_center(l);
-            lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE);
-            lv_obj_set_user_data(t, (void *)(intptr_t)bd.id);
-            lv_obj_set_ext_click_area(t, 4);
-            lv_obj_add_event_cb(t, badge_cb, LV_EVENT_CLICKED, this);
-            i++;
+            if (!((app.pet.badges >> bd.id) & 1u)) continue;
+            got++;
+            if (!last || app.pet.badge_day[bd.id] >= app.pet.badge_day[last->id]) last = &bd;
         }
+        label(content_, "Останнє досягнення", F12, col::muted, 12, 112);
+        snprintf(b, sizeof b, "%d з %d", got, (int)badge_catalogue().size());
+        label_box(content_, b, F12, col::muted, 200, 112, 108, LV_TEXT_ALIGN_RIGHT);
+        lv_obj_t *card = box(content_, 10, 130, 300, 52, col::card, 12);
+        lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_style_bg_color(card, c(col::card2), LV_STATE_PRESSED);
+        lv_obj_add_event_cb(card, diary_cb, LV_EVENT_CLICKED, this);
+        lv_obj_t *st = box(card, 8, 8, 36, 36, last ? col::clawd : col::card2, 18);
+        lv_obj_center(label(st, last ? badge_symbol(last->id) : "?", &lv_font_montserrat_14, col::bg));
+        label_box(card, last ? last->name : "Ще жодної наліпки", F14, col::ink, 54, 7, 236);
+        label_box(card, "Усі наліпки — у Щоденнику " LV_SYMBOL_RIGHT, F12, col::muted, 54, 28, 236);
     }
 
-    static void badge_cb(lv_event_t *e) {
+    static void diary_cb(lv_event_t *e) {
         auto *s = static_cast<StatsScreen *>(lv_event_get_user_data(e));
-        int id = (int)(intptr_t)lv_obj_get_user_data((lv_obj_t *)lv_event_get_current_target(e));
-        for (auto &bd : badge_catalogue())
-            if (bd.id == id) {
-                bool on = (s->app.pet.badges >> id) & 1u;
-                s->app.toasts.push_back(std::string(on ? "" : "Ще ні: ") + bd.name + " — " + bd.hint);
-            }
+        s->later([s]() { s->shell->go(ScreenId::Diary); });
     }
 
 private:

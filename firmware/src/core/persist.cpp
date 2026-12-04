@@ -20,6 +20,7 @@ std::string App::save_json() const {
     s["night_to"] = settings.night_to;
     JsonArray car = s["carousel"].to<JsonArray>();
     for (auto id : settings.carousel) car.add((int)id);
+    s["screens"] = kScreenIdsVersion;
     s["city"] = settings.city;
     s["lat"] = settings.lat;
     s["lon"] = settings.lon;
@@ -35,7 +36,6 @@ std::string App::save_json() const {
     s["first_run_done"] = settings.first_run_done;
     s["token"] = settings.pair_token;
     s["bridge"] = settings.bridge_name;
-    s["photo_s"] = settings.photo_interval_s;
     JsonArray cal = s["cal"].to<JsonArray>();
     for (auto c : settings.cal) cal.add(c);
 
@@ -54,6 +54,10 @@ std::string App::save_json() const {
     p["badges"] = pet.badges;
     p["tick"] = pet.last_tick;
     p["name"] = pet.name;
+    JsonArray bd = p["badge_day"].to<JsonArray>();
+    for (int i = 0; i < 32; i++) bd.add(pet.badge_day[i]);
+    p["fortune_day"] = pet.fortune_day;
+    p["fortune_idx"] = pet.fortune_idx;
 
     JsonObject st = d["stats"].to<JsonObject>();
     st["tokens"] = stats.tokens_total;
@@ -64,6 +68,8 @@ std::string App::save_json() const {
     st["todos"] = stats.todos_total;
     st["games"] = stats.games_total;
     st["bugs"] = stats.bugs_caught;
+    st["water_days"] = stats.water_goal_days;
+    st["ttt_wins"] = stats.ttt_wins;
     st["streak"] = stats.streak;
     st["best"] = stats.best_streak;
     st["active"] = stats.last_active_day;
@@ -77,6 +83,8 @@ std::string App::save_json() const {
         o["xp"] = x.xp;
         o["pom"] = x.pomodoros;
         o["todo"] = x.todos;
+        if (x.bugs) o["bugs"] = x.bugs;
+        if (x.water) o["water"] = x.water;
     };
     day(st["today"].to<JsonObject>(), stats.today);
     JsonArray hist = st["history"].to<JsonArray>();
@@ -92,6 +100,16 @@ std::string App::save_json() const {
         if (t.done_at) o["done_at"] = t.done_at;
     }
     d["salute_year"] = salute_year;
+    JsonObject dr = d["drinks"].to<JsonObject>();
+    JsonArray dc = dr["count"].to<JsonArray>(), dg = dr["goal"].to<JsonArray>();
+    for (int i = 0; i < kDrinkCount; i++) {
+        dc.add(drinks.count[i]);
+        dg.add(drinks.goal[i]);
+    }
+    dr["left"] = drinks.left;
+    dr["right"] = drinks.right;
+    dr["day"] = drinks.day;
+    dr["reward_day"] = drinks.water_reward_day;
 
     std::string out;
     serializeJson(d, out);
@@ -111,8 +129,12 @@ bool App::load_json(const char *json, size_t len) {
     settings.night_to = s["night_to"] | settings.night_to;
     if (s["carousel"].is<JsonArray>()) {
         std::vector<ScreenId> c;
-        for (int v : s["carousel"].as<JsonArray>())
+        const int ver = s["screens"] | 1;  // numbering of the stored ids (D-76, D-77)
+        for (int v : s["carousel"].as<JsonArray>()) {
+            if (ver < 2) v = screen_id_from_v1(v);
+            if (ver < 3) v = screen_id_from_v2(v);
             if (v >= 0 && v < kScreenCount) c.push_back((ScreenId)v);
+        }
         if (!c.empty()) settings.carousel = c;
     }
     settings.city = s["city"] | settings.city.c_str();
@@ -130,7 +152,6 @@ bool App::load_json(const char *json, size_t len) {
     settings.first_run_done = s["first_run_done"] | settings.first_run_done;
     settings.pair_token = s["token"] | settings.pair_token.c_str();
     settings.bridge_name = s["bridge"] | settings.bridge_name.c_str();
-    settings.photo_interval_s = s["photo_s"] | settings.photo_interval_s;
     if (s["cal"].is<JsonArray>()) {
         int i = 0;
         for (int v : s["cal"].as<JsonArray>())
@@ -152,6 +173,13 @@ bool App::load_json(const char *json, size_t len) {
     pet.badges = p["badges"] | pet.badges;
     pet.last_tick = p["tick"] | pet.last_tick;
     pet.name = p["name"] | pet.name.c_str();
+    if (p["badge_day"].is<JsonArray>()) {
+        int i = 0;
+        for (int v : p["badge_day"].as<JsonArrayConst>())
+            if (i < 32) pet.badge_day[i++] = v;
+    }
+    pet.fortune_day = p["fortune_day"] | pet.fortune_day;
+    pet.fortune_idx = p["fortune_idx"] | pet.fortune_idx;
 
     JsonObject st = d["stats"];
     stats.tokens_total = st["tokens"] | stats.tokens_total;
@@ -162,6 +190,8 @@ bool App::load_json(const char *json, size_t len) {
     stats.todos_total = st["todos"] | stats.todos_total;
     stats.games_total = st["games"] | stats.games_total;
     stats.bugs_caught = st["bugs"] | stats.bugs_caught;
+    stats.water_goal_days = st["water_days"] | stats.water_goal_days;
+    stats.ttt_wins = st["ttt_wins"] | stats.ttt_wins;
     stats.streak = st["streak"] | stats.streak;
     stats.best_streak = st["best"] | stats.best_streak;
     stats.last_active_day = st["active"] | stats.last_active_day;
@@ -176,6 +206,8 @@ bool App::load_json(const char *json, size_t len) {
         x.xp = o["xp"] | 0;
         x.pomodoros = o["pom"] | 0;
         x.todos = o["todo"] | 0;
+        x.bugs = o["bugs"] | 0;
+        x.water = o["water"] | 0;
         return x;
     };
     if (st["today"].is<JsonObject>()) stats.today = day(st["today"]);
@@ -193,6 +225,19 @@ bool App::load_json(const char *json, size_t len) {
         todos.push_back(t);
     }
     salute_year = d["salute_year"] | 0;
+    JsonObjectConst dr = d["drinks"];
+    if (!dr.isNull()) {
+        int i = 0;
+        for (int v : dr["count"].as<JsonArrayConst>())
+            if (i < kDrinkCount) drinks.count[i++] = (uint8_t)v;
+        i = 0;
+        for (int v : dr["goal"].as<JsonArrayConst>())
+            if (i < kDrinkCount) drinks.goal[i++] = (uint8_t)v;
+        drinks.left = dr["left"] | drinks.left;
+        drinks.right = dr["right"] | drinks.right;
+        drinks.day = dr["day"] | drinks.day;
+        drinks.water_reward_day = dr["reward_day"] | drinks.water_reward_day;
+    }
     touch();
     return true;
 }

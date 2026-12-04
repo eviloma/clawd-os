@@ -1,8 +1,10 @@
-// Games (D-22, D-23), randomizers (D-25), photo frame (D-26), music (D-27),
-// PC monitor (D-16).
+// Games (D-22, D-23) and randomizers (D-25). The photo frame (D-26) was removed
+// in D-77, music (D-27) and the PC monitor (D-16) in D-76.
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "clawd.h"
+#include "core/extras.h"
 #include "core/fmt.h"
 #include "hal/hal.h"
 #include "room.h"
@@ -23,11 +25,11 @@ int rnd(int lo, int hi) { return (int)lv_rand(lo, hi); }
 class GamesScreen : public Screen {
 public:
     using Screen::Screen;
-    enum class Mode { Menu, Bugs, Jumper, Memory, Over };
+    enum class Mode { Menu, Bugs, Jumper, Memory, Ttt, Over };
 
     bool swipe_ok() const override { return mode_ == Mode::Menu; }
     bool chrome() const override { return mode_ == Mode::Menu || mode_ == Mode::Over; }
-    bool status_bar() const override { return mode_ == Mode::Menu; }
+    bool status_bar() const override { return mode_ == Mode::Menu || mode_ == Mode::Ttt; }
 
     void build(lv_obj_t *r) override {
         root = r;
@@ -77,10 +79,10 @@ public:
         set_text(lv_obj_get_child(pill, 1), b);
         lv_obj_update_layout(pill);
         lv_obj_set_x(pill, W - 12 - lv_obj_get_width(pill));
-        static const char *const names[] = {"Лови баги", "Стрибун", "Пам'ять"};
-        static const uint32_t cols[] = {col::green, col::clawd, col::accent};
-        for (int i = 0; i < 3; i++) {
-            lv_obj_t *bt = button(root, names[i], 8 + i * 92, 166, 86, 36, cols[i], col::bg, start_cb, this, F14);
+        static const char *const names[] = {"Лови баги", "Стрибун", "Пам'ять", "Хрестики"};
+        static const uint32_t cols[] = {col::green, col::clawd, col::accent, col::yellow};
+        for (int i = 0; i < 4; i++) {
+            lv_obj_t *bt = button(root, names[i], 6 + i * 78, 162, 74, 36, cols[i], col::bg, start_cb, this, F12);
             lv_obj_set_user_data(bt, (void *)(intptr_t)i);
         }
     }
@@ -91,8 +93,117 @@ public:
         s->later([s, i]() {
             if (i == 0) s->start_bugs();
             else if (i == 1) s->start_jumper();
-            else s->start_memory();
+            else if (i == 2) s->start_memory();
+            else s->start_ttt();
         });
+    }
+
+    // ---------------------------------------------------------- Tic-tac-toe (D-72)
+    // You play X (lilac), Clawd plays O (orange). Board left, Clawd's panel right.
+    void start_ttt() {
+        mode_ = Mode::Ttt;
+        app.touch();  // the shell re-reads chrome()
+        clear();
+        for (auto &v : board_) v = 0;
+        ttt_done_ = false;
+        clawd_ms_ = 0;
+        lv_obj_t *fld = box(root, 10, 26, 172, 172, col::card2, 12);
+        for (int i = 0; i < 9; i++) {
+            cells_[i] = box(fld, 4 + (i % 3) * 56, 4 + (i / 3) * 56, 52, 52, col::card, 8);
+            lv_obj_add_flag(cells_[i], LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_set_user_data(cells_[i], (void *)(intptr_t)i);
+            lv_obj_add_event_cb(cells_[i], cell_cb, LV_EVENT_CLICKED, this);
+        }
+        cv_.reset(new ClawdView(root, 222, 62, 56));
+        cv_->set_emotion(Emotion::Happy);
+        cv_->set_outfit(app.outfit());
+        hint_ = bubble(root, "Твій хід!", 196, 26, 118, col::card, col::ink, 60);
+        char b[48];
+        snprintf(b, sizeof b, "Ти %d : %d Clawd", ttt_you_, ttt_clawd_);
+        score_ = label_box(root, b, F14, col::ink, 190, 124, 124, LV_TEXT_ALIGN_CENTER);
+        snprintf(b, sizeof b, "рівень: %s", ttt_hard_ ? "Хитрий" : "Легкий");
+        lvl_btn_ = button(root, b, 192, 146, 120, 36, col::card, col::accent, level_cb, this, F12);
+        snprintf(b, sizeof b, "печиво сьогодні %d/10", app.pet.game_cookies_today);
+        label_box(root, b, F12, col::muted, 10, 206, 200);
+        button(root, LV_SYMBOL_LEFT, 236, 202, 44, 36, col::card, col::muted, menu_cb, this, &lv_font_montserrat_14);
+    }
+    void ttt_mark(int i, int who) {
+        board_[i] = (uint8_t)who;
+        lv_obj_t *cl = cells_[i];
+        lv_obj_remove_flag(cl, LV_OBJ_FLAG_CLICKABLE);
+        if (who == 1) {  // X: two crossed bars
+            for (int r : {450, -450}) {
+                lv_obj_t *bar = box(cl, 23, 6, 6, 40, col::accent, 3);
+                lv_obj_set_style_transform_pivot_x(bar, 3, 0);
+                lv_obj_set_style_transform_pivot_y(bar, 20, 0);
+                lv_obj_set_style_transform_rotation(bar, r, 0);
+            }
+        } else {  // O: a ring
+            lv_obj_t *o = box(cl, 9, 9, 34, 34, 0, LV_RADIUS_CIRCLE, LV_OPA_TRANSP);
+            lv_obj_set_style_border_width(o, 6, 0);
+            lv_obj_set_style_border_color(o, c(col::clawd), 0);
+        }
+    }
+    static void cell_cb(lv_event_t *e) {
+        auto *s = static_cast<GamesScreen *>(lv_event_get_user_data(e));
+        int i = (int)(intptr_t)lv_obj_get_user_data((lv_obj_t *)lv_event_get_current_target(e));
+        if (s->mode_ != Mode::Ttt || s->ttt_done_ || s->clawd_ms_ || s->board_[i]) return;
+        s->ttt_mark(i, 1);
+        if (!s->ttt_check()) {
+            s->clawd_ms_ = 600;  // Clawd "thinks"
+            bubble_set(s->hint_, "Хм, а якщо сюди…");
+            if (s->cv_) s->cv_->set_emotion(Emotion::Surprised);
+        }
+    }
+    void frame_ttt(uint32_t dt) {
+        if (!clawd_ms_) return;
+        if (clawd_ms_ > dt) {
+            clawd_ms_ -= dt;
+            return;
+        }
+        clawd_ms_ = 0;
+        int m = ttt_move(board_, ttt_hard_, lv_rand(0, 0x7fffffff));
+        if (m >= 0) ttt_mark(m, 2);
+        if (!ttt_check()) {
+            bubble_set(hint_, "Твій хід!");
+            if (cv_) cv_->set_emotion(Emotion::Happy);
+        }
+    }
+    // true when the game has ended (the result is shown)
+    bool ttt_check() {
+        int r = ttt_result(board_);
+        if (!r) return false;
+        ttt_done_ = true;
+        int before = app.pet.cookies;
+        app.ttt_finished(r, ttt_hard_);
+        int got = (int)app.pet.cookies - before;
+        if (r == 1) ttt_you_++;
+        if (r == 2) ttt_clawd_++;
+        for (auto *cl : cells_) lv_obj_remove_flag(cl, LV_OBJ_FLAG_CLICKABLE);
+        char b[64];
+        const char *head = r == 1 ? "Ех, переміг!" : r == 2 ? "Я виграв!" : "Нічия!";
+        if (got > 0) snprintf(b, sizeof b, "%s +%d %s", head, got, plural(got, "печиво", "печива", "печив"));
+        else snprintf(b, sizeof b, "%s", head);
+        bubble_set(hint_, b);
+        if (cv_) {
+            cv_->set_emotion(r == 1 ? Emotion::Surprised : Emotion::Happy);
+            cv_->set_pose(r == 2 ? Pose::Jump : Pose::Stand);
+        }
+        snprintf(b, sizeof b, "Ти %d : %d Clawd", ttt_you_, ttt_clawd_);
+        set_text(score_, b);
+        lv_obj_add_flag(lvl_btn_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_t *again = button(root, "Ще раз", 192, 146, 120, 36, col::clawd, col::bg, ttt_again_cb, this, F14);
+        (void)again;
+        return true;
+    }
+    static void ttt_again_cb(lv_event_t *e) {
+        auto *s = static_cast<GamesScreen *>(lv_event_get_user_data(e));
+        s->later([s]() { s->start_ttt(); });
+    }
+    static void level_cb(lv_event_t *e) {
+        auto *s = static_cast<GamesScreen *>(lv_event_get_user_data(e));
+        s->ttt_hard_ = !s->ttt_hard_;
+        s->later([s]() { s->start_ttt(); });
     }
 
     void hud(const char *name) {
@@ -471,6 +582,7 @@ public:
             case Mode::Bugs: frame_bugs(dt); break;
             case Mode::Jumper: frame_jumper(dt); break;
             case Mode::Memory: frame_memory(dt); break;
+            case Mode::Ttt: frame_ttt(dt); break;
             default: break;
         }
     }
@@ -487,6 +599,12 @@ private:
     lv_obj_t *hint_ = nullptr;
     float speed_ = 1, py_ = 0, vy_ = 0, dist_ = 0, next_ob_ = 0;
     bool holding_ = false;
+    // tic-tac-toe
+    uint8_t board_[9] = {};
+    lv_obj_t *cells_[9] = {}, *lvl_btn_ = nullptr;
+    bool ttt_hard_ = false, ttt_done_ = false;
+    int ttt_you_ = 0, ttt_clawd_ = 0;
+    uint32_t clawd_ms_ = 0;
 };
 
 // ================================================================ Randomizers
@@ -505,21 +623,38 @@ public:
         spinning_ = 0;
         result_ = face_ = nullptr;
         title(root, "Рандомайзери");
-        static const char *const names[] = {"Монетка", "Кубик", "Так чи ні", "Число"};
-        static const uint32_t cols[] = {col::yellow, col::accent, col::green, col::blue};
-        for (int i = 0; i < 4; i++) {
-            lv_obj_t *t = box(root, 12 + (i % 2) * 150, 54 + (i / 2) * 72, 142, 64, col::card, 16);
+        // 7 tiles in two columns, the list scrolls (D-71)
+        lv_obj_t *list = panel(root, 0, 48, W, 162);
+        lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_flag(list, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_scroll_dir(list, LV_DIR_VER);
+        lv_obj_set_scrollbar_mode(list, LV_SCROLLBAR_MODE_OFF);
+        lv_obj_set_flex_flow(list, LV_FLEX_FLOW_ROW_WRAP);
+        lv_obj_set_style_pad_left(list, 12, 0);
+        lv_obj_set_style_pad_row(list, 8, 0);
+        lv_obj_set_style_pad_column(list, 8, 0);
+        lv_obj_set_style_pad_bottom(list, 30, 0);
+        lv_obj_add_flag(list, LV_OBJ_FLAG_GESTURE_BUBBLE);
+        static const char *const names[] = {"Монетка", "Кубик", "Так чи ні", "Число", "Куля", "Печиво", "Назви"};
+        static const uint32_t cols[] = {col::yellow, col::accent, col::green, col::blue, col::teal, col::peach, col::pink};
+        bool cookie_ready = app.pet.fortune_day != app.local_day();
+        for (int i = 0; i < 7; i++) {
+            lv_obj_t *t = box(list, 0, 0, 142, 64, col::card, 16);
             lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_add_flag(t, LV_OBJ_FLAG_GESTURE_BUBBLE);
             lv_obj_set_style_bg_color(t, c(col::card2), LV_STATE_PRESSED);
             lv_obj_set_user_data(t, (void *)(intptr_t)i);
             lv_obj_add_event_cb(t, pick_cb, LV_EVENT_CLICKED, this);
             box(t, 10, 12, 10, 40, cols[i], 5);
-            label(t, names[i], F16, col::ink, 30, 12);
+            label(t, names[i], F16, i == 5 && cookie_ready ? col::peach : col::ink, 30, 12);
             char sub[40];
             if (i == 0) snprintf(sub, sizeof sub, "орел / решка");
             else if (i == 1) snprintf(sub, sizeof sub, "D4 – D20");
             else if (i == 2) snprintf(sub, sizeof sub, "відповідь Clawd");
-            else snprintf(sub, sizeof sub, "1–%d", max_);
+            else if (i == 3) snprintf(sub, sizeof sub, "1–%d", max_);
+            else if (i == 4) snprintf(sub, sizeof sub, "з характером");
+            else if (i == 5) snprintf(sub, sizeof sub, cookie_ready ? "чекає на тебе" : "завтра нове");
+            else snprintf(sub, sizeof sub, "змінні, коміти");
             label_box(t, sub, F12, col::muted, 30, 36, 108);
         }
         // Clawd in the corner of the menu (D-25)
@@ -531,9 +666,118 @@ public:
     static void pick_cb(lv_event_t *e) {
         auto *s = static_cast<OracleScreen *>(lv_event_get_user_data(e));
         int i = (int)(intptr_t)lv_obj_get_user_data((lv_obj_t *)lv_event_get_current_target(e));
-        s->later([s, i]() { s->roll(i); });
+        s->later([s, i]() {
+            if (i == 4) s->ball();
+            else if (i == 5) s->cookie();
+            else if (i == 6) s->names();
+            else s->roll(i);
+        });
     }
 
+    void back_button(int y = 196) { button(root, "Назад", 20, y, 90, 36, col::card, col::ink, back_cb, this, F14); }
+
+    // ---------------------------------------------------------- Magic ball (D-71): hold to ask
+    void ball() {
+        kind_ = 4;
+        cv_.reset();
+        lv_obj_clean(root);
+        spinning_ = 0;
+        title(root, "Куля Clawd");
+        face_ = circle(root, 104, 114, 66, col::crust);
+        lv_obj_set_style_border_width(face_, 4, 0);
+        lv_obj_set_style_border_color(face_, c(col::card2), 0);
+        lv_obj_add_flag(face_, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_event_cb(face_, ball_cb, LV_EVENT_ALL, this);
+        lv_obj_t *win = circle(face_, 62, 62, 56, 0x1f2a4a);
+        result_ = label_box(win, "Спитай і утримуй", F12, col::ink, 0, 0, 100, LV_TEXT_ALIGN_CENTER, true);
+        lv_obj_center(result_);
+        cv_.reset(new ClawdView(root, 222, 96, 70));
+        cv_->set_emotion(Emotion::Normal);
+        cv_->set_pose(Pose::Wave);
+        label_box(root, "утримуй кулю — ще раз", F12, col::muted, 180, 50, 130, LV_TEXT_ALIGN_RIGHT, true);
+        back_button(196);
+    }
+    static void ball_cb(lv_event_t *e) {
+        // LV_EVENT_ALL also delivers DELETE after the Screen object is gone: filter first
+        lv_event_code_t code = lv_event_get_code(e);
+        if (code != LV_EVENT_PRESSED && code != LV_EVENT_PRESSING && code != LV_EVENT_LONG_PRESSED &&
+            code != LV_EVENT_RELEASED && code != LV_EVENT_PRESS_LOST && code != LV_EVENT_CLICKED)
+            return;
+        auto *s = static_cast<OracleScreen *>(lv_event_get_user_data(e));
+        if (code == LV_EVENT_PRESSED) {
+            lv_obj_set_style_border_color(s->face_, c(col::teal), 0);
+            set_text(s->result_, "…");
+            lv_obj_center(s->result_);
+        } else if (code == LV_EVENT_LONG_PRESSED) {
+            set_text(s->result_, magic_answer(rnd(0, magic_answer_count() - 1)));
+            lv_obj_center(s->result_);
+            if (s->cv_) s->cv_->set_emotion(Emotion::Happy);
+        } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
+            lv_obj_set_style_border_color(s->face_, c(col::card2), 0);
+            if (!strcmp(lv_label_get_text(s->result_), "…")) {
+                set_text(s->result_, "Довше тримай");
+                lv_obj_center(s->result_);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------- Fortune cookie (D-71): once a day
+    void cookie() {
+        kind_ = 5;
+        cv_.reset();
+        lv_obj_clean(root);
+        spinning_ = 0;
+        title(root, "Печиво дня");
+        bool opened = app.pet.fortune_day == app.local_day();
+        if (!opened) {
+            lv_obj_t *ck = cookie_icon(root, 105, 56, 110);
+            lv_obj_add_flag(ck, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_add_event_cb(ck, crack_cb, LV_EVENT_CLICKED, this);
+            label_box(root, "Тапни, щоб розламати", F14, col::muted, 0, 172, W, LV_TEXT_ALIGN_CENTER);
+        } else {
+            lv_obj_t *pp = box(root, 16, 56, 288, 100, col::paper, 6);
+            // no rotation: a transformed layer this big does not fit LVGL memory
+            label_box(pp, fortune_text(app.pet.fortune_idx), HAND, 0x4c3a2c, 14, 8, 260, LV_TEXT_ALIGN_LEFT, true);
+            label_box(root, "Наступне печиво завтра", F12, col::muted, 120, 168, 188, LV_TEXT_ALIGN_RIGHT);
+        }
+        back_button(196);
+    }
+    static void crack_cb(lv_event_t *e) {
+        auto *s = static_cast<OracleScreen *>(lv_event_get_user_data(e));
+        s->app.pet.fortune_day = s->app.local_day();
+        s->app.pet.fortune_idx = (uint16_t)rnd(0, fortune_count() - 1);
+        s->app.saved_changed();
+        s->later([s]() { s->cookie(); });
+    }
+
+    // ---------------------------------------------------------- Name generator (D-71)
+    void names() {
+        kind_ = 6;
+        cv_.reset();
+        lv_obj_clean(root);
+        spinning_ = 0;
+        title(root, "Генератор назв");
+        static const char *const tn[] = {"Змінна", "Коміт"};
+        tabs(root, 12, 46, tn, 2, commit_ ? 1 : 0, tab_cb, this);
+        name_ = gen_name(commit_, lv_rand(0, 0x7fffffff));
+        lv_obj_t *card = box(root, 12, 86, 296, 58, col::card, 14);
+        lv_obj_t *nm = label_box(card, name_.c_str(), commit_ ? F14 : F16, col::clawd, 10, 0, 276, LV_TEXT_ALIGN_LEFT, true);
+        lv_obj_align(nm, LV_ALIGN_LEFT_MID, 10, 0);
+        std::string more = "ще: ";
+        for (int i = 0; i < 2; i++) more += (i ? " · " : "") + gen_name(false, lv_rand(0, 0x7fffffff));
+        user_text(label_box(root, more.c_str(), F12, col::muted, 12, 150, 296));
+        button(root, "Ще одну", 20, 196, 100, 36, col::clawd, col::bg, more_cb, this, F14);
+        button(root, "Назад", 128, 196, 90, 36, col::card, col::ink, back_cb, this, F14);
+    }
+    static void tab_cb(lv_event_t *e) {
+        auto *s = static_cast<OracleScreen *>(lv_event_get_user_data(e));
+        s->commit_ = (int)(intptr_t)lv_obj_get_user_data((lv_obj_t *)lv_event_get_current_target(e)) == 1;
+        s->later([s]() { s->names(); });
+    }
+    static void more_cb(lv_event_t *e) {
+        auto *s = static_cast<OracleScreen *>(lv_event_get_user_data(e));
+        s->later([s]() { s->names(); });
+    }
     std::string value(int kind) {
         switch (kind) {
             case 0: return rnd(0, 1) ? "Орел" : "Решка";
@@ -682,342 +926,13 @@ private:
     lv_point_precise_t pts_[8] = {}, pts2_[8] = {};
     int kind_ = 0, max_ = 100, sides_ = 6;
     uint32_t spinning_ = 0, tick_ms_ = 0;
-    std::string final_;
-};
-
-// ================================================================ Photo frame
-
-class PhotoScreen : public Screen {
-public:
-    using Screen::Screen;
-    void build(lv_obj_t *r) override {
-        root = r;
-        photos_ = hal::list_photos();
-        scene();
-    }
-
-    void scene() {
-        cv_.reset();
-        lv_obj_clean(root);
-        full_ = false;
-        RoomOpts o;
-        o.window = false;
-        o.lamp = false;
-        o.decor = false;
-        o.furniture = false;
-        o.floor_y = 176;
-        build_room(root, app, o);
-        // wooden frame 200×120 photo (D-26)
-        lv_obj_t *frame = box(root, 54, 24, 212, 132, col::wood, 6);
-        lv_obj_set_style_border_width(frame, 3, 0);
-        lv_obj_set_style_border_color(frame, c(0x6b4f3a), 0);
-        lv_obj_add_flag(frame, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_add_event_cb(frame, open_cb, LV_EVENT_CLICKED, this);
-        if (photos_.empty()) {
-            lv_obj_t *ph = box(frame, 3, 3, 200, 120, col::crust, 2);
-            label_box(ph, "Фото ще немає", F14, col::muted, 0, 40, 200, LV_TEXT_ALIGN_CENTER);
-            label_box(ph, "clawd.local, вкладка «Дані»", F12, col::card2, 0, 62, 200, LV_TEXT_ALIGN_CENTER);
-        } else {
-            std::string thumb = photos_[idx_ % photos_.size()];
-            thumb = thumb.substr(0, thumb.size() - 4) + "_t.jpg";
-            img_path_ = thumb;
-            lv_obj_t *im = lv_image_create(frame);
-            lv_image_set_src(im, img_path_.c_str());
-            lv_obj_set_pos(im, 3, 3);
-            lv_obj_set_size(im, 200, 120);
-            lv_obj_remove_flag(im, LV_OBJ_FLAG_CLICKABLE);
-        }
-        prop_sofa(root, 120, 168, 90);
-        cv_.reset(new ClawdView(root, 128, 118, 56));
-        cv_->set_emotion(Emotion::Happy);
-        cv_->set_pose(Pose::Sit);
-        cv_->set_outfit(app.outfit());
-        static const char *const comments[] = {"Гарне фото!", "Я тут теж був?", "Обожнюю це!", "Ще одне?"};
-        if (!photos_.empty()) bubble(root, comments[idx_ % 4], 196, 150, 120, col::card, col::ink, 12, false);
-        if (photos_.size() > 1) {
-            button(root, LV_SYMBOL_LEFT, 12, 70, 34, 40, col::card, col::ink, prev_cb, this, &lv_font_montserrat_14);
-            button(root, LV_SYMBOL_RIGHT, 274, 70, 34, 40, col::card, col::ink, next_cb, this, &lv_font_montserrat_14);
-        }
-    }
-
-    void fullscreen() {
-        if (photos_.empty()) return;
-        cv_.reset();
-        lv_obj_clean(root);
-        full_ = true;
-        img_path_ = photos_[idx_ % photos_.size()];
-        lv_obj_t *im = lv_image_create(root);
-        lv_image_set_src(im, img_path_.c_str());
-        lv_obj_set_pos(im, 0, 0);
-        lv_obj_set_size(im, W, H);
-        lv_obj_add_flag(root, LV_OBJ_FLAG_CLICKABLE);
-    }
-
-    bool status_bar() const override { return !full_; }
-
-    void update() override {
-        if (app.settings.photo_interval_s && photos_.size() > 1) {
-            if (++auto_ticks_ >= app.settings.photo_interval_s * 10) {
-                auto_ticks_ = 0;
-                idx_++;
-                full_ ? fullscreen() : scene();
-            }
-        }
-    }
-
-    static void open_cb(lv_event_t *e) {
-        auto *s = static_cast<PhotoScreen *>(lv_event_get_user_data(e));
-        s->later([s]() {
-            s->fullscreen();
-            lv_obj_add_event_cb(s->root, close_full_cb, LV_EVENT_CLICKED, s);
-        });
-    }
-    static void close_full_cb(lv_event_t *e) {
-        auto *s = static_cast<PhotoScreen *>(lv_event_get_user_data(e));
-        if (!s->full_) return;
-        s->later([s]() {
-            lv_obj_remove_event_cb(s->root, close_full_cb);
-            lv_obj_remove_flag(s->root, LV_OBJ_FLAG_CLICKABLE);
-            lv_obj_add_flag(s->root, LV_OBJ_FLAG_CLICKABLE);
-            s->scene();
-        });
-    }
-    static void prev_cb(lv_event_t *e) {
-        auto *s = static_cast<PhotoScreen *>(lv_event_get_user_data(e));
-        s->idx_ = s->idx_ ? s->idx_ - 1 : (int)s->photos_.size() - 1;
-        s->later([s]() { s->scene(); });
-    }
-    static void next_cb(lv_event_t *e) {
-        auto *s = static_cast<PhotoScreen *>(lv_event_get_user_data(e));
-        s->idx_++;
-        s->later([s]() { s->scene(); });
-    }
-
-private:
-    std::unique_ptr<ClawdView> cv_;
-    std::vector<std::string> photos_;
-    std::string img_path_;
-    int idx_ = 0, auto_ticks_ = 0;
-    bool full_ = false;
-};
-
-// ================================================================ Music (Clawd-DJ)
-
-class MusicScreen : public Screen {
-public:
-    using Screen::Screen;
-    bool wants_media() const override { return true; }
-
-    void build(lv_obj_t *r) override {
-        root = r;
-        card_ = box(root, 10, 24, 300, 60, col::card, 16);
-        cover_ = box(card_, 8, 8, 44, 44, col::accent, 10);
-        lv_obj_center(label(cover_, LV_SYMBOL_AUDIO, &lv_font_montserrat_20, col::bg));
-        title_ = user_text(label_box(card_, "", F14, col::ink, 62, 6, 228));
-        artist_ = user_text(label_box(card_, "", F12, col::muted, 62, 26, 140));
-        time_ = label_box(card_, "", F12, col::muted, 196, 26, 94, LV_TEXT_ALIGN_RIGHT);
-        prog_ = bar(card_, 62, 46, 228, 4, col::card2, col::accent);
-        scene_ = panel(root, 0, 86, W, 90);
-        int y = 176, w = 56;
-        button(root, LV_SYMBOL_PREV, 160 - w - 40, y, w, 30, col::card, col::ink, cmd_cb, (void *)"prev", &lv_font_montserrat_20);
-        play_ = button(root, LV_SYMBOL_PAUSE, 160 - 32, y - 2, 64, 34, col::accent, col::bg, cmd_cb, (void *)"play_pause",
-                       &lv_font_montserrat_20);
-        button(root, LV_SYMBOL_NEXT, 160 + 40, y, w, 30, col::card, col::ink, cmd_cb, (void *)"next", &lv_font_montserrat_20);
-        lv_obj_set_user_data(root, this);
-    }
-
-    void update() override {
-        const Media &m = app.media;
-        bool none = m.state == MediaState::None || !app.sys.bridge;
-        int pos = m.pos;
-        if (m.state == MediaState::Playing) pos += (int)(app.now - m.at);
-        if (m.dur && pos > m.dur) pos = m.dur;
-        set_text(title_, none ? "Нічого не грає" : utf8_ellipsize(m.title, 28));
-        set_text(artist_, none ? (app.sys.bridge ? "увімкни музику на ПК" : "ПК не на зв'язку") : utf8_ellipsize(m.artist, 22));
-        char b[24];
-        auto mmss = [](int s) {
-            char t[16];
-            if (s >= 3600) snprintf(t, sizeof t, "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
-            else snprintf(t, sizeof t, "%d:%02d", s / 60, s % 60);
-            return std::string(t);
-        };
-        if (!none && m.dur) snprintf(b, sizeof b, "%s / %s", mmss(pos).c_str(), mmss(m.dur).c_str());
-        else b[0] = 0;
-        set_text(time_, b);
-        // the artist gets what the time leaves on that line
-        lv_point_t tsz;
-        lv_text_get_size(&tsz, b, F12, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-        lv_obj_set_width(artist_, 228 - tsz.x - 10);
-        bar_set(prog_, m.dur ? pos * 1000 / m.dur : 0, col::accent);
-        set_text(lv_obj_get_child(play_, 0), m.state == MediaState::Playing ? LV_SYMBOL_PAUSE : LV_SYMBOL_PLAY);
-        int st = none ? 0 : m.state == MediaState::Playing ? 2 : 1;
-        if (st != state_) {
-            state_ = st;
-            rebuild(st);
-        }
-    }
-
-    void rebuild(int st) {
-        cv_.reset();
-        lv_obj_clean(scene_);
-        box(scene_, 0, 70, W, 20, col::floor);
-        // speaker
-        lv_obj_t *sp = box(scene_, 200, 6, 56, 74, col::card2, 8);
-        circle(sp, 28, 22, 12, col::crust);
-        circle(sp, 28, 52, 16, col::crust);
-        circle(sp, 28, 52, 6, col::surface2);
-        cv_.reset(new ClawdView(scene_, 70, 8, 60));
-        cv_->set_emotion(st == 2 ? Emotion::Happy : st == 1 ? Emotion::Normal : Emotion::Tired);
-        cv_->set_outfit(st == 2 ? 6 : app.outfit());  // headphones while playing
-        cv_->set_pose(st == 2 ? Pose::Wave : Pose::Stand);
-        cv_->set_bob(st == 2);
-        if (st == 2) {
-            for (int i = 0; i < 3; i++) {
-                lv_obj_t *n = label(scene_, LV_SYMBOL_AUDIO, &lv_font_montserrat_14, i % 2 ? col::accent : col::clawd, 170 + i * 14,
-                                    10 + (i % 2) * 14);
-                lv_anim_t a;
-                lv_anim_init(&a);
-                lv_anim_set_var(&a, n);
-                lv_anim_set_exec_cb(&a, [](void *o, int32_t v) { lv_obj_set_style_translate_y((lv_obj_t *)o, v, 0); });
-                lv_anim_set_values(&a, 0, -8);
-                lv_anim_set_duration(&a, 500 + i * 120);
-                lv_anim_set_playback_duration(&a, 500 + i * 120);
-                lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
-                lv_anim_start(&a);
-            }
-        }
-    }
-
-    static void cmd_cb(lv_event_t *e) {
-        lv_obj_t *b = (lv_obj_t *)lv_event_get_current_target(e);
-        auto *s = static_cast<MusicScreen *>(lv_obj_get_user_data(lv_obj_get_parent(b)));
-        if (s) s->app.media_cmd(static_cast<const char *>(lv_event_get_user_data(e)));
-    }
-
-private:
-    lv_obj_t *card_ = nullptr, *cover_ = nullptr, *title_ = nullptr, *artist_ = nullptr, *time_ = nullptr;
-    lv_obj_t *prog_ = nullptr, *scene_ = nullptr, *play_ = nullptr;
-    std::unique_ptr<ClawdView> cv_;
-    int state_ = -1;
-};
-
-// ================================================================ PC monitor
-
-class PcScreen : public Screen {
-public:
-    using Screen::Screen;
-    bool wants_pc() const override { return true; }
-
-    struct Card {
-        lv_obj_t *c, *v, *t, *b;
-    };
-    Card card(int y, const char *name) {
-        Card k;
-        k.c = box(root, 168, y, 142, 56, col::card, 14);
-        label(k.c, name, F12, col::muted, 10, 6);
-        k.v = label_box(k.c, "", F20, col::ink, 50, 2, 82, LV_TEXT_ALIGN_RIGHT);
-        k.t = label_box(k.c, "", F12, col::muted, 10, 22, 60);
-        k.b = bar(k.c, 10, 40, 122, 6, col::card2, col::blue);
-        return k;
-    }
-
-    void build(lv_obj_t *r) override {
-        root = r;
-        cpu_ = card(24, "CPU");
-        gpu_ = card(84, "GPU");
-        ram_ = card(144, "RAM");
-        scene_ = panel(root, 0, 20, 166, 186);
-    }
-
-    void fill(Card &k, float v, float temp, bool hot) {
-        char b[16];
-        if (v < 0) {
-            set_text(k.v, "—");
-            set_text(k.t, "");
-            bar_set(k.b, 0, col::blue);
-            return;
-        }
-        snprintf(b, sizeof b, "%.0f%%", v);
-        set_text(k.v, b);
-        if (temp >= 0) snprintf(b, sizeof b, "%.0f°C", temp);
-        else b[0] = 0;
-        set_text(k.t, b);
-        bar_set(k.b, (int)(v * 10), hot ? col::red : v > 70 ? col::yellow : col::blue);
-        lv_obj_set_style_border_width(k.c, hot ? 2 : 0, 0);
-        lv_obj_set_style_border_color(k.c, c(col::red), 0);
-    }
-
-    void update() override {
-        const PcStats &p = app.pc;
-        bool ok = p.valid && app.sys.bridge && app.now - p.at < 30;
-        bool cpu_hot = p.cpu >= 90 || p.cpu_temp >= 85, gpu_hot = p.gpu >= 95 || p.gpu_temp >= 83, ram_hot = p.ram >= 92;
-        if (ok) {
-            fill(cpu_, p.cpu, p.cpu_temp, cpu_hot);
-            fill(gpu_, p.gpu, p.gpu_temp, gpu_hot);
-            fill(ram_, p.ram, -1, ram_hot);
-        } else {
-            fill(cpu_, -1, -1, false);
-            fill(gpu_, -1, -1, false);
-            fill(ram_, -1, -1, false);
-        }
-        int load = !ok ? 0 : (cpu_hot || gpu_hot || ram_hot) ? 3 : (p.cpu > 60 || p.gpu > 60) ? 2 : 1;
-        if (load != load_) {
-            load_ = load;
-            rebuild();
-        }
-    }
-
-    void rebuild() {
-        cv_.reset();
-        lv_obj_clean(scene_);
-        box(scene_, 0, 150, 166, 36, col::floor);
-        // system unit with a fan
-        lv_obj_t *pc = box(scene_, 96, 40, 56, 112, col::card2, 8);
-        box(pc, 8, 10, 40, 4, col::surface2, 2);
-        box(pc, 8, 18, 40, 4, col::surface2, 2);
-        lv_obj_t *fan = arc_shape(pc, 10, 50, 36, 0, 300, 4, load_ >= 2 ? col::teal : col::surface2);
-        if (load_ >= 1) {
-            lv_anim_t a;
-            lv_anim_init(&a);
-            lv_anim_set_var(&a, fan);
-            lv_anim_set_exec_cb(&a, [](void *o, int32_t v) { lv_arc_set_rotation((lv_obj_t *)o, v); });
-            lv_anim_set_values(&a, 0, 360);
-            lv_anim_set_duration(&a, load_ >= 2 ? 500 : 1600);
-            lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
-            lv_anim_start(&a);
-        }
-        circle(pc, 46, 100, 3, load_ ? col::green : col::red);
-        cv_.reset(new ClawdView(scene_, 6, 84, 62));
-        if (load_ == 0) {
-            cv_->set_emotion(Emotion::Sleep);
-            cv_->set_pose(Pose::Sit);
-            label_box(scene_, app.sys.bridge ? "Чекаю даних…" : "ПК не на зв'язку", F12, col::muted, 4, 10, 160);
-        } else if (load_ == 1) {
-            cv_->set_emotion(Emotion::Tired);  // dozing
-            cv_->set_pose(Pose::Sit);
-            user_text(label_box(scene_, utf8_ellipsize(app.pc.top, 20).c_str(), F12, col::muted, 4, 10, 160));
-        } else {
-            cv_->set_emotion(load_ == 3 ? Emotion::Worried : Emotion::Surprised);
-            cv_->set_pose(Pose::Wave);  // fanning
-            cv_->set_sweat(true);
-            bubble(scene_, load_ == 3 ? "Гаряче!" : "Працює!", 4, 4, 110, load_ == 3 ? col::red : col::card,
-                   load_ == 3 ? col::bg : col::ink, 30);
-        }
-    }
-
-private:
-    Card cpu_{}, gpu_{}, ram_{};
-    lv_obj_t *scene_ = nullptr;
-    std::unique_ptr<ClawdView> cv_;
-    int load_ = -1;
+    std::string final_, name_;
+    bool commit_ = false;
 };
 
 }  // namespace
 
 std::unique_ptr<Screen> make_games(App &a) { return std::unique_ptr<Screen>(new GamesScreen(a)); }
 std::unique_ptr<Screen> make_oracle(App &a) { return std::unique_ptr<Screen>(new OracleScreen(a)); }
-std::unique_ptr<Screen> make_photo(App &a) { return std::unique_ptr<Screen>(new PhotoScreen(a)); }
-std::unique_ptr<Screen> make_music(App &a) { return std::unique_ptr<Screen>(new MusicScreen(a)); }
-std::unique_ptr<Screen> make_pcmon(App &a) { return std::unique_ptr<Screen>(new PcScreen(a)); }
 
 }  // namespace ui

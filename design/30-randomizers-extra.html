@@ -1,0 +1,172 @@
+<title>Clawd OS нові рандомайзери</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows its screens at real 320×240 with statusbar and the shell ✕ corner */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px;min-width:0}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;left:10px;right:10px;top:4px;display:flex;justify-content:space-between;font-size:10px;font-weight:900}
+.sb span:last-child{color:var(--ink)}
+.x{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ttl{position:absolute;left:12px;top:22px;font-size:17px;font-weight:900}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.card{position:absolute;background:var(--card);border-radius:12px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:10px;font-weight:900;display:inline-block}
+.seg{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--floor,#181825);border-radius:13px;padding:3px}
+.seg span{border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--muted)}
+.seg span.on{background:var(--accent);color:var(--bg)}
+.lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.btn{position:absolute;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.btn.g{background:var(--card2);color:var(--ink)}
+.tl{position:absolute;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--card2)}
+.tl i{display:block;height:100%}
+.leg{position:absolute;display:flex;gap:10px;font-size:10px;font-weight:800;color:var(--muted)}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<style>
+.tile{background:var(--card);border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px;box-sizing:border-box;min-width:0}
+.tile i{flex:0 0 6px;align-self:stretch;border-radius:3px}
+.tile b{font-size:12px;display:block}
+.tile span{font-size:9px;font-weight:800;color:var(--muted);display:block;white-space:nowrap;overflow:hidden}
+.grp{font-family:var(--head);font-size:16px;color:var(--muted);margin:8px 0 -12px}
+.ball{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#585b70,#181825 70%);box-shadow:0 0 30px #cba6f744}
+.orb{position:absolute;border-radius:50%;background:#1e1e2e;display:grid;place-items:center;text-align:center;font-weight:900;color:var(--accent);box-shadow:inset 0 0 12px #cba6f766}
+</style>
+<header>
+  <h1>Рандомайзери · нові плитки</h1>
+  <p>До чотирьох наявних плиток (Монетка, Кубик, Так чи ні, Число) додаються три: <b style="color:var(--ink)">Куля Clawd</b> (відповіді з характером розробника), <b style="color:var(--ink)">Печиво дня</b> (цитата чи порада раз на день) і <b style="color:var(--ink)">Генератор назв</b> (жартівливі назви змінних і коміти, утримання копіює в буфер ПК). Спершу три варіанти меню, нижче — як виглядають самі нові екрани. Права нижня клітинка зайнята кнопкою ✕ оболонки.</p>
+</header>
+
+<div class="grp">Меню</div>
+
+<section class="opt">
+  <h2><b>1</b> Сітка 3×2: Куля замість «Так чи ні»</h2>
+  <p>«Так чи ні» і Куля роблять одне й те саме, тому Куля його замінює: у неї є й прості «так / ні», і жарти. Шість плиток 3×2 вміщуються на один екран без прокрутки.</p>
+  <div class="screens">
+    <div class="dev"><small>Меню</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">Рандомайзери</div>
+        <div class="head" style="left:270px;top:22px;width:38px;height:24px;border-radius:9px;gap:9px"><i class="eye" style="width:6px;height:9px;border-radius:3px"></i><i class="eye" style="width:6px;height:9px;border-radius:3px"></i></div>
+        <div style="position:absolute;left:12px;right:12px;top:54px;height:142px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:6px">
+          <div class="tile"><i style="background:var(--yellow)"></i><div style="min-width:0"><b>Монетка</b><span>орел / решка</span></div></div>
+          <div class="tile"><i style="background:var(--accent)"></i><div style="min-width:0"><b>Кубик</b><span>D4 – D20</span></div></div>
+          <div class="tile"><i style="background:var(--blue)"></i><div style="min-width:0"><b>Число</b><span>1 – 100</span></div></div>
+          <div class="tile"><i style="background:var(--pink)"></i><div style="min-width:0"><b>Куля</b><span>так, ні, LGTM</span></div></div>
+          <div class="tile"><i style="background:var(--peach)"></i><div style="min-width:0"><b>Печиво</b><span>чекає на тебе</span></div></div>
+          <div class="tile"><i style="background:var(--green)"></i><div style="min-width:0"><b>Назви</b><span>змінні, коміти</span></div></div>
+        </div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>усе на одному екрані, без дубля</em></span><span>Мінуси: <em>плитки вужчі (92 px), підписи коротші</em></span></div>
+</section>
+
+<section class="opt">
+  <h2><b>2</b> Список 2 колонки з прокруткою</h2>
+  <p>Нинішні плитки 2×2 лишаються такого ж розміру, нові додаються нижче, список гортається пальцем. «Так чи ні» лишається окремо від Кулі. Сім плиток.</p>
+  <div class="screens">
+    <div class="dev"><small>Вгорі</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">Рандомайзери</div>
+        <div style="position:absolute;left:12px;right:12px;top:54px;bottom:0;overflow:hidden">
+          <div style="display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:62px;gap:8px">
+            <div class="tile"><i style="background:var(--yellow)"></i><div><b style="font-size:14px">Монетка</b><span>орел / решка</span></div></div>
+            <div class="tile"><i style="background:var(--accent)"></i><div><b style="font-size:14px">Кубик</b><span>D4 – D20</span></div></div>
+            <div class="tile"><i style="background:var(--green)"></i><div><b style="font-size:14px">Так чи ні</b><span>відповідь Clawd</span></div></div>
+            <div class="tile"><i style="background:var(--blue)"></i><div><b style="font-size:14px">Число</b><span>1 – 100</span></div></div>
+            <div class="tile"><i style="background:var(--pink)"></i><div><b style="font-size:14px">Куля</b><span>з характером</span></div></div>
+            <div class="tile" style="margin-right:36px"><i style="background:var(--peach)"></i><div><b style="font-size:14px">Печиво</b><span>раз на день</span></div></div>
+          </div>
+        </div>
+        <i style="position:absolute;right:4px;top:60px;width:3px;height:70px;border-radius:2px;background:var(--card2)"></i>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>нинішній вигляд не змінюється, великі плитки</em></span><span>Мінуси: <em>треба гортати; Генератор назв прихований унизу</em></span></div>
+</section>
+
+<section class="opt">
+  <h2><b>3</b> Дві вкладки: «Випадковість» і «Від Clawd»</h2>
+  <p>Перша вкладка — нинішні 4 плитки без змін. Друга — три «характерні» штуки від Clawd: Куля, Печиво, Назви, по одній великій плитці на рядок з живим прев'ю (сьогоднішнє печиво вже розламане чи ні).</p>
+  <div class="screens">
+    <div class="dev"><small>Від Clawd</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:12px;top:22px;display:flex;gap:6px"><span class="chip" style="font-size:12px;padding:5px 10px">Випадковість</span><span class="chip" style="background:var(--accent);color:var(--bg);font-size:12px;padding:5px 10px">Від Clawd</span></div>
+        <div style="position:absolute;left:12px;right:12px;top:56px;display:grid;gap:6px">
+          <div class="tile" style="height:44px"><i style="background:var(--pink)"></i><div style="flex:1"><b style="font-size:13px">Куля Clawd</b><span>спитай щось і утримуй</span></div></div>
+          <div class="tile" style="height:44px"><i style="background:var(--peach)"></i><div style="flex:1"><b style="font-size:13px">Печиво дня</b><span style="color:var(--yellow)">ще не розламане!</span></div></div>
+          <div class="tile" style="height:44px;margin-right:34px"><i style="background:var(--green)"></i><div style="flex:1;min-width:0"><b style="font-size:13px">Назви</b><span style="font-family:monospace">handleTheThingManager</span></div></div>
+        </div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>нічого не тісниться, живі прев'ю</em></span><span>Мінуси: <em>ще один рівень вкладок</em></span></div>
+</section>
+
+<div class="grp">Нові екрани</div>
+
+<section class="opt">
+  <h2><b>А</b> Куля, Печиво дня, Генератор назв</h2>
+  <p>Куля — як у давньому макеті 16: утримуй палець, куля світиться, випливає відповідь («Тільки після тестів», «LGTM», «Спитай після кави», а також прості «так» і «ні»). Печиво — раз на день, тап розламує, папірець з порадою; наступне завтра. Назви — тап дає нову, перемикач «змінна / коміт», утримання копіює в буфер ПК.</p>
+  <div class="screens">
+    <div class="dev"><small>Куля</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:44px"></div>
+        <div class="ball" style="left:90px;top:20px;width:140px;height:140px;box-shadow:0 0 40px #cba6f799"></div>
+        <div class="orb" style="left:112px;top:42px;width:96px;height:96px;font-size:14px;line-height:1.1;padding:8px;box-sizing:border-box">Тільки після тестів</div>
+        <div class="head" style="left:122px;top:160px;width:76px;height:40px;border-radius:14px;gap:20px"><i class="eye" style="width:11px;height:15px"></i><i class="eye" style="width:11px;height:15px"></i></div>
+        <div style="position:absolute;left:12px;top:214px;font-size:10px;font-weight:800;color:var(--muted)">утримуй — ще раз</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Печиво дня</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:50px;top:34px;width:40px;height:40px;border-radius:30px 6px 6px 10px;background:#e6a96b;transform:rotate(-30deg)"></div>
+        <div style="position:absolute;left:230px;top:34px;width:40px;height:40px;border-radius:6px 30px 10px 6px;background:#e6a96b;transform:rotate(30deg)"></div>
+        <div style="position:absolute;left:30px;right:30px;top:84px;background:#eff1f5;color:#4c4f69;border-radius:4px;padding:12px 14px;font-size:15px;font-weight:800;line-height:1.25;text-align:center;transform:rotate(-1.5deg);box-shadow:0 4px 0 #0005">Сьогоднішній баг виявиться опечаткою. Не сварись на себе.</div>
+        <div style="position:absolute;left:12px;right:46px;top:200px;font-size:10px;font-weight:800;color:var(--muted)">Наступне печиво завтра</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Генератор назв</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="seg" style="left:12px;width:200px;top:24px;height:30px;grid-template-columns:1fr 1fr"><span class="on">Змінна</span><span>Коміт</span></div>
+        <div class="head" style="left:262px;top:24px;width:44px;height:30px;border-radius:11px;gap:10px"><i class="eye h" style="width:8px;border-top-width:3px"></i><i class="eye h" style="width:8px;border-top-width:3px"></i></div>
+        <div class="card" style="left:12px;right:12px;top:70px;height:76px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--green)"><b style="font-family:monospace;font-size:17px;color:var(--green)">handleTheThingManager</b></div>
+        <div style="position:absolute;left:12px;top:156px;font-size:11px;font-weight:800;color:var(--muted)">ще: final_final_v2 · dataData · doStuff2</div>
+        <div class="btn" style="left:12px;width:120px;top:182px;height:40px">Ще одну</div>
+        <div style="position:absolute;left:142px;top:188px;width:120px;font-size:10px;font-weight:800;color:var(--muted);line-height:1.2">утримай назву — скопіюється на ПК</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Куля і Печиво: <em>з макета 16 (тоді не обрані, тепер стають плитками)</em></span><span>Тексти: <em>80+ відповідей Кулі, 120+ порад, словник назв у прошивці</em></span></div>
+</section>
+</div>

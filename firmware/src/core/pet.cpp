@@ -45,6 +45,8 @@ static const std::vector<Badge> kBadges = {
     {13, "Затишок", "4 речі для кімнати"},
     {14, "Рівень 5", "Досягти 5 рівня"},
     {15, "Рівень 10", "Досягти 10 рівня"},
+    {16, "Водяник", "7 днів з ціллю води"},
+    {17, "Хрестики", "10 перемог у хрестики-нулики"},
 };
 
 static const char *const kTitles[] = {
@@ -231,6 +233,16 @@ int Economy::on_todo_done(int local_day) {
     return 5;
 }
 
+int Economy::on_water_goal(int local_day) {
+    roll_day(local_day);
+    stats_.water_goal_days++;
+    pet_.cookies += 1;
+    pet_.mood = clamp(pet_.mood + 3);
+    add_xp(5, local_day);
+    check_badges();
+    return 5;
+}
+
 int Economy::on_task_completed() {
     int day = stats_.today.day;
     add_xp(2, day);
@@ -241,6 +253,7 @@ int Economy::on_game(int earned, int bugs, int local_day) {
     roll_day(local_day);
     stats_.games_total++;
     stats_.bugs_caught += bugs > 0 ? bugs : 0;
+    stats_.today.bugs += bugs > 0 ? bugs : 0;
     pet_.mood = clamp(pet_.mood + 10);
     pet_.energy = clamp(pet_.energy - 3);
     int room = 10 - pet_.game_cookies_today;
@@ -316,6 +329,7 @@ void Economy::grant_season(Season s) {
 void Economy::award(int b) {
     if ((pet_.badges >> b) & 1u) return;
     pet_.badges |= 1u << b;
+    pet_.badge_day[b] = stats_.today.day;  // for the diary page of that day (D-67)
     for (auto &bd : kBadges)
         if (bd.id == b) news.push(std::string("Бейдж: ") + bd.name);
 }
@@ -338,6 +352,8 @@ void Economy::check_badges() {
     if (room >= 4) award(13);
     if (level() >= 5) award(14);
     if (level() >= 10) award(15);
+    if (stats_.water_goal_days >= 7) award(16);
+    if (stats_.ttt_wins >= 10) award(17);
 }
 
 }  // namespace clawd

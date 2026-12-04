@@ -11,8 +11,6 @@ void data_empty(App &a) {
     a.tasks = ClaudeTasks{};
     a.cal = Calendar{};
     a.settings.ics_url.clear();
-    a.media = Media{};
-    a.pc = PcStats{};
     a.weather = Weather{};
     a.limits = Limits{};
     a.sessions.clear();
@@ -24,12 +22,15 @@ void data_empty(App &a) {
     a.pet.badges = 0;
     a.pet.outfit = -1;
     a.stats = Stats{};
+    a.session_stats = SessionStats{};
+    a.project = Project{};
+    a.rates = Rates{};
+    a.drinks = Drinks{};
+    for (auto &d : a.pet.badge_day) d = 0;
     a.sys.time_valid = false;
     a.sys.wifi = false;
     a.sys.ap_mode = true;
     a.sys.bridge = false;
-    a.sys.sd = false;
-    sim::hal_log.photos.clear();
     a.touch();
 }
 
@@ -41,7 +42,6 @@ void data_extreme(App &a, int64_t now) {
     a.sys.wifi = true;
     a.sys.ap_mode = false;
     a.sys.bridge = true;
-    a.sys.sd = true;
     a.settings.pair_token = "x";
     a.settings.city = "Кам'янець-Подільський";
     a.settings.ics_url = "https://example.com/very/long/calendar/url/basic.ics";
@@ -72,13 +72,6 @@ void data_extreme(App &a, int64_t now) {
     }
     a.cal.ok = true;
     a.cal.at = now;
-    a.media.state = MediaState::Playing;
-    a.media.title = "Неймовірно довга назва композиції, що не влізе в рядок";
-    a.media.artist = "Оркестр імені всіх композиторів світу";
-    a.media.pos = 3599;
-    a.media.dur = 5999;
-    a.media.at = now;
-    a.pc = {true, 100, 105, 100, 99, 100, "chrome.exe — дуже довгий процес", now};
     a.limits.five_hour = {true, 100, now + 4 * 3600 + 59 * 60};
     a.limits.seven_day = {true, 99, now + 6 * 86400 + 23 * 3600};
     a.limits.at = now;
@@ -107,8 +100,47 @@ void data_extreme(App &a, int64_t now) {
     a.stats.best_streak = 999;
     a.stats.today.xp = 9999;
     a.stats.today.tokens = 4000000;
+    // wave 2 (D-64…D-69)
+    a.session_stats.sid = "s1";
+    a.session_stats.project = long_proj;
+    a.session_stats.mode = ClaudeMode::Auto;
+    a.session_stats.tokens_in = 98765432100ULL;
+    a.session_stats.tokens_out = 1234567890ULL;
+    a.session_stats.day.clear();
+    for (int i = 0; i < 40; i++) a.session_stats.day.push_back({now - 86400 + i * 1800, now - 86400 + i * 1800 + 1500, (uint8_t)(i % 3)});
+    a.session_stats.at = now;
+    a.project.valid = true;
+    a.project.repo = long_proj;
+    a.project.branch = "feature/very-long-branch-name-that-never-ends-1234";
+    a.project.dirty = 9999;
+    a.project.ahead = 999;
+    a.project.ci = CiState::Failing;
+    a.project.ci_passed = 999;
+    a.project.ci_total = 1000;
+    a.project.pr_number = 99999;
+    a.project.pr_state = "changes_requested";
+    a.project.commits.clear();
+    for (int i = 0; i < 20; i++)
+        a.project.commits.push_back({"deadbeef" + std::to_string(i), long_text, "Дуже-Довге Ім'я Автора Комітів", now - i * 86400 * 30,
+                                     999999, 999999, 9999});
+    a.project.at = now;
+    for (int i = 0; i < 3; i++) {
+        a.rates.items[i].valid = true;
+        for (int k = 0; k < 7; k++) a.rates.items[i].week[k] = i == 2 ? 999999.0f - k * 120000 : 999.99f + k;
+        a.rates.items[i].value = a.rates.items[i].week[6];
+    }
+    a.rates.at = now - 86400;
+    for (int i = 0; i < kDrinkCount; i++) {
+        a.drinks.count[i] = 99;
+        a.drinks.goal[i] = 30;
+    }
+    a.drinks.left = 3;
+    a.drinks.right = 2;
+    a.drinks.day = (int32_t)(now / 86400);
+    for (auto &d : a.pet.badge_day) d = a.stats.today.day;
+    a.stats.today.bugs = 65535;
+    a.stats.today.pomodoros = 999;
     a.settings.focus_min = 90;
     a.settings.short_break_min = 30;
-    sim::hal_log.photos = {"S:/clawd/photos/mountains.jpg"};
     a.touch();
 }

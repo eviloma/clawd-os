@@ -17,7 +17,6 @@ void reboot() { sim::hal_log.reboots++; }
 void factory_reset() { sim::hal_log.resets++; }
 void start_touch_calibration() { sim::hal_log.calibrations++; }
 void request_save() { sim::hal_log.saves++; }
-std::vector<std::string> list_photos() { return sim::hal_log.photos; }
 std::string read_letter() { return sim::hal_log.letter; }
 std::string wifi_ssid() { return "HomeNet"; }
 std::string ip_address() { return "192.168.1.42"; }

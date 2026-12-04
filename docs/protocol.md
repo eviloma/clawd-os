@@ -1,6 +1,6 @@
 # Протокол міст ↔ пристрій (v1)
 
-Статус: реалізовано в прошивці (`firmware/src/core/app.cpp`, `firmware/src/net/`), покрито unit-тестами. Рішення: D-44, D-53. Міст (`bridge/`) ще не написаний — для перевірки є `tools/fake-bridge.mjs`.
+Статус: реалізовано в прошивці (`firmware/src/core/app.cpp`, `firmware/src/net/`), покрито unit-тестами. Рішення: D-44, D-53. Міст `bridge/` 0.1 реалізує ядро Claude (D-76); для ручної перевірки прошивки є `tools/fake-bridge.mjs`.
 
 ## Транспорт
 
@@ -28,8 +28,10 @@
 | `event` | `kind` (`done`/`asks`/`error`/`limit`), `project`, `text`, `at` | історія сповіщень (до 20) |
 | `tasks` | `sid`, `items:[{id,title,status}]`; `status`: `pending`/`in_progress`/`completed` | план задач Claude (вкладка «Claude»); перехід у `completed` дає +2 XP |
 | `stats` | `day`, `tokens`, `sessions`, `minutes`, `lines_added`, `lines_removed` | денні агрегати; приріст `tokens` нараховує XP і печиво |
-| `pc` | `cpu`, `cpu_temp`, `gpu`, `gpu_temp`, `ram`, `top` | монітор ПК, раз на 1–2 с, лише за підпискою |
-| `media` | `state` (`playing`/`paused`/`none`), `title`, `artist`, `pos`, `dur`, `source` | музика, лише за підпискою; пристрій сам рахує `pos` між оновленнями |
+| `mode` | `sid`, `mode` (`plan`/`normal`/`auto`) | поточний режим Claude Code (D-64) |
+| `session_stats` | `sid`, `project`, `tokens_in`, `tokens_out`, `per_hour`, `day:[{from,to,kind}]` (`kind`: `work`/`wait`/`pause`, час — Unix-секунди) | токени сесії і смужка дня (D-64) |
+| `git` | `repo`, `branch`, `dirty` (файлів), `ahead`, `behind`, `commits:[{sha,msg,author,at,add,del,files}]` (новіші першими, до 8) | «Проєкт» (D-65) |
+| `ci` | `state` (`passing`/`failing`/`running`/`none`), `passed`, `total`, `pr:{number,title,state}` (`state`: `open`/`draft`/`approved`/`changes_requested`/`merged`/`closed`) | CI і PR (D-65) |
 | `update_available` | `fw`, `assets`, `notes` | запропонувати оновлення |
 | `time` | `utc` | час для режиму без Wi-Fi (USB): пристрій ставить системний годинник, якщо NTP ще не дав часу |
 | `ping` | — | перевірка зв'язку, відповідь `pong` |
@@ -39,8 +41,8 @@
 | `t` | Поля | Призначення |
 |---|---|---|
 | `perm_answer` | `id`, `decision` (`allow`/`deny`/`always`) | відповідь людини на запит дозволу |
-| `media_cmd` | `cmd` (`play_pause`/`next`/`prev`) | керування музикою |
-| `subscribe` | `topics:["pc","media"]` | які потокові дані потрібні зараз (відкритий екран); порожній масив — нічого |
+| `set_mode` | `mode` (`plan`/`normal`/`auto`) | змінити режим Claude Code (D-64); «Авто» лише після підтвердження людиною на пристрої |
+| `subscribe` | `topics:["project"]` | які потокові дані потрібні зараз (відкритий екран); порожній масив — нічого |
 | `update_accept` | `fw` | власник погодився на оновлення |
 | `pong` | — | відповідь на `ping` |
 | `error` | `code` | `bad_token`, `bad_code` |
@@ -68,4 +70,4 @@
 - Відповідь у терміналі хук не бачить (spike D-45) — міст сам зіставляє `PostToolUse` з відкритим запитом і шле `perm_cancel` з `reason:"answered_in_terminal"`.
 - Якщо на `perm_request` немає відповіді за таймаут хука, міст шле `perm_cancel` з `reason:"timeout"`.
 - Коли міст від'єднується, пристрій прибирає всі запити дозволу (відповісти можна лише в терміналі).
-- Потокові дані (`pc`, `media`) міст шле лише на підписку.
+- Потокові дані міст шле лише на підписку. Повідомлення монітора ПК, музики, пульта і буфера обміну прибрано (D-76).

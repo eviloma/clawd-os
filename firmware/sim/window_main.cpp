@@ -36,7 +36,7 @@ static void help() {
         "  R  calendar reminder in 4 min\n"
         "  N  New Year salute           U  update offer    K  pairing code\n"
         "  B  PC bridge on/off          F  Wi-Fi on/off    Z  night on/off\n"
-        "  S  Clawd sleeps/wakes        M  music play/pause/none\n"
+        "  S  Clawd sleeps/wakes\n"
         "  1  +500 XP and 20 cookies    0  restart (first run)\n"
         "  H  this help\n\n");
 }
@@ -84,13 +84,6 @@ static int key_watch(void *, SDL_Event *ev) {
         case SDLK_f: app.sys.wifi = !app.sys.wifi; app.touch(); break;
         case SDLK_z: app.sys.night = !app.sys.night; app.touch(); break;
         case SDLK_s: app.eco.toggle_sleep(); app.touch(); break;
-        case SDLK_m:
-            app.media.state = app.media.state == MediaState::Playing ? MediaState::Paused
-                              : app.media.state == MediaState::Paused ? MediaState::None
-                                                                      : MediaState::Playing;
-            app.media.at = app.now;
-            app.touch();
-            break;
         case SDLK_1: app.pet.xp += 500; app.pet.cookies += 20; app.touch(); break;
         case SDLK_0: app.settings.first_run_done = false; shell->restart(); break;
         case SDLK_h: help(); break;

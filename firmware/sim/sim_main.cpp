@@ -77,6 +77,22 @@ static void swipe(int x0, int x1, int y = 120) {
     step(400);
 }
 
+// Finger drag from (x0, y0) to (x1, y1) in `ms` — strokes and vertical swipes.
+static void drag(int x0, int y0, int x1, int y1, uint32_t ms = 240) {
+    g_px = x0;
+    g_py = y0;
+    g_pressed = true;
+    step(30);
+    int steps = 12;
+    for (int i = 1; i <= steps; i++) {
+        g_px = x0 + (x1 - x0) * i / steps;
+        g_py = y0 + (y1 - y0) * i / steps;
+        step(ms / steps);
+    }
+    g_pressed = false;
+    step(300);
+}
+
 static void shot(const char *name) {
     lv_refr_now(nullptr);
     std::vector<uint8_t> rgb(320 * 240 * 3);
@@ -146,10 +162,8 @@ static int monkey(App &app, ui::Shell &shell, int actions, uint32_t seed) {
     lv_mem_monitor_t mon;
     long baseline = -1;
     auto link = [&](const std::string &j) { app.on_link(j.c_str(), j.size(), true, reply); };
-    static const ScreenId all[] = {ScreenId::Home, ScreenId::Limits, ScreenId::Notify, ScreenId::Clock,
-                                   ScreenId::Focus, ScreenId::Todo, ScreenId::Calendar, ScreenId::Stats,
-                                   ScreenId::Care, ScreenId::Games, ScreenId::Oracle, ScreenId::Photo,
-                                   ScreenId::Music, ScreenId::PcMonitor, ScreenId::Settings};
+    ScreenId all[kScreenCount];
+    for (int k = 0; k < kScreenCount; k++) all[k] = (ScreenId)k;
     size_t lint0 = lint::all().size();
     for (int i = 1; i <= actions; i++) {
         uint32_t r = mk_rand(100);
@@ -189,11 +203,10 @@ static int monkey(App &app, ui::Shell &shell, int actions, uint32_t seed) {
                              mk_rand(2) ? "completed" : "in_progress");
                     link(b);
                     break;
-                case 6: link(mk_rand(2) ? R"({"t":"media","state":"playing","title":"T","artist":"A","pos":5,"dur":100})"
-                                        : R"({"t":"media","state":"none"})"); break;
+                case 6: link(mk_rand(2) ? R"({"t":"mode","sid":"s1","mode":"plan"})" : R"({"t":"mode","sid":"s1","mode":"normal"})"); break;
                 case 7:
-                    snprintf(b, sizeof b, R"({"t":"pc","cpu":%d,"cpu_temp":%d,"gpu":%d,"ram":%d})", (int)mk_rand(101), (int)mk_rand(110),
-                             (int)mk_rand(101), (int)mk_rand(101));
+                    snprintf(b, sizeof b, R"({"t":"limits","five_hour":{"pct":%d,"resets_at":%lld}})", (int)mk_rand(101),
+                             (long long)(app.now + 3600));
                     link(b);
                     break;
                 case 8: link(R"({"t":"update_available","fw":"2.0.0","notes":"n"})"); break;
@@ -336,8 +349,9 @@ int main(int argc, char **argv) {
         const char *name;
     } apps[] = {{ScreenId::Notify, "03-notify"},   {ScreenId::Calendar, "11-calendar"}, {ScreenId::Stats, "12-stats"},
                 {ScreenId::Care, "13-care"},       {ScreenId::Games, "14-games"},       {ScreenId::Oracle, "15-oracle"},
-                {ScreenId::Photo, "16-photo"},     {ScreenId::Music, "17-music"},
-                {ScreenId::PcMonitor, "09-pc"},    {ScreenId::Settings, "07-settings"}};
+                {ScreenId::Settings, "07-settings"},
+                {ScreenId::Session, "23-session"}, {ScreenId::Project, "24-project"},  {ScreenId::Drinks, "25-drinks"},
+                {ScreenId::Diary, "26-diary"},     {ScreenId::Rates, "27-rates"}};
     for (auto &a : apps) {
         shell.go(a.id);
         step(400);
@@ -520,23 +534,116 @@ int main(int argc, char **argv) {
     shot("14e-memory");
     step(1000);
 
-    shell.go(ScreenId::Photo);
+    // ---------------------------------------------------------------- wave 2 (D-64…D-74)
+    shell.go(ScreenId::Games);
+    step(300);
+    tap(277, 180);  // Хрестики
+    step(300);
+    tap(40, 56);  // the corner cell
+    step(1000);   // Clawd thinks and answers
+    shot("14f-tictactoe");
+    for (int k = 0; k < 9; k++) {  // play on until the game ends
+        tap(40 + (k % 3) * 56, 56 + (k / 3) * 56);
+        step(900);
+    }
+    shot("14g-tictactoe-end");
+
+    shell.go(ScreenId::Oracle);
+    step(300);
+    tap(80, 200);  // Куля (the third row peeks out)
+    step(300);
+    tap(104, 114, 1200);  // hold the ball
+    step(200);
+    shot("15f-oracle-ball");
+    tap(65, 214);  // Назад
+    step(300);
+    tap(230, 200);  // Печиво
+    step(300);
+    shot("15g-oracle-cookie");
+    tap(160, 110);  // crack it
     step(400);
-    tap(160, 90);
+    shot("15h-oracle-fortune");
+    check(app.pet.fortune_day == app.local_day(), "the fortune cookie opens once a day");
+    tap(65, 214);
+    step(300);
+    drag(160, 190, 160, 70);  // scroll the list
+    step(300);
+    shot("15i-oracle-list");
+    tap(80, 148);  // Назви (the list is scrolled to the end)
+    step(300);
+    shot("15j-oracle-names");
+    shell.go(ScreenId::Home);
+    step(300);
+
+    // Session: tap the sign → confirm → auto
+    shell.go(ScreenId::Session);
     step(400);
-    shot("16b-photo-full");
-    tap(160, 120);
+    tap(78, 52);
+    step(300);
+    shot("23b-session-confirm");
+    tap(91, 167);  // Увімкнути
+    step(300);
+    check(!sent.empty() && sent.back().find("set_mode") != std::string::npos && sent.back().find("auto") != std::string::npos,
+          "the mode sign switches to auto only after a confirmation");
+    app.session_stats.mode = ClaudeMode::Auto;
+    app.touch();
     step(400);
+    shot("23c-session-auto");
+    app.session_stats.mode = ClaudeMode::Plan;
+    app.touch();
+    step(400);
+    shot("23d-session-plan");
+
+    shell.go(ScreenId::Project);
+    step(400);
+    tap(215, 108);  // the newest wagon
+    step(300);
+    shot("24b-project-commit");
+
+    shell.go(ScreenId::Drinks);
+    step(400);
+    int water0 = app.drinks.count[0];
+    tap(58, 110);
+    step(200);
+    check(app.drinks.count[0] == water0 + 1, "a tap on the glass adds one");
+    tap(58, 110, 1000);
+    step(200);
+    check(app.drinks.count[0] == water0, "holding the glass takes one back");
+    tap(70, 38);  // the drink name → picker
+    step(300);
+    shot("25b-drinks-picker");
+    tap(160, 105);  // Чай
+    step(300);
+
+    shell.go(ScreenId::Diary);
+    step(400);
+    tap(183, 220);  // Наліпки
+    step(400);
+    shot("26b-diary-stickers");
+
+    shell.go(ScreenId::Rates);
+    step(400);
+    tap(57, 178);  // USD plaque
+    step(300);
+    shot("27b-rates-usd");
+
+    shell.go(ScreenId::Home);
+    step(600);
+    drag(130, 120, 190, 126, 600);  // stroke Clawd
+    shot("21e-home-pet");
+    step(2500);
+    for (int k = 0; k < 5; k++) tap(150, 130, 40);
+    step(300);
+    shot("21f-home-spin");
+    step(2500);
 
     shell.go(ScreenId::Home);
     step(300);
 
     // ---------------------------------------------------------------- edge cases for the UI lint
     {
-        static const ScreenId all[] = {ScreenId::Home,     ScreenId::Limits, ScreenId::Notify, ScreenId::Clock,
-                                       ScreenId::Focus,    ScreenId::Todo,   ScreenId::Calendar, ScreenId::Stats,
-                                       ScreenId::Care,     ScreenId::Games,  ScreenId::Oracle, ScreenId::Photo,
-                                       ScreenId::Music,    ScreenId::PcMonitor, ScreenId::Settings};
+        ScreenId all[kScreenCount];
+        for (int k = 0; k < kScreenCount; k++) all[k] = (ScreenId)k;
         auto visit_all = [&](const char *prefix) {
             for (ScreenId id : all) {
                 shell.go(id);

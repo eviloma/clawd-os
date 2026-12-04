@@ -1,0 +1,128 @@
+<title>Clawd OS мережа в моніторі</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows its screens at real 320×240 with statusbar and the shell ✕ corner */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px;min-width:0}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;left:10px;right:10px;top:4px;display:flex;justify-content:space-between;font-size:10px;font-weight:900}
+.sb span:last-child{color:var(--ink)}
+.x{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ttl{position:absolute;left:12px;top:22px;font-size:17px;font-weight:900}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.card{position:absolute;background:var(--card);border-radius:12px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:10px;font-weight:900;display:inline-block}
+.seg{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--floor,#181825);border-radius:13px;padding:3px}
+.seg span{border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--muted)}
+.seg span.on{background:var(--accent);color:var(--bg)}
+.lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.btn{position:absolute;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.btn.g{background:var(--card2);color:var(--ink)}
+.tl{position:absolute;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--card2)}
+.tl i{display:block;height:100%}
+.leg{position:absolute;display:flex;gap:10px;font-size:10px;font-weight:800;color:var(--muted)}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<style>
+.mc{position:absolute;background:var(--card);border-radius:12px;padding:5px 10px;box-sizing:border-box}
+.mc .t{font-size:11px;font-weight:900;color:var(--ink)}
+.mc .v{position:absolute;right:10px;top:4px;font-size:16px;font-weight:900}
+.mc .s{font-size:9px;font-weight:800;color:var(--muted)}
+.mc .bar{position:absolute;left:10px;right:10px;bottom:6px;height:5px;border-radius:3px;background:var(--card2)}
+.mc .bar i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.tower{position:absolute;left:100px;top:66px;width:56px;height:122px;border-radius:8px;background:#45475a;box-shadow:inset 0 0 0 3px #585b70}
+</style>
+<header>
+  <h1>Монітор ПК · картка мережі</h1>
+  <p>До CPU, GPU і RAM додається мережа: швидкість завантаження і віддачі ПК зараз, пінг до 1.1.1.1 і сила Wi-Fi самого Clawd. Дані про швидкість і пінг дає ПК-міст, Wi-Fi пристрій знає сам. Пінг понад 150 мс — жовтий, втрата з'єднання — червоний. Нинішній макет 09: ліворуч системний блок з Clawd, праворуч три картки. Права нижня клітинка зайнята кнопкою ✕ оболонки.</p>
+</header>
+
+<section class="opt">
+  <h2><b>1</b> Четверта картка в стовпчик</h2>
+  <p>Картки стають нижчими (40 px замість 52), мережа — четверта. Сцена ліворуч не змінюється. Найменше переробок.</p>
+  <div class="screens">
+    <div class="dev"><small>4 картки</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:52px"></div>
+        <div class="tower"></div><i style="position:absolute;left:112px;top:110px;width:32px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 3px #7f849c"></i>
+        <div class="head" style="left:12px;top:120px;width:70px;height:50px;border-radius:16px;gap:16px"><i class="eye" style="width:12px;height:4px;border-radius:2px"></i><i class="eye" style="width:12px;height:4px;border-radius:2px"></i></div>
+        <div class="mc" style="left:174px;right:10px;top:22px;height:40px"><div class="t">CPU</div><div class="s">52°C</div><span class="v">34%</span><div class="bar"><i style="width:34%"></i></div></div>
+        <div class="mc" style="left:174px;right:10px;top:66px;height:40px"><div class="t">GPU</div><div class="s">41°C</div><span class="v">12%</span><div class="bar"><i style="width:12%"></i></div></div>
+        <div class="mc" style="left:174px;right:10px;top:110px;height:40px"><div class="t">RAM</div><div class="s">10/16 ГБ</div><span class="v">61%</span><div class="bar"><i style="width:61%"></i></div></div>
+        <div class="mc" style="left:174px;right:10px;top:154px;height:40px"><div class="t">Мережа</div><div class="s">↓ 42 · ↑ 3 Мбіт/с</div><span class="v" style="color:var(--green)">18 мс</span></div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>усе на одному екрані, мінімум змін</em></span><span>Мінуси: <em>картки тісніші, остання впритул до ✕</em></span></div>
+</section>
+
+<section class="opt">
+  <h2><b>2</b> Сітка 2×2 замість сцени</h2>
+  <p>Чотири однакові картки 2×2 на всю ширину з більшими числами і графіком останніх 60 секунд у кожній. Clawd з'їжджає в кут шапки і лише міняє вираз (спокійний, пітніє, сумний без мережі).</p>
+  <div class="screens">
+    <div class="dev"><small>2×2</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">Монітор ПК</div>
+        <div class="head" style="left:270px;top:22px;width:38px;height:24px;border-radius:9px;gap:9px"><i class="eye" style="width:6px;height:9px;border-radius:3px"></i><i class="eye" style="width:6px;height:9px;border-radius:3px"></i></div>
+        <div style="position:absolute;left:12px;right:12px;top:52px;height:150px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px">
+          <div style="background:var(--card);border-radius:12px;padding:6px 10px;position:relative"><div class="lbl">CPU · 52°C</div><b style="font-size:20px">34%</b><svg style="position:absolute;left:8px;right:8px;bottom:6px" width="128" height="18" viewBox="0 0 128 18"><polyline points="0,14 16,10 32,12 48,6 64,9 80,4 96,8 112,6 128,9" fill="none" stroke="#89b4fa" stroke-width="2"/></svg></div>
+          <div style="background:var(--card);border-radius:12px;padding:6px 10px;position:relative"><div class="lbl">GPU · 41°C</div><b style="font-size:20px">12%</b><svg style="position:absolute;left:8px;bottom:6px" width="128" height="18" viewBox="0 0 128 18"><polyline points="0,16 16,15 32,16 48,14 64,15 80,13 96,15 112,14 128,15" fill="none" stroke="#89b4fa" stroke-width="2"/></svg></div>
+          <div style="background:var(--card);border-radius:12px;padding:6px 10px;position:relative"><div class="lbl">RAM · 10/16 ГБ</div><b style="font-size:20px">61%</b><svg style="position:absolute;left:8px;bottom:6px" width="128" height="18" viewBox="0 0 128 18"><polyline points="0,8 16,8 32,7 48,8 64,7 80,7 96,7 112,6 128,7" fill="none" stroke="#89b4fa" stroke-width="2"/></svg></div>
+          <div style="background:var(--card);border-radius:12px;padding:6px 10px;position:relative;margin-right:34px"><div class="lbl">МЕРЕЖА</div><b style="font-size:18px;color:var(--green)">18 мс</b><div style="font-size:9px;font-weight:800;color:var(--muted)">↓42 ↑3 Мбіт/с</div></div>
+        </div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найчитабельніше, з графіками</em></span><span>Мінуси: <em>зникає сцена з системником (обрана в 09)</em></span></div>
+</section>
+
+<section class="opt">
+  <h2><b>3</b> Друга сторінка «Мережа»</h2>
+  <p>Нинішній екран не змінюється. Свайп вгору або тап по стрілці під картками відкриває другу сторінку: роутер замість системника, Clawd біля нього, і три картки — завантаження, віддача, пінг, плюс Wi-Fi самого Clawd.</p>
+  <div class="screens">
+    <div class="dev"><small>Сторінка «Мережа»</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:52px"></div>
+        <div style="position:absolute;left:86px;top:146px;width:76px;height:26px;border-radius:6px;background:#45475a;box-shadow:inset 0 0 0 3px #585b70"></div>
+        <i style="position:absolute;left:94px;top:116px;width:4px;height:32px;background:#585b70;transform:rotate(-12deg)"></i><i style="position:absolute;left:150px;top:116px;width:4px;height:32px;background:#585b70;transform:rotate(12deg)"></i>
+        <i style="position:absolute;left:96px;top:156px;width:6px;height:6px;border-radius:3px;background:var(--green)"></i><i style="position:absolute;left:108px;top:156px;width:6px;height:6px;border-radius:3px;background:var(--green)"></i>
+        <svg style="position:absolute;left:100px;top:72px" width="50" height="34" viewBox="0 0 50 34" fill="none" stroke="#a6e3a1" stroke-width="3" stroke-linecap="round"><path d="M5 20 A28 28 0 0 1 45 20"/><path d="M13 26 A17 17 0 0 1 37 26"/></svg>
+        <div class="head" style="left:12px;top:120px;width:66px;height:50px;border-radius:16px;gap:14px"><i class="eye h" style="width:11px"></i><i class="eye h" style="width:11px"></i></div>
+        <div class="mc" style="left:174px;right:10px;top:22px;height:48px"><div class="t">Завантаження</div><div class="s">ПК</div><span class="v">42</span><div class="s" style="position:absolute;right:10px;top:24px">Мбіт/с</div></div>
+        <div class="mc" style="left:174px;right:10px;top:74px;height:48px"><div class="t">Віддача</div><div class="s">ПК</div><span class="v">3,1</span><div class="s" style="position:absolute;right:10px;top:24px">Мбіт/с</div></div>
+        <div class="mc" style="left:174px;right:10px;top:126px;height:48px"><div class="t">Пінг</div><div class="s">1.1.1.1</div><span class="v" style="color:var(--green)">18 мс</span></div>
+        <div style="position:absolute;left:174px;top:184px;font-size:10px;font-weight:800;color:var(--muted)">Wi-Fi Clawd: −58 дБм</div>
+        <div style="position:absolute;left:12px;top:30px;font-size:10px;font-weight:800;color:var(--muted)">▲ CPU · GPU · RAM</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>нічого не тісниться, сцена з роутером</em></span><span>Мінуси: <em>мережу видно лише після свайпу</em></span></div>
+</section>
+</div>

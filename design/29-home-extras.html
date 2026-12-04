@@ -1,0 +1,231 @@
+<title>Clawd OS дотики й мандри</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows its screens at real 320×240 with statusbar and the shell ✕ corner */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px;min-width:0}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;left:10px;right:10px;top:4px;display:flex;justify-content:space-between;font-size:10px;font-weight:900}
+.sb span:last-child{color:var(--ink)}
+.x{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ttl{position:absolute;left:12px;top:22px;font-size:17px;font-weight:900}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.card{position:absolute;background:var(--card);border-radius:12px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:10px;font-weight:900;display:inline-block}
+.seg{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--floor,#181825);border-radius:13px;padding:3px}
+.seg span{border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--muted)}
+.seg span.on{background:var(--accent);color:var(--bg)}
+.lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.btn{position:absolute;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.btn.g{background:var(--card2);color:var(--ink)}
+.tl{position:absolute;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--card2)}
+.tl i{display:block;height:100%}
+.leg{position:absolute;display:flex;gap:10px;font-size:10px;font-weight:800;color:var(--muted)}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<style>
+.room .win{position:absolute;left:236px;top:30px;width:64px;height:52px;border-radius:4px;background:#2a3550;box-shadow:0 0 0 4px #45475a}
+.leg4{position:absolute;width:8px;height:14px;border-radius:0 0 4px 4px;background:var(--clawd)}
+.hrt{position:absolute;color:var(--pink);font-weight:900}
+.grp{font-family:var(--head);font-size:16px;color:var(--muted);margin:8px 0 -12px}
+.pc{position:absolute;background:#fff;border-radius:3px;padding:3px 3px 9px;box-shadow:0 3px 0 #0005}
+.pc i{display:block;width:100%;height:100%;border-radius:2px}
+</style>
+<header>
+  <h1>Домашній екран · Погладь Clawd і мандри</h1>
+  <p>Дві добавки до кімнати Clawd, по три варіанти кожна. <b style="color:var(--ink)">Погладити</b>: дотики по Clawd на домашньому екрані дають реакції. Свайп по кімнаті й далі гортає карусель, тому погладжування рахується лише тоді, коли палець почав рух на самому Clawd. <b style="color:var(--ink)">Мандри</b>: Clawd їде в місто і привозить листівку в Щоденник. Поки Claude Code працює, Clawd має бути вдома і показувати його стан, тож їде він, коли тебе немає (ПК вимкнено довше години або ніч), а повертається, коли ти прийшов.</p>
+</header>
+
+<div class="grp">Погладь Clawd</div>
+
+<!-- P1 -->
+<section class="opt">
+  <h2><b>П1</b> Просто реакції</h2>
+  <p>Тап — Clawd підстрибує і хихикає. Провести по голові — мружиться, над ним сердечка. Утримання — обіймає палець. 5 швидких тапів — крутиться дзиґою. Жодних цифр, жодних наслідків: просто приємно.</p>
+  <div class="screens">
+    <div class="dev"><small>Погладжування</small>
+      <div class="scr room">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:62px"></div><div class="win"></div>
+        <div class="head" style="left:112px;top:92px;width:96px;height:72px;border-radius:22px;gap:22px"><i class="eye h" style="width:15px"></i><i class="eye h" style="width:15px"></i></div>
+        <i class="leg4" style="left:124px;top:164px"></i><i class="leg4" style="left:144px;top:164px"></i><i class="leg4" style="left:168px;top:164px"></i><i class="leg4" style="left:188px;top:164px"></i>
+        <i style="position:absolute;left:96px;top:118px;width:16px;height:22px;border-radius:8px;background:var(--clawd)"></i><i style="position:absolute;left:208px;top:118px;width:16px;height:22px;border-radius:8px;background:var(--clawd)"></i>
+        <span class="hrt" style="left:120px;top:62px;font-size:16px">♥</span><span class="hrt" style="left:166px;top:50px;font-size:22px">♥</span><span class="hrt" style="left:196px;top:70px;font-size:13px">♥</span>
+        <i style="position:absolute;left:130px;top:84px;width:70px;height:8px;border-radius:4px;background:#cdd6f455"></i>
+        <div style="position:absolute;left:84px;top:30px;background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900">Мррр…</div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+    <div class="dev"><small>Комбо: 5 тапів</small>
+      <div class="scr room">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:62px"></div><div class="win"></div>
+        <div class="head" style="left:116px;top:74px;width:90px;height:68px;border-radius:22px;gap:20px;transform:rotate(-24deg)"><i class="eye" style="width:13px;height:13px;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 4px var(--bg)"></i><i class="eye" style="width:13px;height:13px;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 4px var(--bg)"></i></div>
+        <svg style="position:absolute;left:90px;top:56px" width="140" height="110" viewBox="0 0 140 110"><path d="M10 60 A60 46 0 0 1 130 50" fill="none" stroke="#cdd6f455" stroke-width="3" stroke-dasharray="6 6"/><path d="M130 60 A60 46 0 0 1 10 70" fill="none" stroke="#cdd6f433" stroke-width="3" stroke-dasharray="6 6"/></svg>
+        <div style="position:absolute;left:96px;top:30px;background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900">Ві-і-і-і!</div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>нічого не ламає, легко зробити</em></span><span>Мінуси: <em>швидко стає звичним</em></span></div>
+</section>
+
+<!-- P2 -->
+<section class="opt">
+  <h2><b>П2</b> Реакції + настрій</h2>
+  <p>Те саме, але погладжування трохи піднімає настрій Clawd (до +10 на день, як ігри в економіці D-20). У кутку на мить спливає «+2 ♥». Якщо Clawd сумний, погладжування — найшвидший спосіб його розрадити.</p>
+  <div class="screens">
+    <div class="dev"><small>Сумний Clawd</small>
+      <div class="scr room">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:62px"></div><div class="win"></div>
+        <div class="head" style="left:112px;top:92px;width:96px;height:72px;border-radius:22px;gap:22px"><i class="eye" style="width:15px;height:4px;border-radius:2px"></i><i class="eye" style="width:15px;height:4px;border-radius:2px"></i></div>
+        <i class="leg4" style="left:124px;top:164px"></i><i class="leg4" style="left:144px;top:164px"></i><i class="leg4" style="left:168px;top:164px"></i><i class="leg4" style="left:188px;top:164px"></i>
+        <div style="position:absolute;left:84px;top:44px;background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900">Погладиш мене?</div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+    <div class="dev"><small>Після погладжування</small>
+      <div class="scr room">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:62px"></div><div class="win"></div>
+        <div class="head" style="left:112px;top:92px;width:96px;height:72px;border-radius:22px;gap:22px"><i class="eye h" style="width:15px"></i><i class="eye h" style="width:15px"></i></div>
+        <i class="leg4" style="left:124px;top:164px"></i><i class="leg4" style="left:144px;top:164px"></i><i class="leg4" style="left:168px;top:164px"></i><i class="leg4" style="left:188px;top:164px"></i>
+        <span class="hrt" style="left:132px;top:62px;font-size:16px">♥</span><span class="hrt" style="left:176px;top:56px;font-size:20px">♥</span>
+        <div style="position:absolute;left:12px;top:24px;background:var(--pink);color:var(--bg);border-radius:9px;padding:3px 9px;font-size:12px;font-weight:900">+2 ♥ настрій</div>
+        <div style="position:absolute;left:12px;top:46px;width:80px;height:6px;border-radius:3px;background:var(--card2)"><i style="display:block;width:64%;height:100%;border-radius:3px;background:var(--pink)"></i></div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>є сенс гладити, зв'язок з Доглядом</em></span><span>Мінуси: <em>можна «нагладити» настрій, тому потрібна денна межа</em></span></div>
+</section>
+
+<!-- P3 -->
+<section class="opt">
+  <h2><b>П3</b> Секретні жести</h2>
+  <p>Крім звичайних реакцій є 8 прихованих жестів (коло пальцем навколо Clawd, лоскіт під лапкою, «дай п'ять» по піднятій лапці, тап по шапці). Кожен відкритий жест — наліпка в Щоденнику. Clawd іноді натякає: «А я люблю, коли чешуть за вухом…».</p>
+  <div class="screens">
+    <div class="dev"><small>Дай п'ять!</small>
+      <div class="scr room">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:62px"></div><div class="win"></div>
+        <div class="head" style="left:112px;top:92px;width:96px;height:72px;border-radius:22px;gap:22px"><i class="eye h" style="width:15px"></i><i class="eye h" style="width:15px"></i></div>
+        <i class="leg4" style="left:124px;top:164px"></i><i class="leg4" style="left:144px;top:164px"></i><i class="leg4" style="left:168px;top:164px"></i><i class="leg4" style="left:188px;top:164px"></i>
+        <i style="position:absolute;left:208px;top:66px;width:18px;height:30px;border-radius:9px;background:var(--clawd);transform:rotate(25deg)"></i>
+        <svg style="position:absolute;left:220px;top:46px" width="30" height="30" viewBox="0 0 30 30"><path d="M4 15 L10 15 M15 2 L15 8 M24 6 L20 10 M26 15 L20 15" stroke="#f9e2af" stroke-width="3" stroke-linecap="round"/></svg>
+        <div style="position:absolute;left:20px;right:20px;top:196px;background:var(--card);border-radius:12px;padding:5px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 0 0 2px var(--accent);margin-right:30px"><b style="width:22px;height:22px;border-radius:11px;background:var(--accent);display:inline-block"></b><span style="font-size:11px;font-weight:900">Новий жест «Дай п'ять» · 3 з 8</span></div>
+      </div></div>
+    <div class="dev"><small>Натяк</small>
+      <div class="scr room">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:62px"></div><div class="win"></div>
+        <div class="head" style="left:112px;top:92px;width:96px;height:72px;border-radius:22px;gap:22px"><i class="eye" style="width:13px;height:17px"></i><i class="eye" style="width:13px;height:17px"></i></div>
+        <i class="leg4" style="left:124px;top:164px"></i><i class="leg4" style="left:144px;top:164px"></i><i class="leg4" style="left:168px;top:164px"></i><i class="leg4" style="left:188px;top:164px"></i>
+        <div style="position:absolute;left:60px;top:40px;width:200px;background:var(--card);border-radius:10px;padding:5px 9px;font-size:11px;font-weight:900;text-align:center">А я люблю, коли лоскочуть під лапкою…</div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>гра-відкриття надовго, зв'язок зі Щоденником</em></span><span>Мінуси: <em>складніші жести гірше розпізнаються на резистивному тачі</em></span></div>
+</section>
+
+<div class="grp">Мандри Clawd</div>
+
+<!-- T1 -->
+<section class="opt">
+  <h2><b>М1</b> Записка на дверях</h2>
+  <p>Коли Clawd у мандрах, кімната порожня: на дверях записка рукописом «Поїхав у Карпати! Повернусь, коли прийдеш». Коли ти повертаєшся (ПК на зв'язку), Clawd вбігає з валізою і віддає листівку; тап — листівка летить у Щоденник.</p>
+  <div class="screens">
+    <div class="dev"><small>Порожня кімната</small>
+      <div class="scr room">
+        <div class="sb"><span>03:10</span><span>5H —</span></div>
+        <div class="floor" style="height:62px"></div><div class="win" style="background:#141a2a"></div>
+        <div style="position:absolute;left:30px;top:44px;width:62px;height:134px;border-radius:4px 4px 0 0;background:#8a5a3c;box-shadow:inset 0 0 0 4px #6b4429"></div>
+        <i style="position:absolute;left:80px;top:110px;width:7px;height:7px;border-radius:4px;background:var(--yellow)"></i>
+        <div style="position:absolute;left:38px;top:62px;width:48px;height:40px;background:#f5e0c3;transform:rotate(-4deg);font-family:'Caveat','Nunito',cursive;font-size:11px;line-height:1;color:#5c3b1e;padding:3px;box-sizing:border-box">Поїхав у Карпати!</div>
+        <div style="position:absolute;left:120px;top:64px;width:180px;font-size:12px;font-weight:800;color:var(--muted)">Clawd у мандрах. Повернеться, коли ти прийдеш.</div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+    <div class="dev"><small>Повернувся</small>
+      <div class="scr room">
+        <div class="sb"><span>09:02</span><span>5H 0%</span></div>
+        <div class="floor" style="height:62px"></div><div class="win"></div>
+        <div class="head" style="left:100px;top:92px;width:90px;height:68px;border-radius:22px;gap:20px"><i class="eye h" style="width:14px"></i><i class="eye h" style="width:14px"></i></div>
+        <div style="position:absolute;left:52px;top:124px;width:44px;height:40px;border-radius:6px;background:var(--peach);box-shadow:inset 0 6px 0 #df8e1d"></div>
+        <div class="pc" style="left:196px;top:86px;width:62px;height:44px;transform:rotate(8deg)"><i style="background:linear-gradient(180deg,#89b4fa 0 55%,#a6e3a1 55%)"></i></div>
+        <div style="position:absolute;left:70px;top:36px;background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900">Я з Карпат! Тримай листівку!</div>
+        <div style="position:absolute;left:12px;top:212px;font-size:10px;font-weight:800;color:var(--muted)">тап — у Щоденник</div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>сюжет «скучав і повернувся», зрозуміло, де Clawd</em></span><span>Мінуси: <em>ніч зараз — це сцена «спить», тут вона замінюється порожньою кімнатою</em></span></div>
+</section>
+
+<!-- T2 -->
+<section class="opt">
+  <h2><b>М2</b> Сни про мандри</h2>
+  <p>Clawd нікуди не зникає: вночі він спить, як і зараз, а над ним бульбашка сну з містом. Вранці на столі листівка «Мені снилась Одеса». Не ламає нічну сцену і стан Claude.</p>
+  <div class="screens">
+    <div class="dev"><small>Сон</small>
+      <div class="scr room">
+        <div class="sb"><span>03:10</span><span>5H —</span></div>
+        <div class="floor" style="height:62px"></div><div class="win" style="background:#141a2a"></div>
+        <div style="position:absolute;left:90px;top:150px;width:150px;height:18px;border-radius:6px;background:#585b9a"></div>
+        <div class="head" style="left:110px;top:104px;width:96px;height:52px;border-radius:20px;gap:22px"><i class="eye h" style="width:15px;transform:rotate(180deg)"></i><i class="eye h" style="width:15px;transform:rotate(180deg)"></i></div>
+        <div style="position:absolute;left:80px;top:22px;width:132px;height:66px;border-radius:33px;background:var(--card);overflow:hidden"><svg width="132" height="66" viewBox="0 0 132 66"><rect width="132" height="40" fill="#fab387"/><rect y="40" width="132" height="26" fill="#89b4fa"/><circle cx="96" cy="26" r="10" fill="#f9e2af"/><path d="M20 40 L30 22 L40 40 Z M44 40 L50 28 L56 40 Z" fill="#45475a"/></svg></div>
+        <i style="position:absolute;left:180px;top:90px;width:10px;height:10px;border-radius:5px;background:var(--card)"></i><i style="position:absolute;left:192px;top:98px;width:6px;height:6px;border-radius:3px;background:var(--card)"></i>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+    <div class="dev"><small>Ранок</small>
+      <div class="scr room">
+        <div class="sb"><span>09:02</span><span>5H 0%</span></div>
+        <div class="floor" style="height:62px"></div><div class="win"></div>
+        <div class="head" style="left:70px;top:92px;width:90px;height:68px;border-radius:22px;gap:20px"><i class="eye" style="width:12px;height:16px"></i><i class="eye" style="width:12px;height:16px"></i></div>
+        <div style="position:absolute;left:176px;top:142px;width:100px;height:8px;border-radius:4px;background:#a5774c"></div>
+        <div class="pc" style="left:196px;top:104px;width:54px;height:36px;transform:rotate(-6deg)"><i style="background:linear-gradient(180deg,#fab387 0 60%,#89b4fa 60%)"></i></div>
+        <div style="position:absolute;left:40px;top:40px;background:var(--card);border-radius:10px;padding:4px 9px;font-size:11px;font-weight:900">Мені снилась Одеса!</div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>нічого не зникає, найпростіше</em></span><span>Мінуси: <em>менше відчуття подорожі</em></span></div>
+</section>
+
+<!-- T3 -->
+<section class="opt">
+  <h2><b>М3</b> Вихідні в дорозі</h2>
+  <p>Подорож — подія вихідних: якщо в суботу ПК вимкнений довше 3 годин, Clawd збирає рюкзак і їде. За вікном кімнати мчить пейзаж (Clawd «у потязі»), а замість кімнати — купе. Повернення з листівкою — у понеділок або щойно ПК на зв'язку.</p>
+  <div class="screens">
+    <div class="dev"><small>У потязі</small>
+      <div class="scr">
+        <div class="sb"><span>12:40</span><span>5H —</span></div>
+        <div style="position:absolute;left:0;right:0;top:18px;bottom:0;background:#2b2d3f"></div>
+        <div style="position:absolute;left:20px;top:34px;width:280px;height:92px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 6px #45475a"><svg width="280" height="92" viewBox="0 0 280 92"><rect width="280" height="92" fill="#89b4fa"/><path d="M0 70 L40 36 L80 62 L130 24 L180 60 L230 30 L280 56 L280 92 L0 92 Z" fill="#94e2d5"/><path d="M0 84 L280 84 L280 92 L0 92 Z" fill="#a6e3a1"/><path d="M-10 60 L60 60 M100 50 L170 50 M200 66 L270 66" stroke="#ffffff99" stroke-width="2"/></svg></div>
+        <div class="head" style="left:116px;top:120px;width:88px;height:64px;border-radius:20px;gap:20px"><i class="eye h" style="width:14px"></i><i class="eye h" style="width:14px"></i></div>
+        <div style="position:absolute;left:0;right:0;top:186px;height:54px;background:#45475a"></div>
+        <div style="position:absolute;left:12px;top:200px;font-size:11px;font-weight:900">Їду до Львова · листівка буде в понеділок</div>
+        <div class="x" style="width:28px;height:28px;background:var(--card);color:var(--clawd);font-size:11px">▦</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найяскравіша сцена, подія-сюрприз</em></span><span>Мінуси: <em>рідко (раз на тиждень), більше графіки</em></span></div>
+</section>
+</div>

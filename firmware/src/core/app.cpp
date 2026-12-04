@@ -34,6 +34,7 @@ void App::tick() {
 
     if (time_valid_) {
         eco.tick(now, local_day(), sys.night, claude_working());
+        drinks_roll(drinks, local_day());
         int s = (int)season();
         if (s != last_season_) {
             eco.grant_season((Season)s);
@@ -307,26 +308,64 @@ LinkResult App::on_link(const char *json, size_t len, bool authed, std::string &
         uint32_t s = doc["sessions"] | 0u;
         if (s > stats.today.sessions) stats.today.sessions = s;
         saved_changed();
-    } else if (!strcmp(t, "pc")) {
-        pc.valid = true;
-        pc.cpu = doc["cpu"] | 0.0f;
-        pc.cpu_temp = doc["cpu_temp"] | -1.0f;
-        pc.gpu = doc["gpu"] | -1.0f;
-        pc.gpu_temp = doc["gpu_temp"] | -1.0f;
-        pc.ram = doc["ram"] | 0.0f;
-        pc.top = doc["top"] | "";
-        pc.at = now;
-    } else if (!strcmp(t, "media")) {
+    } else if (!strcmp(t, "mode")) {
+        session_stats.mode = mode_from_wire(doc["mode"]);
+        if (doc["sid"].is<const char *>()) session_stats.sid = doc["sid"].as<const char *>();
+    } else if (!strcmp(t, "session_stats")) {
+        SessionStats &ss = session_stats;
+        ss.sid = doc["sid"] | ss.sid.c_str();
+        ss.project = doc["project"] | ss.project.c_str();
+        ss.tokens_in = doc["tokens_in"] | (uint64_t)0;
+        ss.tokens_out = doc["tokens_out"] | (uint64_t)0;
+        ss.per_hour = doc["per_hour"] | (uint64_t)0;
+        ss.day.clear();
+        for (JsonVariantConst v : doc["day"].as<JsonArrayConst>()) {
+            DaySegment sg;
+            sg.from = v["from"] | (int64_t)0;
+            sg.to = v["to"] | (int64_t)0;
+            const char *k = v["kind"] | "work";
+            sg.kind = !strcmp(k, "wait") ? 1 : !strcmp(k, "pause") ? 2 : 0;
+            if (sg.to > sg.from) ss.day.push_back(sg);
+            if (ss.day.size() >= 48) break;
+        }
+        ss.at = now;
+    } else if (!strcmp(t, "git")) {
+        project.valid = true;
+        project.repo = doc["repo"] | "";
+        project.branch = doc["branch"] | "";
+        project.dirty = doc["dirty"] | 0u;
+        project.ahead = doc["ahead"] | 0u;
+        project.behind = doc["behind"] | 0u;
+        project.commits.clear();
+        for (JsonVariantConst v : doc["commits"].as<JsonArrayConst>()) {
+            Commit c;
+            c.sha = v["sha"] | "";
+            if (c.sha.size() > 7) c.sha.resize(7);
+            c.msg = v["msg"] | "";
+            c.author = v["author"] | "";
+            c.at = v["at"] | (int64_t)0;
+            c.add = v["add"] | 0u;
+            c.del = v["del"] | 0u;
+            c.files = v["files"] | 0u;
+            project.commits.push_back(c);
+            if (project.commits.size() >= 8) break;
+        }
+        project.at = now;
+    } else if (!strcmp(t, "ci")) {
         const char *st = doc["state"] | "none";
-        media.state = !strcmp(st, "playing") ? MediaState::Playing
-                      : !strcmp(st, "paused") ? MediaState::Paused
-                                              : MediaState::None;
-        media.title = doc["title"] | "";
-        media.artist = doc["artist"] | "";
-        media.source = doc["source"] | "";
-        media.pos = doc["pos"] | 0;
-        media.dur = doc["dur"] | 0;
-        media.at = now;
+        CiState before = project.ci;
+        project.ci = !strcmp(st, "passing") ? CiState::Passing
+                     : !strcmp(st, "failing") ? CiState::Failing
+                     : !strcmp(st, "running") ? CiState::Running
+                                              : CiState::None;
+        project.ci_passed = doc["passed"] | 0;
+        project.ci_total = doc["total"] | 0;
+        JsonVariantConst pr = doc["pr"];
+        project.pr_number = pr["number"] | 0;
+        project.pr_title = pr["title"] | "";
+        project.pr_state = pr["state"] | "";
+        if (project.ci == CiState::Failing && before != CiState::Failing)
+            push_event(EventKind::Error, project.repo, "CI впав", now);
     } else if (!strcmp(t, "update_available")) {
         sys.update_offer = true;
         sys.update_fw = doc["fw"] | "";
@@ -352,7 +391,6 @@ void App::on_link_state(bool connected, bool usb) {
         // permission requests cannot be answered any more — the terminal still can
         perms.clear();
         sessions.clear();
-        pc.valid = false;
     }
     touch();
 }
@@ -378,29 +416,12 @@ void App::perm_answer(const std::string &id_ref, const char *decision) {
     touch();
 }
 
-void App::media_cmd(const char *cmd) {
-    if (send) {
-        JsonDocument d;
-        d["t"] = "media_cmd";
-        d["cmd"] = cmd;
-        std::string s;
-        serializeJson(d, s);
-        send(s);
-    }
-    // optimistic UI for play/pause
-    if (!strcmp(cmd, "play_pause") && media.state != MediaState::None) {
-        media.state = media.state == MediaState::Playing ? MediaState::Paused : MediaState::Playing;
-        touch();
-    }
-}
-
-void App::subscribe(bool pc_topic, bool media_topic) {
+void App::subscribe(uint8_t topics) {
     if (!send) return;
     JsonDocument d;
     d["t"] = "subscribe";
     JsonArray a = d["topics"].to<JsonArray>();
-    if (pc_topic) a.add("pc");
-    if (media_topic) a.add("media");
+    if (topics & kTopicProject) a.add("project");
     std::string s;
     serializeJson(d, s);
     send(s);
@@ -516,6 +537,44 @@ void App::game_over(int cookies, int bugs) {
     int got = eco.on_game(cookies, bugs, local_day());
     if (got > 0) toasts.push_back("+" + std::to_string(got) + " печива");
     saved_changed();
+}
+
+// ================================================================ wave 2 actions
+
+static void send_json(App &a, JsonDocument &d) {
+    if (!a.send) return;
+    std::string s;
+    serializeJson(d, s);
+    a.send(s);
+}
+
+void App::set_mode(ClaudeMode m) {
+    JsonDocument d;
+    d["t"] = "set_mode";
+    d["mode"] = mode_wire(m);
+    send_json(*this, d);
+    session_stats.mode = m;  // optimistic; the bridge confirms with "mode"
+    touch();
+}
+
+void App::drink(Drink k, int delta) {
+    if (drink_add(drinks, k, delta, local_day())) {
+        eco.on_water_goal(local_day());
+        toasts.push_back("Вода на сьогодні є! +5 XP, +1 печиво");
+    }
+    stats.today.water = drinks.count[(int)Drink::Water];
+    saved_changed();
+}
+
+void App::ttt_finished(int result, bool hard) {
+    if (result == 1) {
+        stats.ttt_wins++;
+        game_over(hard ? 3 : 1, 0);
+    } else if (result == 3) {
+        game_over(hard ? 1 : 0, 0);
+    } else {
+        game_over(0, 0);
+    }
 }
 
 }  // namespace clawd

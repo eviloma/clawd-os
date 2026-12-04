@@ -132,7 +132,7 @@ public:
         if (talk_until_ && scene_ == 0) {
             say = talk_;
             emo = Emotion::Happy;
-            pose = Pose::Wave;
+            pose = talk_pose_;
         }
         cv_.reset(new ClawdView(root, cx, cy, 100));
         cv_->set_emotion(emo);
@@ -140,7 +140,22 @@ public:
         cv_->set_outfit(outfit);
         cv_->set_bob(scene_ == 0 || scene_ == 3);
         lv_obj_add_flag(cv_->root(), LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_add_event_cb(cv_->root(), tap_cb, LV_EVENT_CLICKED, this);
+        // a stroke that starts on Clawd pets him instead of turning the carousel (D-70)
+        lv_obj_remove_flag(cv_->root(), LV_OBJ_FLAG_GESTURE_BUBBLE);
+        lv_obj_add_event_cb(cv_->root(), touch_cb, LV_EVENT_ALL, this);
+        if (spin_) {  // 5 quick taps: a spinning top
+            spin_ = false;
+            // a fast side-to-side whirl (rotating the whole Clawd would need a ~50 KB layer)
+            lv_anim_t a;
+            lv_anim_init(&a);
+            lv_anim_set_var(&a, cv_->root());
+            lv_anim_set_exec_cb(&a, [](void *p, int32_t v) { lv_obj_set_style_translate_x((lv_obj_t *)p, v, 0); });
+            lv_anim_set_values(&a, -14, 14);
+            lv_anim_set_duration(&a, 90);
+            lv_anim_set_playback_duration(&a, 90);
+            lv_anim_set_repeat_count(&a, 7);
+            lv_anim_start(&a);
+        }
         if (!say.empty()) {
             int bx = cx - 34;
             if (bx < 8) bx = 8;
@@ -152,12 +167,85 @@ public:
         }
     }
 
-    static void tap_cb(lv_event_t *e) {
+    // ---------------------------------------------------------- touching Clawd (D-70, П1: reactions only)
+    void react(const char *say, Pose pose, uint32_t ms) {
+        talk_ = say;
+        talk_pose_ = pose;
+        talk_until_ = lv_tick_get() + ms;
+        key_.clear();  // rebuild with the reaction (deferred, never inside the press)
+        later([this]() { update(); });
+    }
+    void heart(int x, int y, uint32_t delay) {
+        lv_obj_t *h = panel(root, x, y, 18, 16);
+        lv_obj_add_flag(h, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+        circle(h, 5, 5, 5, col::pink);
+        circle(h, 13, 5, 5, col::pink);
+        lv_obj_t *t = box(h, 4, 4, 10, 10, col::pink, 1);
+        lv_obj_set_style_transform_pivot_x(t, 5, 0);
+        lv_obj_set_style_transform_pivot_y(t, 5, 0);
+        lv_obj_set_style_transform_rotation(t, 450, 0);
+        lv_anim_t a;
+        lv_anim_init(&a);
+        lv_anim_set_var(&a, h);
+        lv_anim_set_exec_cb(&a, [](void *o, int32_t v) {
+            lv_obj_set_style_translate_y((lv_obj_t *)o, -v, 0);
+            lv_obj_set_style_opa((lv_obj_t *)o, (lv_opa_t)(255 - v * 6), 0);
+        });
+        lv_anim_set_values(&a, 0, 40);
+        lv_anim_set_delay(&a, delay);
+        lv_anim_set_duration(&a, 900);
+        lv_anim_start(&a);
+    }
+    static void touch_cb(lv_event_t *e) {
+        // LV_EVENT_ALL also delivers DELETE after the Screen object is gone: filter first
+        lv_event_code_t code = lv_event_get_code(e);
+        if (code != LV_EVENT_PRESSED && code != LV_EVENT_PRESSING && code != LV_EVENT_LONG_PRESSED &&
+            code != LV_EVENT_RELEASED && code != LV_EVENT_PRESS_LOST && code != LV_EVENT_CLICKED)
+            return;
         auto *self = static_cast<HomeScreen *>(lv_event_get_user_data(e));
-        if (self->scene_ != 0) return;
-        self->talk_ = kIdleLines[lv_rand(0, sizeof kIdleLines / sizeof kIdleLines[0] - 1)];
-        self->talk_until_ = lv_tick_get() + 3000;
-        self->key_.clear();  // rebuild with the reaction
+        if (self->scene_ != 0 || !self->cv_) return;
+        lv_point_t p;
+        lv_indev_get_point(lv_indev_active(), &p);
+        if (code == LV_EVENT_PRESSED) {
+            self->p0_ = p;
+            self->petting_ = self->hugging_ = false;
+        } else if (code == LV_EVENT_PRESSING) {
+            int dx = p.x - self->p0_.x, dy = p.y - self->p0_.y;
+            if (!self->petting_ && !self->hugging_ && dx * dx + dy * dy > 15 * 15) {
+                self->petting_ = true;  // stroking: squints, hearts float up
+                self->cv_->set_emotion(Emotion::Happy);
+                int hx = self->cv_->head_x(), hy = self->cv_->head_y();
+                for (int i = 0; i < 3; i++) self->heart(hx - 30 + i * 24, hy - 10 - (i % 2) * 10, i * 150);
+                if (self->bubble_) bubble_set(self->bubble_, "Мррр…");
+            }
+        } else if (code == LV_EVENT_LONG_PRESSED) {
+            if (!self->petting_) {
+                self->hugging_ = true;  // holding: hugs the finger
+                self->cv_->set_emotion(Emotion::Happy);
+                self->cv_->set_pose(Pose::HoldUp);
+            }
+        } else if (code == LV_EVENT_RELEASED) {
+            uint32_t now = lv_tick_get();
+            if (self->petting_) {
+                self->taps_ = 0;
+                self->react("Мррр…", Pose::Stand, 2000);
+            } else if (self->hugging_) {
+                self->taps_ = 0;
+                self->react("Обіймашки!", Pose::HoldUp, 2000);
+            } else {
+                self->taps_ = now - self->last_tap_ < 600 ? self->taps_ + 1 : 1;
+                self->last_tap_ = now;
+                if (self->taps_ >= 5) {
+                    self->taps_ = 0;
+                    self->spin_ = true;
+                    self->react("Ві-і-і-і!", Pose::Wave, 2000);
+                } else if (self->taps_ == 1) {
+                    self->react(kIdleLines[lv_rand(0, sizeof kIdleLines / sizeof kIdleLines[0] - 1)], Pose::Jump, 3000);
+                } else {
+                    self->react("Хі-хі!", Pose::Jump, 1500);
+                }
+            }
+        }
     }
 
 private:
@@ -165,7 +253,11 @@ private:
     std::string key_, talk_;
     lv_obj_t *bubble_ = nullptr;
     int scene_ = 0;
-    uint32_t talk_until_ = 0;
+    uint32_t talk_until_ = 0, last_tap_ = 0;
+    Pose talk_pose_ = Pose::Wave;
+    lv_point_t p0_ = {0, 0};
+    bool petting_ = false, hugging_ = false, spin_ = false;
+    int taps_ = 0;
 };
 
 // ================================================================ Limits

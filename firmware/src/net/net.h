@@ -25,6 +25,7 @@ int64_t utc_now();
 void set_wifi(const std::string &ssid, const std::string &pass);
 std::string wifi_scan_json();
 void refresh_data();                   // fetch weather + calendar now
+bool take_selftest();                  // "#selftest" arrived on the USB serial
 std::string web_key();                 // key for clawd.local (QR on the device)
 std::string setup_url();               // http://clawd.local/?k=…
 // internal

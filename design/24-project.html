@@ -1,0 +1,181 @@
+<title>Clawd OS проєкт</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows its screens at real 320×240 with statusbar and the shell ✕ corner */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px;min-width:0}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;left:10px;right:10px;top:4px;display:flex;justify-content:space-between;font-size:10px;font-weight:900}
+.sb span:last-child{color:var(--ink)}
+.x{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ttl{position:absolute;left:12px;top:22px;font-size:17px;font-weight:900}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.card{position:absolute;background:var(--card);border-radius:12px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:10px;font-weight:900;display:inline-block}
+.seg{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--floor,#181825);border-radius:13px;padding:3px}
+.seg span{border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--muted)}
+.seg span.on{background:var(--accent);color:var(--bg)}
+.lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.btn{position:absolute;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.btn.g{background:var(--card2);color:var(--ink)}
+.tl{position:absolute;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--card2)}
+.tl i{display:block;height:100%}
+.leg{position:absolute;display:flex;gap:10px;font-size:10px;font-weight:800;color:var(--muted)}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Новий застосунок · Проєкт</h1>
+  <p>Стан репозиторію, в якому працює Claude Code: гілка, незакомічені файли, ahead/behind, останні коміти, а також GitHub Actions і PR. Дані бере ПК-міст (git і gh на ПК). Коли CI падає, світлодіод на хвилину блимає червоним, а на домашньому екрані з'являється значок. Права нижня клітинка зайнята кнопкою ✕ оболонки.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Вкладки Git і CI</h2>
+  <p>Дві вкладки. «Git»: гілка, три плитки з числами і список останніх комітів. «CI»: рядки workflow зі статусом і рядок PR з рев'ю. Звичайний робочий інструмент, нічого зайвого.</p>
+  <div class="screens">
+    <div class="dev"><small>Git</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:12px;top:22px;display:flex;gap:6px"><span class="chip" style="background:var(--accent);color:var(--bg);font-size:12px;padding:5px 12px">Git</span><span class="chip" style="font-size:12px;padding:5px 12px">CI <b style="color:var(--red)">●</b></span></div>
+        <span class="chip" style="position:absolute;right:12px;top:25px;color:var(--green)">⎇ main</span>
+        <div style="position:absolute;left:12px;right:12px;top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+          <div style="background:var(--card);border-radius:10px;padding:6px 8px"><b style="font-size:20px;color:var(--yellow)">4</b><div class="lbl">ЗМІНЕНО</div></div>
+          <div style="background:var(--card);border-radius:10px;padding:6px 8px"><b style="font-size:20px">↑2</b><div class="lbl">НЕ ЗАПУШЕНО</div></div>
+          <div style="background:var(--card);border-radius:10px;padding:6px 8px"><b style="font-size:20px;color:var(--muted)">↓0</b><div class="lbl">ПОЗАДУ</div></div>
+        </div>
+        <div style="position:absolute;left:12px;right:46px;top:114px;display:grid;gap:3px;font-size:11px;font-weight:800">
+          <div style="display:flex;gap:8px"><span style="color:var(--accent);font-family:monospace">b17e587</span><span style="white-space:nowrap;overflow:hidden">Консоль у UTF-8</span></div>
+          <div style="display:flex;gap:8px"><span style="color:var(--accent);font-family:monospace">306b580</span><span style="white-space:nowrap;overflow:hidden">UI: виправлено 9 багів</span></div>
+          <div style="display:flex;gap:8px"><span style="color:var(--accent);font-family:monospace">60df591</span><span style="white-space:nowrap;overflow:hidden">Інтерактивний симулятор</span></div>
+          <div style="display:flex;gap:8px"><span style="color:var(--accent);font-family:monospace">5244c5e</span><span style="white-space:nowrap;overflow:hidden">Інструкція перевірки</span></div>
+          <div style="display:flex;gap:8px;color:var(--muted)"><span style="font-family:monospace">4f00f5d</span><span>Середовище cyd2usb</span></div>
+        </div>
+        <div style="position:absolute;left:12px;bottom:12px;font-size:10px;font-weight:800;color:var(--muted)">clawd-os · останній коміт 2 год тому</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>CI</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:12px;top:22px;display:flex;gap:6px"><span class="chip" style="font-size:12px;padding:5px 12px">Git</span><span class="chip" style="background:var(--accent);color:var(--bg);font-size:12px;padding:5px 12px">CI</span></div>
+        <div style="position:absolute;left:12px;right:12px;top:56px;display:grid;gap:5px">
+          <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:10px;background:var(--card);box-shadow:inset 4px 0 0 var(--red)"><b style="font-size:12px;flex:1">tests</b><span style="font-size:10px;font-weight:900;color:var(--red)">впав · 3 хв тому</span></div>
+          <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:10px;background:var(--card);box-shadow:inset 4px 0 0 var(--yellow)"><b style="font-size:12px;flex:1">build-esp32</b><span style="font-size:10px;font-weight:900;color:var(--yellow)">іде · 1:40</span></div>
+          <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:10px;background:var(--card);box-shadow:inset 4px 0 0 var(--green)"><b style="font-size:12px;flex:1">lint</b><span style="font-size:10px;font-weight:900;color:var(--green)">пройшов</span></div>
+        </div>
+        <div class="lbl" style="position:absolute;left:12px;top:172px">PR #14 · НОВІ ЗАСТОСУНКИ</div>
+        <div style="position:absolute;left:12px;top:188px;display:flex;gap:6px"><span class="chip" style="color:var(--green)">✓ 1 схвалив</span><span class="chip" style="color:var(--yellow)">2 коментарі</span></div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>усе як у терміналі, швидко читається</em></span><span>Мінуси: <em>сухо, Clawd немає</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Світлофор Clawd</h2>
+  <p>Ліворуч світлофор CI (горить те, що зараз: зелений, жовтий — іде збірка, червоний — впало), біля нього Clawd-регулювальник з реакцією. Праворуч стовпчик карток git. Тап по світлофору відкриває список workflow, як у варіанті 1, а кнопка «Попросити Claude полагодити» надсилає промпт у термінал.</p>
+  <div class="screens">
+    <div class="dev"><small>Усе зелене</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:44px"></div>
+        <div style="position:absolute;left:18px;top:26px;width:40px;height:110px;border-radius:12px;background:var(--card2);display:grid;justify-items:center;align-content:space-evenly"><i style="width:26px;height:26px;border-radius:13px;background:#5a3440"></i><i style="width:26px;height:26px;border-radius:13px;background:#5a5440"></i><i style="width:26px;height:26px;border-radius:13px;background:var(--green);box-shadow:0 0 14px var(--green)"></i></div>
+        <i style="position:absolute;left:34px;top:136px;width:8px;height:60px;background:var(--card2)"></i>
+        <div class="head" style="left:62px;top:124px;width:70px;height:54px;border-radius:16px;gap:18px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:62px;top:94px;background:var(--card);border-radius:10px;padding:4px 8px;font-size:11px;font-weight:900">Можна мерджити!</div>
+        <div style="position:absolute;left:150px;right:12px;top:24px;display:grid;gap:5px">
+          <div style="background:var(--card);border-radius:10px;padding:5px 9px"><div class="lbl">ГІЛКА</div><b style="font-size:14px;color:var(--green)">⎇ feat/apps</b></div>
+          <div style="background:var(--card);border-radius:10px;padding:5px 9px;display:flex;gap:12px"><div><b style="font-size:16px;color:var(--yellow)">4</b><div class="lbl">ЗМІНЕНО</div></div><div><b style="font-size:16px">↑2</b><div class="lbl">ПУШ</div></div><div><b style="font-size:16px;color:var(--muted)">↓0</b><div class="lbl">ПУЛ</div></div></div>
+          <div style="background:var(--card);border-radius:10px;padding:5px 9px"><div class="lbl">PR #14</div><b style="font-size:12px">✓ схвалено · 2 коментарі</b></div>
+        </div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>CI впав</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:44px"></div>
+        <div style="position:absolute;left:18px;top:26px;width:40px;height:110px;border-radius:12px;background:var(--card2);display:grid;justify-items:center;align-content:space-evenly"><i style="width:26px;height:26px;border-radius:13px;background:var(--red);box-shadow:0 0 14px var(--red)"></i><i style="width:26px;height:26px;border-radius:13px;background:#5a5440"></i><i style="width:26px;height:26px;border-radius:13px;background:#3d5a40"></i></div>
+        <i style="position:absolute;left:34px;top:136px;width:8px;height:60px;background:var(--card2)"></i>
+        <div class="head" style="left:62px;top:124px;width:70px;height:54px;border-radius:16px;gap:18px"><i class="eye" style="width:10px;height:14px;background:#fff;box-shadow:inset 0 0 0 3px var(--bg)"></i><i class="eye" style="width:10px;height:14px;background:#fff;box-shadow:inset 0 0 0 3px var(--bg)"></i></div>
+        <i style="position:absolute;left:126px;top:126px;width:6px;height:9px;border-radius:0 0 4px 4px;background:var(--blue)"></i>
+        <div style="position:absolute;left:62px;top:94px;background:var(--card);border-radius:10px;padding:4px 8px;font-size:11px;font-weight:900;color:var(--red)">tests впали!</div>
+        <div style="position:absolute;left:150px;right:12px;top:24px;display:grid;gap:5px">
+          <div style="background:var(--card);border-radius:10px;padding:5px 9px;box-shadow:0 0 0 2px var(--red)"><div class="lbl">CI · 3 ХВ ТОМУ</div><b style="font-size:12px">tests: 2 з 148 не пройшли</b></div>
+          <div style="background:var(--card);border-radius:10px;padding:5px 9px;display:flex;gap:12px"><div><b style="font-size:16px;color:var(--yellow)">4</b><div class="lbl">ЗМІНЕНО</div></div><div><b style="font-size:16px">↑2</b><div class="lbl">ПУШ</div></div><div><b style="font-size:16px;color:var(--muted)">↓0</b><div class="lbl">ПУЛ</div></div></div>
+          <div style="border-radius:10px;padding:8px 9px;background:var(--accent);color:var(--bg);font-size:11px;font-weight:900;text-align:center">Попросити Claude полагодити</div>
+        </div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>стан CI видно з іншого кінця кімнати, є дія «полагодити»</em></span><span>Мінуси: <em>комітів не видно без тапу</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Колія комітів</h2>
+  <p>Гілка намальована як залізнична колія: коміти — вагончики, Clawd-машиніст у голові потяга. Незакомічені зміни — вантаж на пероні, «↑2» — вагони, що ще не поїхали на origin. Угорі праворуч значок CI. Тап по вагончику показує повідомлення коміту.</p>
+  <div class="screens">
+    <div class="dev"><small>Колія</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">⎇ feat/apps</div>
+        <span class="chip" style="position:absolute;right:12px;top:25px;color:var(--green)">CI ✓ 3/3</span>
+        <i style="position:absolute;left:0;right:0;top:132px;height:4px;background:var(--card2)"></i>
+        <i style="position:absolute;left:0;right:0;top:142px;height:4px;background:var(--card2)"></i>
+        <div style="position:absolute;left:12px;top:100px;display:flex;gap:6px">
+          <i style="width:34px;height:28px;border-radius:6px;background:var(--card2)"></i>
+          <i style="width:34px;height:28px;border-radius:6px;background:var(--card2)"></i>
+          <i style="width:34px;height:28px;border-radius:6px;background:var(--accent)"></i>
+          <i style="width:34px;height:28px;border-radius:6px;background:var(--accent);box-shadow:0 0 0 2px var(--yellow)"></i>
+          <i style="width:34px;height:28px;border-radius:6px;background:var(--accent);box-shadow:0 0 0 2px var(--yellow)"></i>
+        </div>
+        <div style="position:absolute;left:12px;top:80px;font-size:10px;font-weight:800;color:var(--muted)">на origin</div>
+        <div style="position:absolute;left:132px;top:80px;font-size:10px;font-weight:900;color:var(--yellow)">↑2 не запушено</div>
+        <div class="head" style="left:220px;top:88px;width:62px;height:42px;border-radius:14px;gap:14px"><i class="eye" style="width:9px;height:13px"></i><i class="eye" style="width:9px;height:13px"></i></div>
+        <i style="position:absolute;left:230px;top:80px;width:42px;height:10px;border-radius:6px 6px 0 0;background:var(--blue)"></i>
+        <div style="position:absolute;left:12px;top:172px;width:120px;height:14px;border-radius:4px;background:#181825"></div>
+        <div style="position:absolute;left:20px;top:156px;display:flex;gap:4px"><i style="width:18px;height:16px;border-radius:3px;background:var(--peach)"></i><i style="width:18px;height:16px;border-radius:3px;background:var(--peach)"></i><i style="width:18px;height:16px;border-radius:3px;background:var(--peach)"></i><i style="width:18px;height:16px;border-radius:3px;background:var(--peach)"></i></div>
+        <div style="position:absolute;left:12px;top:194px;font-size:10px;font-weight:800;color:var(--muted)">4 файли чекають коміту</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Тап по вагончику</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">⎇ feat/apps</div>
+        <div class="card" style="left:12px;right:12px;top:52px;height:112px;padding:10px 12px;box-sizing:border-box;box-shadow:0 0 0 2px var(--accent)">
+          <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--accent);font-family:monospace;font-size:12px;font-weight:700">b17e587</span><span class="lbl">2 ГОД ТОМУ · CLAUDE</span></div>
+          <div style="font-size:13px;font-weight:900;margin-top:6px;line-height:1.25">Вікно-симулятор: без попереджень LVGL, консоль у UTF-8</div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);margin-top:6px"><span style="color:var(--green)">+18</span> <span style="color:var(--red)">−3</span> · 2 файли</div>
+        </div>
+        <div class="btn g" style="left:12px;width:110px;top:180px;height:36px">‹ Новіший</div>
+        <div class="btn g" style="left:130px;width:110px;top:180px;height:36px">Старіший ›</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>git стає наочним, весело</em></span><span>Мінуси: <em>влазить лише 5 комітів, CI одним значком</em></span></div>
+</section>
+</div>

@@ -18,11 +18,12 @@ enum class WState { Idle, Connecting, Connected, ApOnly } g_state = WState::Idle
 // ---- USB serial link (same JSON messages, one per line)
 std::string g_line;
 bool g_serial_authed = false;
+volatile bool g_selftest = false;  // "#selftest" line on the USB serial (tools/device-test.py)
 uint32_t g_serial_seen = 0;
 
 void start_ap() {
     if (WiFi.getMode() & WIFI_AP) return;
-    WiFi.mode(g_ssid.empty() ? WIFI_AP : WIFI_AP_STA);
+    WiFi.mode(WIFI_AP_STA);  // STA is needed for the network scan even before any Wi-Fi is set
     WiFi.softAP("Clawd-setup");
     dns.start(53, "*", WiFi.softAPIP());
     g_dns = true;
@@ -70,6 +71,10 @@ void serial_loop() {
             if (g_line.size() < 4096) g_line += c;
             continue;
         }
+        if (g_line == "#selftest") g_selftest = true;
+        // "#net": address and key of clawd.local for tools/ota.py (USB = physical access)
+        if (g_line == "#net")
+            Serial.printf("# net %s %s\n", WiFi.isConnected() ? WiFi.localIP().toString().c_str() : "-", net::web_key().c_str());
         if (!g_line.empty() && g_line[0] == '{') {
             std::string reply;
             clawd::LinkResult r;
@@ -192,8 +197,15 @@ void set_wifi(const std::string &ssid, const std::string &pass) {
     start_sta();
 }
 
+// Non-blocking: the first call starts an async scan and answers {"scanning":true};
+// the page polls until the list is ready (a blocking scan stalls the web server).
 std::string wifi_scan_json() {
-    int n = WiFi.scanNetworks(false, false);
+    int n = WiFi.scanComplete();
+    if (n == WIFI_SCAN_RUNNING) return "{\"scanning\":true}";
+    if (n < 0) {
+        WiFi.scanNetworks(true, false);
+        return "{\"scanning\":true}";
+    }
     std::string out = "[";
     for (int i = 0; i < n && i < 20; i++) {
         if (i) out += ",";
@@ -208,6 +220,12 @@ std::string wifi_scan_json() {
     }
     WiFi.scanDelete();
     return out + "]";
+}
+
+bool take_selftest() {
+    bool v = g_selftest;
+    g_selftest = false;
+    return v;
 }
 
 std::string web_key() {

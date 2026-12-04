@@ -54,6 +54,7 @@ public:
     int on_pomodoro(int local_day);
     int on_todo_done(int local_day);
     int on_task_completed();
+    int on_water_goal(int local_day);  // the water goal of the day reached (D-66)
     // Game finished with a score; returns cookies granted (daily cap 10).
     int on_game(int cookies_earned, int bugs_caught, int local_day);
 

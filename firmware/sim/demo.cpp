@@ -9,7 +9,6 @@ void demo_data(App &a, int64_t g_base_utc) {
     a.settings.pair_token = "demo";
     a.sys.wifi = true;
     a.sys.bridge = true;
-    a.sys.sd = true;
     a.sys.ip = "192.168.1.42";
     a.pet.cookies = 23;
     a.pet.xp = 1240;
@@ -76,23 +75,57 @@ void demo_data(App &a, int64_t g_base_utc) {
     a.cal.ok = true;
     a.settings.ics_url = "https://calendar.example/basic.ics";
     a.cal.at = g_base_utc;
-    a.media.state = MediaState::Playing;
-    a.media.title = "Щедрик";
-    a.media.artist = "Mykola Leontovych";
-    a.media.pos = 74;
-    a.media.dur = 215;
-    a.media.at = g_base_utc;
-    a.pc.valid = true;
-    a.pc.cpu = 34;
-    a.pc.cpu_temp = 52;
-    a.pc.gpu = 12;
-    a.pc.gpu_temp = 41;
-    a.pc.ram = 61;
-    a.pc.at = g_base_utc;
     a.events = {{EventKind::Done, "clawd-os", "Тести проходять: 20 з 20", g_base_utc - 120},
                 {EventKind::Asks, "api-server", "Питає, чи можна оновити залежності", g_base_utc - 900},
                 {EventKind::Error, "website", "Збірка впала: не знайдено модуль", g_base_utc - 3600}};
-    sim::hal_log.photos = {"S:/clawd/photos/mountains.jpg"};
+    // wave 2 (D-64…D-69)
+    a.session_stats.sid = "s1";
+    a.session_stats.project = "clawd-os";
+    a.session_stats.mode = ClaudeMode::Normal;
+    a.session_stats.tokens_in = 640000;
+    a.session_stats.tokens_out = 182000;
+    a.session_stats.at = g_base_utc;
+    {
+        int64_t d8 = g_base_utc - 7 * 3600;  // the demo clock is ~15:00, the day path starts at 8:00
+        a.session_stats.day = {{d8 + 1800, d8 + 2 * 3600, 0},     {d8 + 2 * 3600, d8 + 2 * 3600 + 900, 1},
+                               {d8 + 2 * 3600 + 900, d8 + 4 * 3600, 0}, {d8 + 4 * 3600, d8 + 5 * 3600, 2},
+                               {d8 + 5 * 3600, d8 + 6 * 3600 + 1200, 0}, {d8 + 6 * 3600 + 1200, d8 + 6 * 3600 + 2400, 1},
+                               {d8 + 6 * 3600 + 2400, g_base_utc, 0}};
+    }
+    a.project.valid = true;
+    a.project.repo = "clawd-os";
+    a.project.branch = "feat/wave-2";
+    a.project.dirty = 3;
+    a.project.ahead = 2;
+    a.project.ci = CiState::Passing;
+    a.project.ci_passed = 12;
+    a.project.ci_total = 12;
+    a.project.pr_number = 42;
+    a.project.pr_state = "open";
+    a.project.commits = {{"a1f3c9e", "Екран «Сесія»: табличка режиму і смужка дня", "clawd", g_base_utc - 900, 214, 12, 3},
+                         {"9bd2210", "Напої: дві склянки і ліміти", "clawd", g_base_utc - 3600, 160, 40, 4},
+                         {"77e01ac", "Хрестики-нулики з мінімаксом", "Claude", g_base_utc - 3 * 3600, 320, 8, 2},
+                         {"3c4d5e6", "Курси НБУ і CoinGecko", "Claude", g_base_utc - 26 * 3600, 98, 3, 2},
+                         {"0f9e8d7", "Протокол: режим, git, CI", "clawd", g_base_utc - 30 * 3600, 60, 1, 1},
+                         {"5a5a5a5", "Початок хвилі 2", "clawd", g_base_utc - 50 * 3600, 10, 0, 1}};
+    a.project.at = g_base_utc;
+    static const float usd[7] = {41.05f, 41.10f, 41.18f, 41.22f, 41.20f, 41.27f, 41.32f};
+    static const float eur[7] = {44.90f, 44.85f, 44.70f, 44.62f, 44.66f, 44.58f, 44.51f};
+    static const float btc[7] = {91200, 92800, 94100, 93300, 95600, 96400, 97100};
+    const float *wk[3] = {usd, eur, btc};
+    for (int i = 0; i < 3; i++) {
+        a.rates.items[i].valid = true;
+        for (int k = 0; k < 7; k++) a.rates.items[i].week[k] = wk[i][k];
+        a.rates.items[i].value = wk[i][6];
+    }
+    a.rates.at = g_base_utc;
+    a.drinks.day = a.stats.today.day;
+    a.drinks.count[0] = 5;
+    a.drinks.count[2] = 2;
+    a.pet.badge_day[0] = a.stats.today.day;
+    a.pet.badge_day[5] = a.stats.today.day;
+    a.stats.today.bugs = 7;
+    a.stats.today.pomodoros = 2;
     sim::hal_log.letter =
         "Привіт! Це маленький Clawd — він житиме в тебе на столі, стежитиме за Claude Code і нагадуватиме "
         "про перерви. Бережи його! Твій Таємний Санта";

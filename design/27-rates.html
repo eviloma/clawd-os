@@ -1,0 +1,129 @@
+<title>Clawd OS курс</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows its screens at real 320×240 with statusbar and the shell ✕ corner */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px;min-width:0}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;left:10px;right:10px;top:4px;display:flex;justify-content:space-between;font-size:10px;font-weight:900}
+.sb span:last-child{color:var(--ink)}
+.x{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ttl{position:absolute;left:12px;top:22px;font-size:17px;font-weight:900}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.card{position:absolute;background:var(--card);border-radius:12px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:10px;font-weight:900;display:inline-block}
+.seg{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--floor,#181825);border-radius:13px;padding:3px}
+.seg span{border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--muted)}
+.seg span.on{background:var(--accent);color:var(--bg)}
+.lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.btn{position:absolute;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.btn.g{background:var(--card2);color:var(--ink)}
+.tl{position:absolute;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--card2)}
+.tl i{display:block;height:100%}
+.leg{position:absolute;display:flex;gap:10px;font-size:10px;font-weight:800;color:var(--muted)}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Новий застосунок · Курс</h1>
+  <p>Офіційний курс НБУ для долара і євро до гривні плюс одна-дві криптовалюти (CoinGecko). Оновлюється раз на годину через Wi-Fi пристрою, ПК для цього не потрібен. Графік за 7 днів. Які валюти показувати, обирається на clawd.local. Без мережі — «станом на HH:MM». Права нижня клітинка зайнята кнопкою ✕ оболонки.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Табло обмінника</h2>
+  <p>Рядки як на табло обмінника: код, курс великими цифрами, зміна за добу стрілкою з кольором і маленький графік тижня в кожному рядку. Усе видно одразу, жодних тапів.</p>
+  <div class="screens">
+    <div class="dev"><small>Табло</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">Курс</div><span style="position:absolute;left:66px;top:28px;font-size:10px;font-weight:800;color:var(--muted)">НБУ · 1 грудня</span>
+        <div class="head" style="left:270px;top:22px;width:38px;height:24px;border-radius:9px;gap:9px"><i class="eye" style="width:6px;height:9px;border-radius:3px"></i><i class="eye" style="width:6px;height:9px;border-radius:3px"></i></div>
+        <div style="position:absolute;left:12px;right:12px;top:54px;display:grid;gap:5px">
+          <div style="display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:10px;background:var(--card)"><b style="width:36px;font-size:13px;color:var(--green)">USD</b><b style="font-size:20px;font-variant-numeric:tabular-nums;width:76px">41,32</b><span style="font-size:11px;font-weight:900;color:var(--red);width:46px">▲ 0,12</span><svg width="80" height="24" viewBox="0 0 80 24"><polyline points="0,18 13,16 26,17 40,12 53,13 66,8 80,6" fill="none" stroke="#a6adc8" stroke-width="2"/><circle cx="80" cy="6" r="3" fill="#cdd6f4"/></svg></div>
+          <div style="display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:10px;background:var(--card)"><b style="width:36px;font-size:13px;color:var(--blue)">EUR</b><b style="font-size:20px;font-variant-numeric:tabular-nums;width:76px">43,87</b><span style="font-size:11px;font-weight:900;color:var(--green);width:46px">▼ 0,05</span><svg width="80" height="24" viewBox="0 0 80 24"><polyline points="0,8 13,10 26,9 40,12 53,11 66,14 80,15" fill="none" stroke="#a6adc8" stroke-width="2"/><circle cx="80" cy="15" r="3" fill="#cdd6f4"/></svg></div>
+          <div style="display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:10px;background:var(--card)"><b style="width:36px;font-size:13px;color:var(--yellow)">BTC</b><b style="font-size:16px;font-variant-numeric:tabular-nums;width:76px">$97 140</b><span style="font-size:11px;font-weight:900;color:var(--green);width:46px">▲ 2,4%</span><svg width="80" height="24" viewBox="0 0 80 24"><polyline points="0,20 13,14 26,18 40,10 53,12 66,6 80,4" fill="none" stroke="#a6adc8" stroke-width="2"/><circle cx="80" cy="4" r="3" fill="#cdd6f4"/></svg></div>
+        </div>
+        <div style="position:absolute;left:12px;top:206px;font-size:10px;font-weight:800;color:var(--muted)">оновлено о 13:00 · графіки за 7 днів</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>усе видно з першого погляду, звичний формат</em></span><span>Мінуси: <em>графіки дрібні, без чисел</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Одна валюта великим планом</h2>
+  <p>Чипи-перемикачі вгорі, нижче — курс великим числом і графік тижня на всю ширину з підписами днів, мінімумом і максимумом. Clawd під графіком коментує: «Долар підріс, тримай гаманець».</p>
+  <div class="screens">
+    <div class="dev"><small>USD</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:12px;top:22px;display:flex;gap:6px"><span class="chip" style="background:var(--accent);color:var(--bg);font-size:12px;padding:5px 11px">USD</span><span class="chip" style="font-size:12px;padding:5px 11px">EUR</span><span class="chip" style="font-size:12px;padding:5px 11px">BTC</span></div>
+        <div style="position:absolute;left:12px;top:54px"><b style="font-size:34px;font-variant-numeric:tabular-nums">41,32 ₴</b> <span style="font-size:12px;font-weight:900;color:var(--red)">▲ 0,12 за добу</span></div>
+        <svg style="position:absolute;left:12px;top:100px" width="296" height="80" viewBox="0 0 296 80">
+          <line x1="0" y1="10" x2="296" y2="10" stroke="#313244"/><line x1="0" y1="40" x2="296" y2="40" stroke="#313244"/><line x1="0" y1="70" x2="296" y2="70" stroke="#313244"/>
+          <path d="M0 60 L48 54 L96 57 L144 40 L192 44 L240 26 L290 18 L290 70 L0 70 Z" fill="#cba6f722"/>
+          <polyline points="0,60 48,54 96,57 144,40 192,44 240,26 290,18" fill="none" stroke="#cba6f7" stroke-width="2.5"/>
+          <circle cx="290" cy="18" r="4" fill="#cba6f7"/>
+          <text x="294" y="8" font-family="Nunito" font-weight="800" font-size="9" fill="#a6adc8" text-anchor="end">макс 41,32</text>
+          <text x="0" y="80" font-family="Nunito" font-weight="800" font-size="9" fill="#a6adc8">мін 41,05</text>
+        </svg>
+        <div style="position:absolute;left:12px;right:46px;top:186px;display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:var(--muted)"><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span><span>Пн</span><span>Вт</span></div>
+        <div style="position:absolute;left:12px;top:206px;font-size:11px;font-weight:900">Clawd: «Підріс. Тримай гаманець!»</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>гарний читабельний графік</em></span><span>Мінуси: <em>одна валюта за раз, треба тапати</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Clawd-трейдер</h2>
+  <p>Сцена в кімнаті: на стіні великий екран з графіком тижня головної валюти, Clawd у краватці перед ним радіє чи хапається за голову залежно від зміни. Знизу три картки-плашки з курсами; тап по плашці перемикає графік на стіні.</p>
+  <div class="screens">
+    <div class="dev"><small>Кімната трейдера</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:78px"></div>
+        <div style="position:absolute;left:110px;top:22px;width:196px;height:94px;border-radius:8px;background:#11111b;box-shadow:0 0 0 4px var(--card2)">
+          <span style="position:absolute;left:8px;top:5px;font-size:10px;font-weight:900;color:var(--muted)">BTC · 7 днів</span>
+          <svg style="position:absolute;left:6px;top:20px" width="184" height="66" viewBox="0 0 184 66"><polyline points="0,56 30,40 60,48 92,26 122,32 152,14 180,8" fill="none" stroke="#a6e3a1" stroke-width="2.5"/><circle cx="180" cy="8" r="4" fill="#a6e3a1"/></svg>
+        </div>
+        <div class="head" style="left:24px;top:76px;width:72px;height:56px;border-radius:17px;gap:16px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:53px;top:132px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:20px solid var(--blue)"></div>
+        <div style="position:absolute;left:14px;top:40px;background:var(--card);border-radius:10px;padding:4px 8px;font-size:11px;font-weight:900;color:var(--green)">До місяця!</div>
+        <div style="position:absolute;left:12px;right:46px;top:170px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px">
+          <div style="background:var(--card);border-radius:10px;padding:5px 7px"><div class="lbl">USD</div><b style="font-size:14px">41,32</b> <span style="font-size:9px;font-weight:900;color:var(--red)">▲</span></div>
+          <div style="background:var(--card);border-radius:10px;padding:5px 7px"><div class="lbl">EUR</div><b style="font-size:14px">43,87</b> <span style="font-size:9px;font-weight:900;color:var(--green)">▼</span></div>
+          <div style="background:var(--card);border-radius:10px;padding:5px 7px;box-shadow:0 0 0 2px var(--accent)"><div class="lbl">BTC</div><b style="font-size:13px">$97,1k</b> <span style="font-size:9px;font-weight:900;color:var(--green)">▲</span></div>
+        </div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>Clawd з характером, графік великий</em></span><span>Мінуси: <em>курси дрібніші, ніж у табло</em></span></div>
+</section>
+</div>

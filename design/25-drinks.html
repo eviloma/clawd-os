@@ -1,0 +1,175 @@
+<title>Clawd OS напої</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows its screens at real 320×240 with statusbar and the shell ✕ corner */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px;min-width:0}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;left:10px;right:10px;top:4px;display:flex;justify-content:space-between;font-size:10px;font-weight:900}
+.sb span:last-child{color:var(--ink)}
+.x{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ttl{position:absolute;left:12px;top:22px;font-size:17px;font-weight:900}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.card{position:absolute;background:var(--card);border-radius:12px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:10px;font-weight:900;display:inline-block}
+.seg{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--floor,#181825);border-radius:13px;padding:3px}
+.seg span{border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--muted)}
+.seg span.on{background:var(--accent);color:var(--bg)}
+.lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.btn{position:absolute;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.btn.g{background:var(--card2);color:var(--ink)}
+.tl{position:absolute;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--card2)}
+.tl i{display:block;height:100%}
+.leg{position:absolute;display:flex;gap:10px;font-size:10px;font-weight:800;color:var(--muted)}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Новий застосунок · Напої</h1>
+  <p>Лічильник двох напоїв на день. Які саме, власник обирає з чотирьох: вода, чай, кава, кола. Для води і чаю є ціль (наприклад 8 склянок), для кави і коли — ліміт (наприклад 3), і Clawd бурчить, якщо його перевищено. Тап додає, утримання скасовує останнє. Опівночі лічильники скидаються, історія йде в Щоденник. Права нижня клітинка зайнята кнопкою ✕ оболонки.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Дві склянки</h2>
+  <p>Дві великі склянки, кожна — кнопка на пів екрана. Рідина в склянці піднімається з кожним тапом, колір свого напою. Під склянкою «5 / 8». Clawd між ними коментує. Вибір напоїв — тап по назві над склянкою.</p>
+  <div class="screens">
+    <div class="dev"><small>Вода і кава</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:26px;top:24px;width:96px;text-align:center;font-size:13px;font-weight:900">Вода ▾</div>
+        <div style="position:absolute;left:198px;top:24px;width:96px;text-align:center;font-size:13px;font-weight:900">Кава ▾</div>
+        <div style="position:absolute;left:34px;top:44px;width:80px;height:120px;border:4px solid var(--card2);border-top:none;border-radius:0 0 18px 18px;overflow:hidden"><i style="position:absolute;left:0;right:0;bottom:0;height:62%;background:var(--blue);opacity:.85"></i><i style="position:absolute;left:0;right:0;bottom:62%;height:5px;background:#b4cefb"></i></div>
+        <div style="position:absolute;left:206px;top:84px;width:80px;height:80px;border:4px solid var(--card2);border-top:none;border-radius:0 0 22px 22px;overflow:hidden"><i style="position:absolute;left:0;right:0;bottom:0;height:66%;background:#8a5a3c"></i><i style="position:absolute;left:0;right:0;bottom:66%;height:5px;background:#e6c8a0"></i></div>
+        <i style="position:absolute;left:288px;top:100px;width:16px;height:30px;border:4px solid var(--card2);border-left:none;border-radius:0 12px 12px 0"></i>
+        <div style="position:absolute;left:26px;top:170px;width:96px;text-align:center"><b style="font-size:20px">5</b><span style="font-size:13px;font-weight:800;color:var(--muted)"> / 8</span></div>
+        <div style="position:absolute;left:198px;top:170px;width:96px;text-align:center"><b style="font-size:20px">2</b><span style="font-size:13px;font-weight:800;color:var(--muted)"> / 3</span></div>
+        <div class="head" style="left:128px;top:112px;width:64px;height:48px;border-radius:15px;gap:14px"><i class="eye h" style="width:11px"></i><i class="eye h" style="width:11px"></i></div>
+        <div style="position:absolute;left:118px;top:60px;width:84px;background:var(--card);border-radius:10px;padding:4px 6px;font-size:10px;font-weight:900;text-align:center">Ще 3 склянки!</div>
+        <div style="position:absolute;left:0;right:46px;top:206px;text-align:center;font-size:10px;font-weight:800;color:var(--muted)">тап по склянці +1 · утримання −1</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Тап «Кава ▾»: вибір напою</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">Що рахувати праворуч?</div>
+        <div style="position:absolute;left:12px;right:12px;top:54px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="height:62px;border-radius:12px;background:var(--card);opacity:.45;display:grid;place-items:center;text-align:center"><b style="font-size:14px;color:var(--blue)">Вода</b><span style="font-size:10px;font-weight:800;color:var(--muted)">уже ліворуч</span></div>
+          <div style="height:62px;border-radius:12px;background:var(--card);display:grid;place-items:center;text-align:center"><b style="font-size:14px;color:var(--green)">Чай</b><span style="font-size:10px;font-weight:800;color:var(--muted)">ціль 4</span></div>
+          <div style="height:62px;border-radius:12px;background:var(--card);box-shadow:0 0 0 2px var(--accent);display:grid;place-items:center;text-align:center"><b style="font-size:14px;color:var(--peach)">Кава</b><span style="font-size:10px;font-weight:800;color:var(--muted)">ліміт 3</span></div>
+          <div style="height:62px;border-radius:12px;background:var(--card);display:grid;place-items:center;text-align:center"><b style="font-size:14px;color:var(--red)">Кола</b><span style="font-size:10px;font-weight:800;color:var(--muted)">ліміт 2</span></div>
+        </div>
+        <div style="position:absolute;left:12px;right:46px;top:198px;font-size:10px;font-weight:800;color:var(--muted)">Ціль і ліміт змінюються на clawd.local</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Ліміт перевищено</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:26px;top:24px;width:96px;text-align:center;font-size:13px;font-weight:900">Вода ▾</div>
+        <div style="position:absolute;left:198px;top:24px;width:96px;text-align:center;font-size:13px;font-weight:900;color:var(--red)">Кола ▾</div>
+        <div style="position:absolute;left:34px;top:44px;width:80px;height:120px;border:4px solid var(--card2);border-top:none;border-radius:0 0 18px 18px;overflow:hidden"><i style="position:absolute;left:0;right:0;bottom:0;height:25%;background:var(--blue);opacity:.85"></i></div>
+        <div style="position:absolute;left:214px;top:44px;width:64px;height:120px;border:4px solid var(--red);border-top:none;border-radius:0 0 12px 12px;overflow:hidden"><i style="position:absolute;left:0;right:0;bottom:0;height:100%;background:#7a2e2e"></i><i style="position:absolute;left:12px;bottom:20px;width:6px;height:6px;border-radius:3px;background:#f5c2c2"></i><i style="position:absolute;left:34px;bottom:50px;width:5px;height:5px;border-radius:3px;background:#f5c2c2"></i></div>
+        <div style="position:absolute;left:26px;top:170px;width:96px;text-align:center"><b style="font-size:20px">2</b><span style="font-size:13px;font-weight:800;color:var(--muted)"> / 8</span></div>
+        <div style="position:absolute;left:198px;top:170px;width:96px;text-align:center"><b style="font-size:20px;color:var(--red)">3</b><span style="font-size:13px;font-weight:800;color:var(--muted)"> / 2</span></div>
+        <div class="head" style="left:128px;top:112px;width:64px;height:48px;border-radius:15px;gap:14px"><i class="eye" style="width:12px;height:4px;border-radius:2px"></i><i class="eye" style="width:12px;height:4px;border-radius:2px"></i></div>
+        <div style="position:absolute;left:118px;top:56px;width:84px;background:var(--card);border-radius:10px;padding:4px 6px;font-size:10px;font-weight:900;text-align:center;color:var(--yellow)">Може, водички?</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>величезні цілі для пальця, наочно</em></span><span>Мінуси: <em>без історії за день</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Clawd за столиком</h2>
+  <p>Сцена в кімнаті: Clawd сидить за столиком, на столі стоять випиті за день чашки двох видів, рядком. Знизу дві кнопки «+ Вода» і «+ Кава» у кольорі напою. Після тапу Clawd робить ковток. Кільце навколо кнопки показує прогрес до цілі.</p>
+  <div class="screens">
+    <div class="dev"><small>День</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:84px"></div>
+        <div class="head" style="left:40px;top:58px;width:72px;height:56px;border-radius:17px;gap:16px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:96px;top:82px;width:16px;height:20px;border-radius:3px 3px 6px 6px;background:var(--blue)"></div>
+        <div style="position:absolute;left:24px;top:116px;width:280px;height:8px;border-radius:4px;background:#a5774c"></div>
+        <div style="position:absolute;left:128px;top:94px;display:flex;gap:4px;align-items:flex-end">
+          <i style="width:12px;height:20px;border-radius:2px 2px 4px 4px;background:var(--blue)"></i><i style="width:12px;height:20px;border-radius:2px 2px 4px 4px;background:var(--blue)"></i><i style="width:12px;height:20px;border-radius:2px 2px 4px 4px;background:var(--blue)"></i><i style="width:12px;height:20px;border-radius:2px 2px 4px 4px;background:var(--blue)"></i><i style="width:12px;height:20px;border-radius:2px 2px 4px 4px;background:var(--blue)"></i>
+          <i style="width:16px;height:14px;border-radius:2px 2px 6px 6px;background:#8a5a3c;margin-left:10px"></i><i style="width:16px;height:14px;border-radius:2px 2px 6px 6px;background:#8a5a3c"></i>
+        </div>
+        <div style="position:absolute;left:130px;top:36px;background:var(--card);border-radius:10px;padding:4px 8px;font-size:11px;font-weight:900">5 склянок, 2 кави. Тримаємось!</div>
+        <div class="btn" style="left:12px;width:124px;top:160px;height:44px;background:var(--blue);color:var(--bg);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--blue)">+ Вода 5/8</div>
+        <div class="btn" style="left:146px;width:124px;top:160px;height:44px;background:var(--peach);color:var(--bg)">+ Кава 2/3</div>
+        <div style="position:absolute;left:12px;top:214px;font-size:10px;font-weight:800;color:var(--muted)">утримання кнопки −1 · напої на clawd.local</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Нагадування</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:84px"></div>
+        <div class="head" style="left:40px;top:58px;width:72px;height:56px;border-radius:17px;gap:16px"><i class="eye" style="width:10px;height:14px"></i><i class="eye" style="width:10px;height:14px"></i></div>
+        <div style="position:absolute;left:24px;top:116px;width:280px;height:8px;border-radius:4px;background:#a5774c"></div>
+        <div style="position:absolute;left:128px;top:94px;display:flex;gap:4px;align-items:flex-end"><i style="width:12px;height:20px;border-radius:2px 2px 4px 4px;background:var(--blue)"></i></div>
+        <div style="position:absolute;left:124px;top:36px;background:var(--yellow);color:var(--bg);border-radius:10px;padding:5px 9px;font-size:12px;font-weight:900">2 години без води!</div>
+        <div class="btn" style="left:12px;width:124px;top:160px;height:44px;background:var(--blue);color:var(--bg);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--yellow)">+ Вода 1/8</div>
+        <div class="btn" style="left:146px;width:124px;top:160px;height:44px;background:var(--peach);color:var(--bg)">+ Кава 1/3</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>затишно, чашки на столі — і є історія</em></span><span>Мінуси: <em>прогрес видно гірше, ніж у склянках</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Ряди з клітинками</h2>
+  <p>Два ряди: назва, клітинки-склянки (заповнені — випито) і велика кнопка «+». Нижче смужка дня з позначками, коли що пили. Компактно і точно, а Clawd лише в куті.</p>
+  <div class="screens">
+    <div class="dev"><small>День</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">Напої</div>
+        <div class="head" style="left:270px;top:22px;width:38px;height:24px;border-radius:9px;gap:9px"><i class="eye h" style="width:7px;border-top-width:3px"></i><i class="eye h" style="width:7px;border-top-width:3px"></i></div>
+        <div class="card" style="left:12px;right:12px;top:54px;height:52px"><b style="position:absolute;left:10px;top:6px;font-size:13px;color:var(--blue)">Вода</b><span style="position:absolute;left:10px;top:26px;font-size:10px;font-weight:800;color:var(--muted)">5 з 8</span><div style="position:absolute;left:62px;top:14px;display:flex;gap:4px"><i style="width:14px;height:24px;border-radius:3px 3px 5px 5px;background:var(--blue)"></i><i style="width:14px;height:24px;border-radius:3px 3px 5px 5px;background:var(--blue)"></i><i style="width:14px;height:24px;border-radius:3px 3px 5px 5px;background:var(--blue)"></i><i style="width:14px;height:24px;border-radius:3px 3px 5px 5px;background:var(--blue)"></i><i style="width:14px;height:24px;border-radius:3px 3px 5px 5px;background:var(--blue)"></i><i style="width:14px;height:24px;border-radius:3px 3px 5px 5px;background:var(--card2)"></i><i style="width:14px;height:24px;border-radius:3px 3px 5px 5px;background:var(--card2)"></i><i style="width:14px;height:24px;border-radius:3px 3px 5px 5px;background:var(--card2)"></i></div><div class="btn" style="right:6px;top:6px;width:40px;height:40px;background:var(--blue);font-size:20px">+</div></div>
+        <div class="card" style="left:12px;right:12px;top:112px;height:52px"><b style="position:absolute;left:10px;top:6px;font-size:13px;color:var(--peach)">Кава</b><span style="position:absolute;left:10px;top:26px;font-size:10px;font-weight:800;color:var(--muted)">2 з 3</span><div style="position:absolute;left:62px;top:14px;display:flex;gap:4px"><i style="width:18px;height:22px;border-radius:3px 3px 8px 8px;background:var(--peach)"></i><i style="width:18px;height:22px;border-radius:3px 3px 8px 8px;background:var(--peach)"></i><i style="width:18px;height:22px;border-radius:3px 3px 8px 8px;background:var(--card2)"></i></div><div class="btn" style="right:6px;top:6px;width:40px;height:40px;background:var(--peach);font-size:20px">+</div></div>
+        <div class="tl" style="left:12px;width:262px;top:180px;height:10px"></div>
+        <div style="position:absolute;left:12px;width:262px;top:178px;height:14px">
+          <i style="position:absolute;left:6%;width:4px;height:14px;border-radius:2px;background:var(--peach)"></i><i style="position:absolute;left:14%;width:4px;height:14px;border-radius:2px;background:var(--blue)"></i><i style="position:absolute;left:30%;width:4px;height:14px;border-radius:2px;background:var(--blue)"></i><i style="position:absolute;left:44%;width:4px;height:14px;border-radius:2px;background:var(--peach)"></i><i style="position:absolute;left:55%;width:4px;height:14px;border-radius:2px;background:var(--blue)"></i><i style="position:absolute;left:72%;width:4px;height:14px;border-radius:2px;background:var(--blue)"></i><i style="position:absolute;left:90%;width:4px;height:14px;border-radius:2px;background:var(--blue)"></i>
+        </div>
+        <div style="position:absolute;left:12px;top:198px;font-size:9px;font-weight:800;color:var(--muted)">8:00</div><div style="position:absolute;left:246px;top:198px;font-size:9px;font-weight:800;color:var(--muted)">14:00</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Чай і кола</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">Напої</div>
+        <div class="head" style="left:270px;top:22px;width:38px;height:24px;border-radius:9px;gap:9px"><i class="eye" style="width:6px;height:9px;border-radius:3px"></i><i class="eye" style="width:6px;height:9px;border-radius:3px"></i></div>
+        <div class="card" style="left:12px;right:12px;top:54px;height:52px"><b style="position:absolute;left:10px;top:6px;font-size:13px;color:var(--green)">Чай</b><span style="position:absolute;left:10px;top:26px;font-size:10px;font-weight:800;color:var(--muted)">3 з 4</span><div style="position:absolute;left:62px;top:14px;display:flex;gap:4px"><i style="width:18px;height:22px;border-radius:3px 3px 8px 8px;background:var(--green)"></i><i style="width:18px;height:22px;border-radius:3px 3px 8px 8px;background:var(--green)"></i><i style="width:18px;height:22px;border-radius:3px 3px 8px 8px;background:var(--green)"></i><i style="width:18px;height:22px;border-radius:3px 3px 8px 8px;background:var(--card2)"></i></div><div class="btn" style="right:6px;top:6px;width:40px;height:40px;background:var(--green);font-size:20px">+</div></div>
+        <div class="card" style="left:12px;right:12px;top:112px;height:52px;box-shadow:0 0 0 2px var(--red)"><b style="position:absolute;left:10px;top:6px;font-size:13px;color:var(--red)">Кола</b><span style="position:absolute;left:10px;top:26px;font-size:10px;font-weight:800;color:var(--red)">3 з 2!</span><div style="position:absolute;left:62px;top:14px;display:flex;gap:4px"><i style="width:12px;height:24px;border-radius:3px;background:var(--red)"></i><i style="width:12px;height:24px;border-radius:3px;background:var(--red)"></i><i style="width:12px;height:24px;border-radius:3px;background:var(--red);box-shadow:0 0 0 2px var(--yellow)"></i></div><div class="btn" style="right:6px;top:6px;width:40px;height:40px;background:var(--card2);color:var(--ink);font-size:20px">+</div></div>
+        <div style="position:absolute;left:12px;right:46px;top:180px;font-size:11px;font-weight:900;color:var(--yellow)">Clawd: «Кола закінчилась на сьогодні»</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>точно, видно ціль і ліміт, є смужка дня</em></span><span>Мінуси: <em>найменше атмосфери</em></span></div>
+</section>
+</div>

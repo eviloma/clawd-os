@@ -219,6 +219,24 @@ void ClawdView::build_outfit() {
             box(o, S(64), S(80), S(14), S(12), col::accent, S(4));
             box(o, S(58), S(82), S(8), S(8), 0xa281d6, S(2));
             break;
+        // costumes of the wave-2 apps (not in the shop)
+        case kCostumeHardHat:  // Session, normal mode
+            box(o, S(30), S(4), S(64), S(24), col::yellow, S(12));
+            box(o, S(20), S(22), S(84), S(8), col::yellow, S(4));
+            box(o, S(58), S(4), S(8), S(20), 0xe5c890, S(3));
+            break;
+        case kCostumeTie:  // Rates, the trader
+            box(o, S(55), S(76), S(14), S(8), 0x5b7fd6, S(2));
+            box(o, S(57), S(82), S(10), S(16), col::blue, S(3));
+            break;
+        case kCostumeRocket:  // Session, auto mode: a jetpack with flames
+            box(o, S(0), S(40), S(14), S(36), col::card2, S(5));
+            box(o, S(110), S(40), S(14), S(36), col::card2, S(5));
+            circle(o, S(7), S(82), S(5), col::peach);
+            circle(o, S(117), S(82), S(5), col::peach);
+            circle(o, S(7), S(80), S(3), col::yellow);
+            circle(o, S(117), S(80), S(3), col::yellow);
+            break;
         default:
             break;
     }

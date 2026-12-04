@@ -23,9 +23,11 @@ public:
     virtual void update() {}
     // Called every frame (~30 Hz) — games and animations.
     virtual void frame(uint32_t dt_ms) { (void)dt_ms; }
-    virtual bool wants_pc() const { return false; }
-    virtual bool wants_media() const { return false; }
+    // streaming data this screen needs from the bridge (clawd::Topic bits)
+    virtual uint8_t topics() const { return 0; }
     virtual bool swipe_ok() const { return true; }       // games capture taps
+    // vertical swipe on the screen: -1 up, +1 down (pages inside an app)
+    virtual void vswipe(int dir) { (void)dir; }
     virtual bool status_bar() const { return true; }
     // false while the screen draws its own buttons in the corners (games in play)
     virtual bool chrome() const { return true; }

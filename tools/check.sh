@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Full local check of the firmware: unit tests, simulator scenario (screenshots
+# Full local check: PC bridge tests, firmware unit tests, simulator scenario (screenshots
 # in firmware/build/sim), web app packing, ESP32 build.
-# Needs PlatformIO (pio), a host C++ compiler (gcc/MinGW) and Node 18+.
+# Needs PlatformIO (pio), a host C++ compiler (gcc/MinGW) and Node 22.4+.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "== web app → firmware/src/net/web_index.h"
 node tools/web/build.mjs
 [ -d tools/web/node_modules ] || (cd tools/web && npm install --no-audit --no-fund >/dev/null)
 node tools/web/test.mjs
+echo "== PC bridge (bridge/)"
+(cd bridge && { [ -d node_modules ] || npm install --no-audit --no-fund >/dev/null; } && npm test --silent)
 cd firmware
 echo "== unit tests (core)"
 pio test -e test

@@ -7,8 +7,7 @@ namespace board {
 constexpr int TFT_SCLK = 14, TFT_MOSI = 13, TFT_MISO = 12, TFT_CS = 15, TFT_DC = 2, TFT_BL = 21;
 // touch XPT2046 (own pins → software SPI)
 constexpr int TOUCH_SCLK = 25, TOUCH_MOSI = 32, TOUCH_MISO = 39, TOUCH_CS = 33, TOUCH_IRQ = 36;
-// microSD (VSPI)
-constexpr int SD_SCLK = 18, SD_MISO = 19, SD_MOSI = 23, SD_CS = 5;
+// microSD slot (VSPI 18/19/23/5) is not used: the card does not fit into the case (D-77)
 // RGB LED, active low
 constexpr int LED_R = 4, LED_G = 16, LED_B = 17;
 constexpr int LDR = 34;      // light sensor (ADC1)

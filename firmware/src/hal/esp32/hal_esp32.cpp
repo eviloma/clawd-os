@@ -1,7 +1,6 @@
-// Device implementation of hal:: (LED, light sensor, photos, letter…). No sound (D-63).
+// Device implementation of hal:: (LED, light sensor, letter…). No sound (D-63), no SD card (D-77).
 #include <Arduino.h>
 #include <Preferences.h>
-#include <SD.h>
 #include <WiFi.h>
 #include <algorithm>
 #include "board.h"
@@ -65,26 +64,7 @@ bool take_save_request() {
     return r;
 }
 
-std::vector<std::string> list_photos() {
-    std::vector<std::string> out;
-    if (!storage::sd_ok()) return out;
-    File dir = SD.open("/clawd/photos");
-    if (!dir) return out;
-    for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
-        std::string n = f.name();
-        // full-size photos only; thumbnails end with _t.jpg
-        if (n.size() > 4 && n.compare(n.size() - 4, 4, ".jpg") == 0 &&
-            !(n.size() > 6 && n.compare(n.size() - 6, 6, "_t.jpg") == 0)) {
-            size_t slash = n.rfind('/');
-            out.push_back("S:/clawd/photos/" + (slash == std::string::npos ? n : n.substr(slash + 1)));
-        }
-        f.close();
-    }
-    std::sort(out.begin(), out.end());
-    return out;
-}
-
-std::string read_letter() { return storage::read_text("/clawd/letter.txt", 1200); }
+std::string read_letter() { return storage::read_text("/letter.txt", 1200); }
 
 std::string wifi_ssid() { return WiFi.isConnected() ? std::string(WiFi.SSID().c_str()) : std::string(); }
 std::string ip_address() {

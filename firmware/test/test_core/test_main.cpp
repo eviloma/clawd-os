@@ -4,6 +4,8 @@
 #include <string>
 #include "core/app.h"
 #include "core/clock.h"
+#include "core/extras.h"
+#include <ctype.h>
 #include "core/fmt.h"
 #include "core/logic.h"
 #include "core/parsers.h"
@@ -398,7 +400,7 @@ static void test_persist_roundtrip() {
     h.app.pet.cookies = 17;
     h.app.todo_add("Купити ялинку", "18:00");
     h.app.settings.city = "Львів";
-    h.app.settings.carousel = {ScreenId::Home, ScreenId::Music};
+    h.app.settings.carousel = {ScreenId::Home, ScreenId::Rates};
     std::string js = h.app.save_json();
     App b;
     TEST_ASSERT_TRUE(b.load_json(js.c_str(), js.size()));
@@ -408,7 +410,23 @@ static void test_persist_roundtrip() {
     TEST_ASSERT_EQUAL_STRING("Купити ялинку", b.todos[0].title.c_str());
     TEST_ASSERT_EQUAL_STRING("Львів", b.settings.city.c_str());
     TEST_ASSERT_EQUAL(2, (int)b.settings.carousel.size());
-    TEST_ASSERT_EQUAL((int)ScreenId::Settings, kScreenCount - 1);  // no Alarm screen (D-63)
+    TEST_ASSERT_EQUAL((int)ScreenId::Rates, (int)b.settings.carousel[1]);
+    // a state saved before D-76 uses the old numbering: 12 Music, 13 PC monitor, 14 Settings, 19 Rates, 20 Remote
+    const char *v1 = R"({"v":1,"settings":{"carousel":[0,12,13,14,19,20]}})";
+    App c;
+    TEST_ASSERT_TRUE(c.load_json(v1, strlen(v1)));
+    TEST_ASSERT_EQUAL(3, (int)c.settings.carousel.size());
+    TEST_ASSERT_EQUAL((int)ScreenId::Home, (int)c.settings.carousel[0]);
+    TEST_ASSERT_EQUAL((int)ScreenId::Settings, (int)c.settings.carousel[1]);
+    TEST_ASSERT_EQUAL((int)ScreenId::Rates, (int)c.settings.carousel[2]);
+    // saved between D-76 and D-77 ("screens":2): 10 Oracle, 11 Photo (dropped), 12 Settings, 17 Rates
+    const char *v2 = R"({"v":1,"settings":{"screens":2,"carousel":[10,11,12,17]}})";
+    App e;
+    TEST_ASSERT_TRUE(e.load_json(v2, strlen(v2)));
+    TEST_ASSERT_EQUAL(3, (int)e.settings.carousel.size());
+    TEST_ASSERT_EQUAL((int)ScreenId::Oracle, (int)e.settings.carousel[0]);
+    TEST_ASSERT_EQUAL((int)ScreenId::Settings, (int)e.settings.carousel[1]);
+    TEST_ASSERT_EQUAL((int)ScreenId::Rates, (int)e.settings.carousel[2]);
     TEST_ASSERT_FALSE(b.load_json("{bad", 4));
 }
 
@@ -422,6 +440,178 @@ static void test_new_year_salute() {
     h.app.set_time(ny + 70, true);
     h.app.tick();
     TEST_ASSERT_EQUAL_INT64(0, h.app.salute_until);
+}
+
+// ------------------------------------------------------------ wave 2 (D-64…D-74)
+// Every possible game against "Хитрий" Clawd: the person never wins.
+static int ttt_losses = 0;
+static void ttt_all(uint8_t b[9]) {
+    int r = ttt_result(b);
+    if (r) {
+        if (r == 1) ttt_losses++;
+        return;
+    }
+    for (int i = 0; i < 9; i++) {
+        if (b[i]) continue;
+        b[i] = 1;  // person (X) tries every move
+        if (!ttt_result(b)) {
+            int m = ttt_move(b, true, 12345);
+            b[m] = 2;
+            ttt_all(b);
+            b[m] = 0;
+        } else {
+            ttt_all(b);
+        }
+        b[i] = 0;
+    }
+}
+
+static void test_tictactoe() {
+    uint8_t b[9] = {0};
+    ttt_all(b);
+    TEST_ASSERT_EQUAL(0, ttt_losses);
+    uint8_t win[9] = {2, 2, 0, 1, 1, 0, 0, 0, 0};
+    TEST_ASSERT_EQUAL(2, ttt_move(win, true, 1));   // takes the win
+    TEST_ASSERT_EQUAL(2, ttt_move(win, false, 1));  // even when easy
+    uint8_t block[9] = {1, 1, 0, 0, 2, 0, 0, 0, 0};
+    TEST_ASSERT_EQUAL(2, ttt_move(block, true, 1));  // blocks
+    uint8_t full[9] = {1, 2, 1, 1, 2, 2, 2, 1, 1};
+    TEST_ASSERT_EQUAL(3, ttt_result(full));
+    TEST_ASSERT_EQUAL(-1, ttt_move(full, true, 1));
+}
+
+static void test_drinks() {
+    Drinks d;
+    int day = 20000;
+    for (int i = 0; i < 7; i++) TEST_ASSERT_FALSE(drink_add(d, Drink::Water, +1, day));
+    TEST_ASSERT_TRUE(drink_add(d, Drink::Water, +1, day));   // 8th glass: goal
+    TEST_ASSERT_FALSE(drink_add(d, Drink::Water, +1, day));  // once a day
+    drink_add(d, Drink::Water, -1, day);
+    TEST_ASSERT_EQUAL(8, d.count[0]);
+    drink_add(d, Drink::Tea, -1, day);
+    TEST_ASSERT_EQUAL(0, d.count[1]);  // never below zero
+    TEST_ASSERT_EQUAL_STRING("Ціль на сьогодні є!", drinks_comment(d));
+    for (int i = 0; i < 4; i++) drink_add(d, Drink::Coffee, +1, day);
+    TEST_ASSERT_EQUAL_STRING("Може, водички?", drinks_comment(d));  // coffee over the limit
+    drinks_roll(d, day + 1);
+    TEST_ASSERT_EQUAL(0, d.count[0]);
+    TEST_ASSERT_EQUAL_STRING("Ще 8 склянок!", drinks_comment(d));
+    TEST_ASSERT_TRUE(drink_is_limit(Drink::Cola));
+    TEST_ASSERT_FALSE(drink_is_limit(Drink::Tea));
+}
+
+static void test_rates_parsers() {
+    const char *nbu = R"([{"exchangedate":"28.11.2026","cc":"USD","rate":41.10},{"exchangedate":"29.11.2026","cc":"USD","rate":41.10},
+        {"exchangedate":"30.11.2026","cc":"USD","rate":41.2},{"exchangedate":"01.12.2026","cc":"USD","rate":41.3245}])";
+    Rate nu;
+    TEST_ASSERT_TRUE(parse_nbu_week(nbu, strlen(nbu), nu));
+    TEST_ASSERT_FLOAT_WITHIN(0.001, 41.3245, nu.value);
+    TEST_ASSERT_FLOAT_WITHIN(0.001, 41.10, nu.week[0]);  // fewer than 7 days: padded with the oldest
+    TEST_ASSERT_FLOAT_WITHIN(0.001, 41.2, nu.week[5]);
+    TEST_ASSERT_TRUE(nu.valid);
+    Rate bad;
+    TEST_ASSERT_FALSE(parse_nbu_week("[]", 2, bad));
+    TEST_ASSERT_FALSE(bad.valid);
+    const char *cg = R"({"prices":[[1,90000],[2,91000],[3,92000],[4,93000],[5,94000],[6,95000],[7,96000],[8,97100]]})";
+    Rate btc;
+    btc.code = "BTC";
+    TEST_ASSERT_TRUE(parse_coingecko_week(cg, strlen(cg), btc));
+    TEST_ASSERT_FLOAT_WITHIN(1, 97100, btc.value);
+    TEST_ASSERT_FLOAT_WITHIN(1, 91000, btc.week[0]);
+    TEST_ASSERT_TRUE(btc.change_pct() > 6 && btc.change_pct() < 7);
+    TEST_ASSERT_EQUAL_STRING("$97,1k", rate_text(btc).c_str());
+    Rate usd;
+    usd.valid = true;
+    usd.value = 41.32f;
+    TEST_ASSERT_EQUAL_STRING("41,32", rate_text(usd).c_str());
+    usd.value = 1005.4f;
+    TEST_ASSERT_EQUAL_STRING("1005", rate_text(usd).c_str());  // hryvnias never get "$" or "k"
+}
+
+static void test_modes_and_texts() {
+    TEST_ASSERT_EQUAL(ClaudeMode::Normal, next_mode(ClaudeMode::Plan));
+    TEST_ASSERT_EQUAL(ClaudeMode::Auto, next_mode(ClaudeMode::Normal));
+    TEST_ASSERT_EQUAL(ClaudeMode::Plan, next_mode(ClaudeMode::Auto));
+    TEST_ASSERT_EQUAL(ClaudeMode::Auto, mode_from_wire("acceptEdits"));
+    TEST_ASSERT_EQUAL_STRING("План", mode_name(ClaudeMode::Plan));
+    TEST_ASSERT_EQUAL(3, tokens_in_coffee(1240000));
+    TEST_ASSERT_TRUE(magic_answer_count() >= 80);
+    TEST_ASSERT_TRUE(fortune_count() >= 120);
+    for (int i = 0; i < 50; i++) {
+        std::string v = gen_name(false, (uint32_t)i * 2654435761u);
+        std::string c = gen_name(true, (uint32_t)i * 2654435761u);
+        TEST_ASSERT_TRUE(v.size() >= 4 && v.size() < 40);
+        TEST_ASSERT_TRUE(c.find(": ") != std::string::npos);
+        for (char ch : v) TEST_ASSERT_TRUE(isalnum((unsigned char)ch) || ch == '_');
+    }
+}
+
+static void test_diary() {
+    DayStats d;
+    d.sessions = 2;
+    d.lines_added = 120;
+    d.water = 5;
+    d.bugs = 9;
+    std::string e = diary_entry(d, 20000);
+    TEST_ASSERT_TRUE(e.find("120 рядків") != std::string::npos);
+    TEST_ASSERT_TRUE(e.find("9 багів") != std::string::npos);
+    TEST_ASSERT_TRUE(e.find("5 склянок") != std::string::npos);
+    TEST_ASSERT_EQUAL_STRING(e.c_str(), diary_entry(d, 20000).c_str());  // same day, same text
+    DayStats quiet;
+    TEST_ASSERT_TRUE(diary_entry(quiet, 1).size() > 10);
+    Pet p;
+    Stats s;
+    s.tokens_total = 880000;
+    std::string h = next_badge_hint(p, s);
+    TEST_ASSERT_TRUE(h.find("Мільйон") != std::string::npos);
+    TEST_ASSERT_TRUE(h.find("120 тис.") != std::string::npos);
+}
+
+static void test_wave2_protocol() {
+    Harness h;
+    h.msg(R"({"t":"mode","sid":"s1","mode":"plan"})");
+    TEST_ASSERT_EQUAL(ClaudeMode::Plan, h.app.session_stats.mode);
+    h.msg(R"({"t":"session_stats","sid":"s1","project":"clawd-os","tokens_in":1020000,"tokens_out":220000,"per_hour":180000,"day":[{"from":1,"to":100,"kind":"work"},{"from":100,"to":160,"kind":"wait"}]})");
+    TEST_ASSERT_EQUAL(1020000, (int)h.app.session_stats.tokens_in);
+    TEST_ASSERT_EQUAL(2, (int)h.app.session_stats.day.size());
+    TEST_ASSERT_EQUAL(1, h.app.session_stats.day[1].kind);
+    h.msg(R"({"t":"git","repo":"clawd-os","branch":"feat/apps","dirty":4,"ahead":2,"commits":[{"sha":"b17e5871234","msg":"m","author":"Claude","at":5,"add":18,"del":3,"files":2}]})");
+    TEST_ASSERT_TRUE(h.app.project.valid);
+    TEST_ASSERT_EQUAL_STRING("b17e587", h.app.project.commits[0].sha.c_str());
+    TEST_ASSERT_EQUAL(2, (int)h.app.project.ahead);
+    size_t ev = h.app.events.size();
+    h.msg(R"({"t":"ci","state":"failing","passed":2,"total":3,"pr":{"number":42,"title":"Apps","state":"open"}})");
+    TEST_ASSERT_EQUAL(CiState::Failing, h.app.project.ci);
+    TEST_ASSERT_EQUAL(42, h.app.project.pr_number);
+    TEST_ASSERT_EQUAL(ev + 1, h.app.events.size());  // a failing CI becomes an event
+    // PC-dependent messages are gone (D-76): ignored
+    TEST_ASSERT_EQUAL((int)LinkResult::Ignored, (int)h.msg(R"({"t":"pc","cpu":10})"));
+    TEST_ASSERT_EQUAL((int)LinkResult::Ignored, (int)h.msg(R"({"t":"media","state":"playing"})"));
+    // actions → messages to the bridge
+    h.app.set_mode(ClaudeMode::Auto);
+    TEST_ASSERT_TRUE(h.sent.back().find("\"set_mode\"") != std::string::npos && h.sent.back().find("\"auto\"") != std::string::npos);
+    h.app.subscribe(kTopicProject);
+    TEST_ASSERT_TRUE(h.sent.back().find("project") != std::string::npos);
+}
+
+static void test_wave2_rewards_and_persist() {
+    Harness h;
+    uint32_t xp = h.app.pet.xp, ck = h.app.pet.cookies;
+    for (int i = 0; i < 8; i++) h.app.drink(Drink::Water, +1);
+    TEST_ASSERT_EQUAL(xp + 5, h.app.pet.xp);
+    TEST_ASSERT_EQUAL(ck + 1, h.app.pet.cookies);
+    TEST_ASSERT_EQUAL(8, h.app.stats.today.water);
+    for (int i = 0; i < 10; i++) h.app.ttt_finished(1, false);
+    TEST_ASSERT_TRUE((h.app.pet.badges >> 17) & 1u);  // "Хрестики"
+    TEST_ASSERT_EQUAL(h.app.local_day(), h.app.pet.badge_day[17]);
+    h.app.pet.fortune_day = 123;
+    std::string js = h.app.save_json();
+    App b;
+    TEST_ASSERT_TRUE(b.load_json(js.c_str(), js.size()));
+    TEST_ASSERT_EQUAL(8, b.drinks.count[0]);
+    TEST_ASSERT_EQUAL(123, b.pet.fortune_day);
+    TEST_ASSERT_EQUAL(h.app.pet.badge_day[17], b.pet.badge_day[17]);
+    TEST_ASSERT_EQUAL(10, b.stats.ttt_wins);
 }
 
 int main(int, char **) {
@@ -446,5 +636,12 @@ int main(int, char **) {
     RUN_TEST(test_reminder);
     RUN_TEST(test_persist_roundtrip);
     RUN_TEST(test_new_year_salute);
+    RUN_TEST(test_tictactoe);
+    RUN_TEST(test_drinks);
+    RUN_TEST(test_rates_parsers);
+    RUN_TEST(test_modes_and_texts);
+    RUN_TEST(test_diary);
+    RUN_TEST(test_wave2_protocol);
+    RUN_TEST(test_wave2_rewards_and_persist);
     return UNITY_END();
 }

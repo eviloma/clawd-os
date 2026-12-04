@@ -14,6 +14,9 @@ enum OverlayKind { OV_NONE = 0, OV_PERM, OV_REMINDER, OV_SALUTE, OV_PAIR, OV_UPD
 struct Overlays {
     static Shell *shell;
     static std::unique_ptr<ClawdView> clawd;
+    // A countdown inside an overlay is updated in place: rebuilding the overlay
+    // while a finger is down loses the tap (pressed on the old button, released on the new).
+    static lv_obj_t *live;
 
     static void perm_cb(lv_event_t *e) {
         const char *decision = static_cast<const char *>(lv_event_get_user_data(e));
@@ -39,6 +42,7 @@ struct Overlays {
 };
 Shell *Overlays::shell = nullptr;
 std::unique_ptr<ClawdView> Overlays::clawd;
+lv_obj_t *Overlays::live = nullptr;
 
 Shell::Shell(App &a) : app(a) { Overlays::shell = this; }
 
@@ -150,11 +154,10 @@ void Shell::finish_anim() {
 }
 
 void Shell::subscribe_for(Screen *s) {
-    bool pc = s && s->wants_pc(), media = s && s->wants_media();
-    if (pc != subscribed_pc_ || media != subscribed_media_) {
-        subscribed_pc_ = pc;
-        subscribed_media_ = media;
-        app.subscribe(pc, media);
+    uint8_t t = s ? s->topics() : 0;
+    if (t != subscribed_) {
+        subscribed_ = t;
+        app.subscribe(t);
     }
 }
 
@@ -219,6 +222,7 @@ void Shell::gesture_cb(lv_event_t *e) {
     if (self->night_ || self->ov_) return;
     if (d == LV_DIR_LEFT) self->swipe(+1);
     else if (d == LV_DIR_RIGHT) self->swipe(-1);
+    else if (self->cur_ && !self->animating()) self->cur_->vswipe(d == LV_DIR_TOP ? -1 : +1);
     lv_indev_wait_release(lv_indev_active());
 }
 
@@ -278,9 +282,9 @@ void Shell::update_chrome() {
     // right side: quiet indicators (D-34)
     char key[96];
     bool paired = !app.settings.pair_token.empty();
-    snprintf(key, sizeof key, "%d|%d|%d|%d|%d|%d|%d|%.0f|%d|%06x", (int)app.perms.size(), app.unread_events,
+    snprintf(key, sizeof key, "%d|%d|%d|%d|%d|%d|%d|%.0f|%06x", (int)app.perms.size(), app.unread_events,
              paired && !app.sys.bridge, app.sys.wifi, app.sys.ap_mode, (int)cur_id_, app.limits.five_hour.valid,
-             app.limits.five_hour.pct, app.sys.sd, (unsigned)sc);
+             app.limits.five_hour.pct, (unsigned)sc);
     const char *prev = (const char *)lv_obj_get_user_data(sb_right_);
     static std::string last_key;
     if (!prev || last_key != key) {
@@ -383,6 +387,18 @@ static void build_perm(lv_obj_t *ov, App &a) {
     button(ov, "Ні", x0 + 2 * (w + gap), y, w, 40, col::card2, col::red, Overlays::perm_cb, (void *)"deny", F16);
 }
 
+static std::string reminder_when(const CalEvent *e, const App &a) {
+    std::string when = hhmm(to_local(e->start, a.settings.tz)) + " · " + in_duration(e->start - a.now);
+    if (!e->location.empty()) when += " · " + utf8_ellipsize(e->location, 16);
+    return when;
+}
+
+static std::string pair_left(const App &a) {
+    char b[48];
+    snprintf(b, sizeof b, "діє ще %d с", (int)(a.sys.pair_until - a.now));
+    return b;
+}
+
 static void build_reminder(lv_obj_t *ov, App &a) {
     const CalEvent *e = a.reminder();
     lv_obj_t *card = box(ov, 16, 34, 288, 172, col::bg, 16);
@@ -392,10 +408,7 @@ static void build_reminder(lv_obj_t *ov, App &a) {
     lv_obj_t *tl = label_box(card, e->title.c_str(), F16, col::ink, 16, 44, 180, LV_TEXT_ALIGN_LEFT, true);
     lv_obj_set_height(tl, 2 * lv_font_get_line_height(F16));  // two lines at most, then "…"
     lv_label_set_long_mode(tl, LV_LABEL_LONG_DOT);
-    DateTime st = to_local(e->start, a.settings.tz);
-    std::string when = hhmm(st) + " · " + in_duration(e->start - a.now);
-    if (!e->location.empty()) when += " · " + utf8_ellipsize(e->location, 16);
-    label_box(card, when.c_str(), F12, col::muted, 16, 92, 260);
+    Overlays::live = label_box(card, reminder_when(e, a).c_str(), F12, col::muted, 16, 92, 260);
     Overlays::clawd.reset(new ClawdView(card, 196, 10, 60));
     Overlays::clawd->set_emotion(Emotion::Surprised);
     Overlays::clawd->set_pose(Pose::Wave);
@@ -448,9 +461,7 @@ static void build_pair(lv_obj_t *ov, App &a) {
     label_box(card, "Введи цей код у clawd-bridge:", F12, col::muted, 0, 40, 280, LV_TEXT_ALIGN_CENTER);
     std::string code = a.sys.pair_code.substr(0, 3) + " " + a.sys.pair_code.substr(3);
     label_box(card, code.c_str(), F54, col::clawd, 0, 62, 280, LV_TEXT_ALIGN_CENTER);
-    char b[48];
-    snprintf(b, sizeof b, "діє ще %d с", (int)(a.sys.pair_until - a.now));
-    label_box(card, b, F12, col::muted, 0, 128, 280, LV_TEXT_ALIGN_CENTER);
+    Overlays::live = label_box(card, pair_left(a).c_str(), F12, col::muted, 0, 128, 280, LV_TEXT_ALIGN_CENTER);
     button(card, "Скасувати", 90, 146, 100, 28, col::card, col::ink, Overlays::pair_close_cb, nullptr, F12);
 }
 
@@ -476,19 +487,26 @@ void Shell::update_overlay() {
         key = app.perms.front().id + "#" + std::to_string(app.perms.size());
     } else if (const CalEvent *e = app.reminder()) {
         kind = OV_REMINDER;
-        key = e->uid + "#" + std::to_string((e->start - app.now) / 60);
+        key = e->uid;
     } else if (app.salute_until > app.now) {
         kind = OV_SALUTE;
         key = "ny";
     } else if (!app.sys.pair_code.empty()) {
         kind = OV_PAIR;
-        key = app.sys.pair_code + std::to_string(app.sys.pair_until - app.now);
+        key = app.sys.pair_code;
     } else if (app.sys.update_offer) {
         kind = OV_UPDATE;
         key = app.sys.update_fw;
     }
-    if (kind == ov_kind_ && key == ov_key_) return;
+    if (kind == ov_kind_ && key == ov_key_) {
+        if (Overlays::live) {
+            std::string t = kind == OV_REMINDER ? reminder_when(app.reminder(), app) : kind == OV_PAIR ? pair_left(app) : "";
+            if (!t.empty() && t != lv_label_get_text(Overlays::live)) lv_label_set_text(Overlays::live, t.c_str());
+        }
+        return;
+    }
     bool same_kind = kind == ov_kind_ && ov_;
+    Overlays::live = nullptr;
     if (ov_) {
         Overlays::clawd.reset();
         lv_obj_delete(ov_);
@@ -570,7 +588,6 @@ void Shell::update_boot(uint32_t now_ms) {
     bool paired = !app.settings.pair_token.empty();
     Item items[] = {
         {"Екран і тач", 1, ""},
-        {"SD-картка", app.sys.sd ? 1 : 2, app.sys.sd ? "" : "немає"},
         {"Wi-Fi", app.sys.wifi ? 1 : app.sys.ap_mode ? 2 : 0, app.sys.wifi ? "" : app.sys.ap_mode ? "Clawd-setup" : ""},
         {"ПК-міст", app.sys.bridge ? 1 : paired ? 0 : 2, app.sys.bridge ? "" : paired ? "" : "не спарено"},
         {"Час і погода", app.sys.time_valid && app.weather.valid ? 1 : 0, ""},
@@ -578,7 +595,7 @@ void Shell::update_boot(uint32_t now_ms) {
     lv_obj_t *list = (lv_obj_t *)lv_obj_get_user_data(boot_);
     lv_obj_clean(list);
     bool all = true;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < (int)(sizeof items / sizeof items[0]); i++) {
         const Item &it = items[i];
         all &= it.state != 0;
         uint32_t cc = it.state == 1 ? col::green : it.state == 2 ? col::yellow : col::card2;

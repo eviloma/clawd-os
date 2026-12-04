@@ -1,0 +1,160 @@
+<title>Clawd OS хрестики-нулики</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows its screens at real 320×240 with statusbar and the shell ✕ corner */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px;min-width:0}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;left:10px;right:10px;top:4px;display:flex;justify-content:space-between;font-size:10px;font-weight:900}
+.sb span:last-child{color:var(--ink)}
+.x{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ttl{position:absolute;left:12px;top:22px;font-size:17px;font-weight:900}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.card{position:absolute;background:var(--card);border-radius:12px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:10px;font-weight:900;display:inline-block}
+.seg{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--floor,#181825);border-radius:13px;padding:3px}
+.seg span{border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--muted)}
+.seg span.on{background:var(--accent);color:var(--bg)}
+.lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.btn{position:absolute;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.btn.g{background:var(--card2);color:var(--ink)}
+.tl{position:absolute;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--card2)}
+.tl i{display:block;height:100%}
+.leg{position:absolute;display:flex;gap:10px;font-size:10px;font-weight:800;color:var(--muted)}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<style>
+.bd{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px}
+.bd>div{border-radius:10px;background:var(--card);display:grid;place-items:center;position:relative}
+.xx{width:60%;height:60%;position:relative}
+.xx::before,.xx::after{content:"";position:absolute;left:42%;top:-5%;width:16%;height:110%;border-radius:4px;background:var(--accent);transform:rotate(45deg)}
+.xx::after{transform:rotate(-45deg)}
+.oo{width:56%;height:56%;border-radius:50%;box-shadow:inset 0 0 0 7px var(--clawd)}
+.mini{width:70%;height:56%;border-radius:9px;background:var(--clawd);display:flex;justify-content:center;align-items:center;gap:18%}
+.mini i{width:12%;height:30%;border-radius:2px;background:var(--bg)}
+.chalk{font-family:'Caveat','Nunito',cursive}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">
+<header>
+  <h1>Ігри · Хрестики-нулики проти Clawd</h1>
+  <p>Четверта гра в «Іграх». Поле 3×3 з клітинками ~56 px — зручно для резистивного тачу. Два рівні: «Легкий» (Clawd помиляється) і «Хитрий» (грає ідеально, можна лише нічия). Перемога і нічия рахуються в денний ліміт печива (D-20), як в інших іграх. Права нижня клітинка зайнята кнопкою ✕ оболонки, тож поле стоїть ліворуч.</p>
+</header>
+
+<section class="opt">
+  <h2><b>1</b> Класика: X і O</h2>
+  <p>Поле ліворуч, ти граєш хрестиками (бузковий), Clawd — нуликами (помаранчевий). Праворуч Clawd реагує на кожен хід і рахунок серії.</p>
+  <div class="screens">
+    <div class="dev"><small>Хід Clawd</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="bd" style="left:12px;top:22px;width:176px;height:176px">
+          <div><div class="xx"></div></div><div></div><div><div class="oo"></div></div>
+          <div></div><div><div class="xx"></div></div><div></div>
+          <div><div class="oo"></div></div><div></div><div style="box-shadow:0 0 0 2px var(--accent)"></div>
+        </div>
+        <div class="head" style="left:214px;top:70px;width:76px;height:56px;border-radius:17px;gap:18px"><i class="eye" style="width:10px;height:14px;transform:translateX(-4px)"></i><i class="eye" style="width:10px;height:14px;transform:translateX(-4px)"></i></div>
+        <div style="position:absolute;left:200px;top:30px;width:110px;background:var(--card);border-radius:10px;padding:4px 7px;font-size:10px;font-weight:900;text-align:center">Хм, а якщо сюди…</div>
+        <div style="position:absolute;left:200px;top:140px;font-size:11px;font-weight:900">Ти <b style="color:var(--accent)">3</b> : <b style="color:var(--clawd)">1</b> Clawd</div>
+        <div style="position:absolute;left:200px;top:158px;font-size:10px;font-weight:800;color:var(--muted)">рівень: Хитрий</div>
+        <div style="position:absolute;left:12px;top:206px;font-size:10px;font-weight:800;color:var(--muted)">печиво сьогодні 4/10</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Перемога</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="bd" style="left:12px;top:22px;width:176px;height:176px">
+          <div style="background:#cba6f733"><div class="xx"></div></div><div></div><div><div class="oo"></div></div>
+          <div></div><div style="background:#cba6f733"><div class="xx"></div></div><div><div class="oo"></div></div>
+          <div><div class="oo"></div></div><div></div><div style="background:#cba6f733"><div class="xx"></div></div>
+        </div>
+        <i style="position:absolute;left:20px;top:28px;width:6px;height:230px;border-radius:3px;background:var(--accent);transform-origin:top;transform:rotate(-45deg)"></i>
+        <div class="head" style="left:214px;top:70px;width:76px;height:56px;border-radius:17px;gap:18px"><i class="eye" style="width:12px;height:4px;border-radius:2px"></i><i class="eye" style="width:12px;height:4px;border-radius:2px"></i></div>
+        <div style="position:absolute;left:200px;top:30px;width:110px;background:var(--card);border-radius:10px;padding:4px 7px;font-size:10px;font-weight:900;text-align:center">Ех, переміг!</div>
+        <div style="position:absolute;left:200px;top:136px;background:var(--yellow);color:var(--bg);border-radius:9px;padding:3px 8px;font-size:11px;font-weight:900">+1 печиво</div>
+        <div class="btn" style="left:200px;width:76px;top:162px;height:36px">Ще раз</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>знайомо, читається миттєво</em></span><span>Мінуси: <em>найменше характеру</em></span></div>
+</section>
+
+<section class="opt">
+  <h2><b>2</b> Clawd ставить себе</h2>
+  <p>Замість нуликів Clawd ставить у клітинки маленьких себе, з різними емоціями. Ти ставиш хрестики-печивка. На старті вибір рівня двома великими кнопками.</p>
+  <div class="screens">
+    <div class="dev"><small>Вибір рівня</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:50px"></div>
+        <div class="head" style="left:122px;top:46px;width:76px;height:56px;border-radius:17px;gap:18px"><i class="eye h" style="width:12px"></i><i class="eye h" style="width:12px"></i></div>
+        <div style="position:absolute;left:0;right:0;top:22px;text-align:center;font-size:13px;font-weight:900">Зіграємо в хрестики-нулики?</div>
+        <div class="btn" style="left:30px;width:124px;top:120px;height:48px;background:var(--green)">Легкий<br><span style="font-size:9px;font-weight:800">Clawd піддається</span></div>
+        <div class="btn" style="left:166px;width:124px;top:120px;height:48px;background:var(--red)">Хитрий<br><span style="font-size:9px;font-weight:800">лише нічия</span></div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Гра</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="bd" style="left:12px;top:22px;width:176px;height:176px">
+          <div><i style="width:56%;height:56%;border-radius:50%;background:#e6a96b;box-shadow:inset 0 -5px 0 #b97a42"></i></div><div></div><div><div class="mini"><i></i><i></i></div></div>
+          <div></div><div><i style="width:56%;height:56%;border-radius:50%;background:#e6a96b;box-shadow:inset 0 -5px 0 #b97a42"></i></div><div></div>
+          <div><div class="mini"><i style="height:8%"></i><i style="height:8%"></i></div></div><div></div><div></div>
+        </div>
+        <div class="head" style="left:214px;top:70px;width:76px;height:56px;border-radius:17px;gap:18px"><i class="eye" style="width:10px;height:14px"></i><i class="eye" style="width:10px;height:14px"></i></div>
+        <div style="position:absolute;left:200px;top:30px;width:110px;background:var(--card);border-radius:10px;padding:4px 7px;font-size:10px;font-weight:900;text-align:center">Твій хід!</div>
+        <div style="position:absolute;left:200px;top:140px;font-size:11px;font-weight:900">Ти <b style="color:var(--peach)">3</b> : <b style="color:var(--clawd)">1</b> Clawd</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>мило, у стилі світу Clawd</em></span><span>Мінуси: <em>фішки дрібніші за знаки, гірше видно лінію</em></span></div>
+</section>
+
+<section class="opt">
+  <h2><b>3</b> Крейдою на дошці</h2>
+  <p>Шкільна дошка в кімнаті: поле і знаки намальовані крейдою, кожен знак «малюється» за пів секунди. Clawd стоїть біля дошки з крейдою. Рахунок записаний у кутку дошки.</p>
+  <div class="screens">
+    <div class="dev"><small>Гра</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:40px"></div>
+        <div style="position:absolute;left:10px;top:22px;width:200px;height:180px;border-radius:6px;background:#2e4a3a;box-shadow:inset 0 0 0 5px #8a5a3c"></div>
+        <svg style="position:absolute;left:24px;top:32px" width="172" height="160" viewBox="0 0 172 160" fill="none" stroke="#eff1f5" stroke-width="4" stroke-linecap="round" opacity=".9">
+          <path d="M58 6 C56 60 60 110 57 154"/><path d="M114 4 C116 60 112 110 115 156"/><path d="M4 54 C60 52 110 56 168 53"/><path d="M6 106 C60 108 110 104 166 107"/>
+          <path d="M14 14 L44 42 M44 14 L14 42"/><path d="M72 66 L100 94 M100 66 L72 94" stroke="#cba6f7"/>
+          <ellipse cx="143" cy="28" rx="15" ry="16" stroke="#fab387"/><ellipse cx="30" cy="132" rx="15" ry="15" stroke="#fab387"/>
+        </svg>
+        <div class="chalk" style="position:absolute;left:150px;top:176px;font-size:15px;color:#eff1f5cc">3 : 1</div>
+        <div class="head" style="left:224px;top:110px;width:70px;height:54px;border-radius:16px;gap:16px"><i class="eye" style="width:10px;height:14px;transform:translateX(-5px)"></i><i class="eye" style="width:10px;height:14px;transform:translateX(-5px)"></i></div>
+        <i style="position:absolute;left:214px;top:118px;width:14px;height:26px;border-radius:7px;background:var(--clawd);transform:rotate(-40deg)"></i>
+        <i style="position:absolute;left:206px;top:110px;width:10px;height:4px;background:#eff1f5"></i>
+        <div style="position:absolute;left:218px;top:40px;width:92px;background:var(--card);border-radius:10px;padding:4px 7px;font-size:10px;font-weight:900;text-align:center">Твій хід, учню!</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найбільше атмосфери, анімація малювання</em></span><span>Мінуси: <em>крейдяні лінії треба малювати кодом (lv_line), трохи важче</em></span></div>
+</section>
+</div>

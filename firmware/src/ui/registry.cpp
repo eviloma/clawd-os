@@ -22,11 +22,14 @@ static const AppInfo kApps[] = {
     {ScreenId::Care, "Догляд", col::pink, LV_SYMBOL_CHARGE},
     {ScreenId::Games, "Ігри", col::teal, LV_SYMBOL_SHUFFLE},
     {ScreenId::Oracle, "Рандомайзери", col::yellow, LV_SYMBOL_REFRESH},
-    {ScreenId::Photo, "Фоторамка", col::peach, LV_SYMBOL_IMAGE},
-    {ScreenId::Music, "Музика", col::accent, LV_SYMBOL_AUDIO},
-    {ScreenId::PcMonitor, "Монітор ПК", col::blue, LV_SYMBOL_DRIVE},
     {ScreenId::Settings, "Налаштування", col::muted, LV_SYMBOL_SETTINGS},
+    {ScreenId::Session, "Сесія", col::clawd, LV_SYMBOL_LOOP},
+    {ScreenId::Project, "Проєкт", col::green, LV_SYMBOL_UPLOAD},
+    {ScreenId::Drinks, "Напої", col::blue, LV_SYMBOL_TINT},
+    {ScreenId::Diary, "Щоденник", col::peach, LV_SYMBOL_EDIT},
+    {ScreenId::Rates, "Курс", col::yellow, LV_SYMBOL_BARS},
 };
+static_assert(sizeof(kApps) / sizeof(kApps[0]) == clawd::kScreenCount, "every ScreenId needs a registry entry");
 
 const AppInfo &app_info(ScreenId id) {
     for (auto &a : kApps)
@@ -80,12 +83,23 @@ std::string app_hint(const App &a, ScreenId id) {
         case ScreenId::Games:
             snprintf(b, sizeof b, "%d/10", a.pet.game_cookies_today);
             return b;
-        case ScreenId::Music:
-            return a.media.state == MediaState::Playing ? utf8_ellipsize(a.media.title, 12) : "";
-        case ScreenId::PcMonitor:
-            if (!a.pc.valid) return "";
-            snprintf(b, sizeof b, "CPU %.0f%%", a.pc.cpu);
+        case ScreenId::Session:
+            if (!a.sys.bridge || a.session_stats.mode == ClaudeMode::Unknown) return "";
+            return lower_first(mode_name(a.session_stats.mode));
+        case ScreenId::Project:
+            if (!a.project.valid) return "";
+            if (a.project.ci == CiState::Failing) return "CI впав";
+            if (a.project.ahead) {
+                snprintf(b, sizeof b, "%u не запушено", (unsigned)a.project.ahead);
+                return b;
+            }
+            return utf8_ellipsize(a.project.branch, 12);
+        case ScreenId::Drinks:
+            snprintf(b, sizeof b, "%d/%d", a.drinks.count[(int)Drink::Water], a.drinks.goal[(int)Drink::Water]);
             return b;
+        case ScreenId::Rates:
+            if (!a.rates.items[0].valid) return "";
+            return "$ " + rate_text(a.rates.items[0]);
         default:
             return "";
     }
@@ -104,10 +118,12 @@ std::unique_ptr<Screen> make_screen(ScreenId id, App &a) {
         case ScreenId::Care: return make_care(a);
         case ScreenId::Games: return make_games(a);
         case ScreenId::Oracle: return make_oracle(a);
-        case ScreenId::Photo: return make_photo(a);
-        case ScreenId::Music: return make_music(a);
-        case ScreenId::PcMonitor: return make_pcmon(a);
         case ScreenId::Settings: return make_settings(a);
+        case ScreenId::Session: return make_session(a);
+        case ScreenId::Project: return make_project(a);
+        case ScreenId::Drinks: return make_drinks(a);
+        case ScreenId::Diary: return make_diary(a);
+        case ScreenId::Rates: return make_rates(a);
         default: return make_home(a);
     }
 }

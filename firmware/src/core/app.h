@@ -6,6 +6,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include "extras.h"
 #include "logic.h"
 #include "model.h"
 #include "pet.h"
@@ -20,6 +21,9 @@ enum class LinkResult : uint8_t {
 };
 
 // Moments worth waking the screen for (no speaker in the case, D-63: cues are visual).
+// Streaming topics the bridge sends only while a screen needs them.
+enum Topic : uint8_t { kTopicProject = 8 };
+
 enum class Effect : uint8_t { None, Perm, Reminder, FocusEnd, BreakEnd, NewYear, Toast, Event };
 
 class App {
@@ -53,13 +57,16 @@ public:
     std::vector<PermRequest> perms;
     std::vector<Event> events;  // newest first, max 20
     ClaudeTasks tasks;
-    PcStats pc;
-    Media media;
     Weather weather;
     Calendar cal;
     std::vector<Todo> todos;
     SysStatus sys;
     Pomodoro pomo;
+    // wave 2 (D-64…D-74)
+    SessionStats session_stats;
+    Project project;
+    Rates rates;
+    Drinks drinks;
 
     int64_t now = 0;
     DateTime local;
@@ -84,8 +91,7 @@ public:
 
     // ---- actions (UI → app)
     void perm_answer(const std::string &id, const char *decision);  // allow / deny / always
-    void media_cmd(const char *cmd);
-    void subscribe(bool pc_topic, bool media_topic);
+    void subscribe(uint8_t topics);  // Topic bits
     void accept_update();
     void decline_update();
     void open_pairing();  // shows a 6-digit code for 2 minutes
@@ -104,6 +110,10 @@ public:
     void reminder_snooze();
 
     void game_over(int cookies, int bugs);
+    // wave 2
+    void set_mode(ClaudeMode m);           // the UI confirms Auto before calling this
+    void drink(Drink k, int delta);
+    void ttt_finished(int result, bool hard);  // 1 person won, 2 Clawd won, 3 draw
     void saved_changed();  // settings/pet/todos changed → request_save
     void clear_events() { events.clear(); unread_events = 0; touch(); }
 

@@ -120,7 +120,7 @@ public:
     static void about_cb(lv_event_t *e) {
         App &a = self(e)->app;
         char b[96];
-        snprintf(b, sizeof b, "Clawd OS %s · SD %s · ПК %s", a.sys.fw.c_str(), a.sys.sd ? "є" : "немає",
+        snprintf(b, sizeof b, "Clawd OS %s · ПК %s", a.sys.fw.c_str(),
                  a.settings.bridge_name.empty() ? "—" : a.settings.bridge_name.c_str());
         a.toasts.push_back(b);
     }
@@ -203,8 +203,8 @@ public:
                 break;
             case 6:
                 bubble(root, "Останнє: на ПК з Claude Code виконай", 110, 24, 200);
-                bubble(root, "npx clawd-bridge setup", 110, 72, 200, col::card2, col::yellow);
-                bubble(root, "і я покажу код для під'єднання.", 110, 112, 200);
+                bubble(root, "npx @eviloma/\nclawd-bridge setup", 110, 70, 200, col::card2, col::yellow);
+                bubble(root, "і я покажу код для під'єднання.", 110, 124, 200);
                 replies({{"Пізніше", 7}, {"Готово", 7}});
                 break;
             case 7:

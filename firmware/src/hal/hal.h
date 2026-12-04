@@ -14,8 +14,6 @@ void factory_reset();                      // wipes state + Wi-Fi credentials
 void start_touch_calibration();
 void request_save();                       // persist state soon (debounced)
 
-// Photos for the frame (D-26): paths usable by lv_image ("S:/clawd/photos/a.jpg").
-std::vector<std::string> list_photos();
 // Letter from the Secret Santa (first run, D-15). Empty if missing.
 std::string read_letter();
 

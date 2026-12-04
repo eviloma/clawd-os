@@ -67,7 +67,7 @@ private:
     uint32_t seen_rev_ = 0;
     int64_t seen_sec_ = 0;
     bool animating_ = false;
-    bool subscribed_pc_ = false, subscribed_media_ = false;
+    uint8_t subscribed_ = 0;
     friend struct Overlays;
 };
 

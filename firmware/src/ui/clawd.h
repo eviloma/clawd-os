@@ -8,6 +8,9 @@ namespace ui {
 
 enum class Pose : uint8_t { Stand, Sit, Work, Wave, HoldUp, Jump };
 
+// Costumes used by app screens only (outside the shop catalogue ids).
+constexpr int kCostumeHardHat = 100, kCostumeTie = 101, kCostumeRocket = 102;
+
 class ClawdView {
 public:
     // scale: 100 = mockup size (body 96×66). Origin = top-left of the bounding

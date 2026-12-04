@@ -1,0 +1,184 @@
+<title>Clawd OS сесія</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one section per concept; each shows its screens at real 320×240 with statusbar and the shell ✕ corner */
+:root{
+  --page:#11111b; --panel:#181825; --ink:#cdd6f4; --muted:#a6adc8; --line:#313244;
+  --bg:#1e1e2e; --card:#313244; --card2:#45475a; --clawd:#d97757; --accent:#cba6f7; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --teal:#94e2d5; --blue:#89b4fa; --pink:#f5c2e7; --peach:#fab387; --dim:#45475a;
+  --ui:'Inter',system-ui,sans-serif; --head:'Unbounded','Inter',sans-serif; --dev:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header h1{font-family:var(--head);font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:68ch;line-height:1.5}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.opt h2{margin:0;font-family:var(--head);font-size:20px}
+.opt h2 b{color:var(--clawd);margin-right:10px}
+.opt p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.screens{display:flex;gap:22px;flex-wrap:wrap}
+.dev{display:grid;gap:8px;min-width:0}
+.dev small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.scr{width:320px;height:240px;position:relative;overflow:hidden;border-radius:4px;background:var(--bg);color:var(--ink);font-family:var(--dev);box-shadow:0 0 0 10px #e8622c,0 0 0 11px #0006}
+@media (min-width:980px){.scr{zoom:1.25}}
+.notes{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.notes em{font-style:normal;color:var(--ink)}
+.sb{position:absolute;left:10px;right:10px;top:4px;display:flex;justify-content:space-between;font-size:10px;font-weight:900}
+.sb span:last-child{color:var(--ink)}
+.x{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ttl{position:absolute;left:12px;top:22px;font-size:17px;font-weight:900}
+.head{position:absolute;border-radius:16px;background:var(--clawd);display:flex;justify-content:center;align-items:center}
+.eye{background:var(--bg);border-radius:6px}
+.eye.h{background:none;height:0!important;border-top:5px solid var(--bg);border-radius:20px 20px 0 0}
+.card{position:absolute;background:var(--card);border-radius:12px}
+.chip{background:var(--card);border-radius:10px;padding:3px 8px;font-size:10px;font-weight:900;display:inline-block}
+.seg{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--floor,#181825);border-radius:13px;padding:3px}
+.seg span{border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--muted)}
+.seg span.on{background:var(--accent);color:var(--bg)}
+.lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.btn{position:absolute;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--accent);color:var(--bg)}
+.btn.g{background:var(--card2);color:var(--ink)}
+.tl{position:absolute;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--card2)}
+.tl i{display:block;height:100%}
+.leg{position:absolute;display:flex;gap:10px;font-size:10px;font-weight:800;color:var(--muted)}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#181825}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Новий застосунок · Сесія</h1>
+  <p>Що відбувається з Claude Code зараз і за день: скільки токенів витрачено (і скільки це «в кавах»), смужка дня (працював, чекав на тебе, тебе не було) і перемикач режиму plan / звичайний / auto-accept. Режим ПК-міст перемикає так само, як Shift+Tab у терміналі, тому перед авто-прийняттям завжди є підтвердження. Права нижня клітинка зайнята кнопкою ✕ оболонки.</p>
+</header>
+
+<!-- V1 -->
+<section class="opt">
+  <h2><b>1</b> Пульт сесії</h2>
+  <p>Усе на одному екрані, як приладова панель: зверху режим (три великі кнопки по 36 px), посередині токени великим числом і їхній «переклад» у кави, внизу смужка дня з 8:00 до зараз.</p>
+  <div class="screens">
+    <div class="dev"><small>Зараз</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="ttl">Сесія</div><span class="chip" style="position:absolute;left:78px;top:25px;color:var(--muted)">clawd-os</span>
+        <div class="head" style="left:270px;top:22px;width:38px;height:24px;border-radius:9px;gap:9px"><i class="eye" style="width:6px;height:9px;border-radius:3px"></i><i class="eye" style="width:6px;height:9px;border-radius:3px"></i></div>
+        <div class="seg" style="left:12px;right:12px;top:52px;height:36px"><span>План</span><span class="on">Звичайний</span><span>Авто</span></div>
+        <div class="card" style="left:12px;right:12px;top:100px;height:64px;padding:8px 12px;box-sizing:border-box">
+          <div class="lbl">ТОКЕНИ ЗА СЕСІЮ</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px"><b style="font-size:28px;font-weight:900;font-variant-numeric:tabular-nums">1,24 млн</b><span style="font-size:12px;font-weight:800;color:var(--muted)">≈ 3 кави ☕</span></div>
+          <div style="font-size:10px;font-weight:800;color:var(--muted)">вхід 1,02 млн · вихід 220 тис · за годину +180 тис</div>
+        </div>
+        <div class="lbl" style="position:absolute;left:12px;top:174px">СЬОГОДНІ</div>
+        <div class="tl" style="left:12px;width:262px;top:188px"><i style="width:8%;background:var(--card2)"></i><i style="width:22%;background:var(--clawd)"></i><i style="width:5%;background:var(--yellow)"></i><i style="width:14%;background:var(--card2)"></i><i style="width:28%;background:var(--clawd)"></i><i style="width:3%;background:var(--yellow)"></i><i style="width:20%;background:var(--clawd)"></i></div>
+        <div style="position:absolute;left:12px;top:203px;font-size:9px;font-weight:800;color:var(--muted)">8:00</div><div style="position:absolute;left:246px;top:203px;font-size:9px;font-weight:800;color:var(--muted)">14:00</div>
+        <div class="leg" style="left:50px;top:217px"><span><b style="background:var(--clawd)"></b>працював</span><span><b style="background:var(--yellow)"></b>чекав</span><span><b style="background:var(--card2)"></b>пауза</span></div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Тап «Авто»: підтвердження</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;inset:0;background:#11111bcc"></div>
+        <div class="card" style="left:20px;right:20px;top:34px;height:174px;background:var(--bg);box-shadow:0 0 0 2px var(--yellow)">
+          <div class="head" style="left:12px;top:14px;width:48px;height:34px;border-radius:12px;gap:12px"><i class="eye" style="width:8px;height:12px;background:#fff;box-shadow:inset 0 0 0 3px var(--bg)"></i><i class="eye" style="width:8px;height:12px;background:#fff;box-shadow:inset 0 0 0 3px var(--bg)"></i></div>
+          <div style="position:absolute;left:70px;right:12px;top:12px;font-size:14px;font-weight:900;line-height:1.2">Увімкнути авто-прийняття правок?</div>
+          <div style="position:absolute;left:12px;right:12px;top:62px;font-size:11px;font-weight:800;color:var(--muted);line-height:1.35">Claude змінюватиме файли без питань. Команди в терміналі все одно питатимуть дозволу.</div>
+          <div class="btn" style="left:12px;width:120px;top:122px;height:38px;background:var(--yellow)">Увімкнути</div>
+          <div class="btn g" style="left:144px;width:124px;top:122px;height:38px">Скасувати</div>
+        </div>
+      </div></div>
+    <div class="dev"><small>Немає сесії</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H —</span></div>
+        <div class="ttl">Сесія</div>
+        <div class="floor" style="height:54px"></div>
+        <div class="head" style="left:122px;top:84px;width:76px;height:58px;border-radius:18px;gap:20px"><i class="eye h" style="width:12px;transform:rotate(180deg);border-radius:0 0 20px 20px"></i><i class="eye h" style="width:12px;transform:rotate(180deg);border-radius:0 0 20px 20px"></i></div>
+        <div style="position:absolute;left:0;right:0;top:56px;text-align:center;font-size:12px;font-weight:900;color:var(--muted)">Claude Code відпочиває</div>
+        <div style="position:absolute;left:30px;right:30px;top:194px;text-align:center;font-size:11px;font-weight:800;color:var(--muted)">Сьогодні: 3 сесії · 2,9 млн токенів</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>усе видно одразу, режим за один тап</em></span><span>Мінуси: <em>смужка дня дрібна, без годин</em></span></div>
+</section>
+
+<!-- V2 -->
+<section class="opt">
+  <h2><b>2</b> Clawd-диспетчер</h2>
+  <p>Сцена в кімнаті: Clawd тримає табличку з режимом і вдягнений під нього (окуляри з блокнотом для «План», каска для «Звичайний», ракета-ранець для «Авто»). Тап по табличці гортає режим. Праворуч банка з токенами наповнюється монетками, а смужка дня лежить на підлозі, як доріжка.</p>
+  <div class="screens">
+    <div class="dev"><small>Режим «План»</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:58px"></div>
+        <div style="position:absolute;left:24px;top:30px;width:110px;height:46px;border-radius:8px;background:#f5e0c3;color:#5c3b1e;display:grid;place-items:center;text-align:center;line-height:1.05"><span style="font-size:9px;font-weight:900;opacity:.7">РЕЖИМ</span><b style="font-size:18px;font-weight:900">План</b></div>
+        <i style="position:absolute;left:76px;top:76px;width:6px;height:22px;background:#a5774c"></i>
+        <div class="head" style="left:40px;top:96px;width:80px;height:62px;border-radius:18px;gap:14px"><i style="width:18px;height:14px;border-radius:5px;border:3px solid var(--ink);background:var(--bg)"></i><i style="width:18px;height:14px;border-radius:5px;border:3px solid var(--ink);background:var(--bg)"></i></div>
+        <div style="position:absolute;left:122px;top:118px;width:22px;height:28px;background:var(--ink);border-radius:3px;transform:rotate(12deg)"></div>
+        <div style="position:absolute;left:168px;top:30px;width:58px;height:90px;border-radius:10px 10px 14px 14px;border:3px solid var(--card2);overflow:hidden"><i style="position:absolute;left:0;right:0;bottom:0;height:62%;background:repeating-linear-gradient(0deg,var(--yellow) 0 5px,#df8e1d 5px 7px)"></i></div>
+        <div style="position:absolute;left:236px;top:44px;line-height:1.05"><b style="font-size:20px;font-weight:900">1,24</b><div style="font-size:10px;font-weight:800;color:var(--muted)">млн токенів</div><div style="font-size:10px;font-weight:800;color:var(--muted);margin-top:6px">≈ 3 кави</div></div>
+        <div class="tl" style="left:12px;width:262px;top:196px;height:10px"><i style="width:8%;background:var(--card2)"></i><i style="width:22%;background:var(--clawd)"></i><i style="width:5%;background:var(--yellow)"></i><i style="width:14%;background:var(--card2)"></i><i style="width:28%;background:var(--clawd)"></i><i style="width:3%;background:var(--yellow)"></i><i style="width:20%;background:var(--clawd)"></i></div>
+        <div style="position:absolute;left:12px;top:212px;font-size:10px;font-weight:800;color:var(--muted)">працював 4 год 12 хв · чекав 38 хв</div>
+        <div style="position:absolute;left:12px;top:168px;font-size:10px;font-weight:800;color:var(--muted)">тап по табличці — інший режим</div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>Режим «Авто»</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div class="floor" style="height:58px"></div>
+        <div style="position:absolute;left:24px;top:30px;width:110px;height:46px;border-radius:8px;background:var(--yellow);color:#5c3b1e;display:grid;place-items:center;text-align:center;line-height:1.05"><span style="font-size:9px;font-weight:900;opacity:.7">РЕЖИМ</span><b style="font-size:18px;font-weight:900">Авто</b></div>
+        <i style="position:absolute;left:76px;top:76px;width:6px;height:16px;background:#a5774c"></i>
+        <div style="position:absolute;left:30px;top:100px;width:16px;height:42px;border-radius:6px;background:var(--card2)"></div>
+        <div style="position:absolute;left:32px;top:142px;width:12px;height:14px;border-radius:0 0 8px 8px;background:var(--peach)"></div>
+        <div class="head" style="left:40px;top:90px;width:80px;height:62px;border-radius:18px;gap:20px"><i class="eye h" style="width:13px"></i><i class="eye h" style="width:13px"></i></div>
+        <div style="position:absolute;left:150px;top:96px;background:var(--card);border-radius:10px;padding:5px 9px;font-size:11px;font-weight:900">Лечу без питань!</div>
+        <div style="position:absolute;left:168px;top:30px;width:58px;height:58px;border-radius:10px 10px 14px 14px;border:3px solid var(--card2);overflow:hidden"><i style="position:absolute;left:0;right:0;bottom:0;height:70%;background:repeating-linear-gradient(0deg,var(--yellow) 0 5px,#df8e1d 5px 7px)"></i></div>
+        <div style="position:absolute;left:236px;top:34px;line-height:1.05"><b style="font-size:20px;font-weight:900">1,31</b><div style="font-size:10px;font-weight:800;color:var(--muted)">млн</div></div>
+        <div class="tl" style="left:12px;width:262px;top:196px;height:10px"><i style="width:8%;background:var(--card2)"></i><i style="width:22%;background:var(--clawd)"></i><i style="width:5%;background:var(--yellow)"></i><i style="width:14%;background:var(--card2)"></i><i style="width:51%;background:var(--clawd)"></i></div>
+        <div style="position:absolute;left:12px;top:212px;font-size:10px;font-weight:800;color:var(--yellow)">● правки приймаються самі</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найбільше характеру, режим видно здалеку</em></span><span>Мінуси: <em>менше цифр, режим гортається по колу (3 тапи до потрібного)</em></span></div>
+</section>
+
+<!-- V3 -->
+<section class="opt">
+  <h2><b>3</b> Дві вкладки</h2>
+  <p>«Зараз» — токени двома плитками і режим трьома рядками-перемикачами з поясненням. «День» — стовпчики по годинах (висота — токени, колір — що робив Claude) і підсумок. Більше деталей, але між ними треба перемикатися.</p>
+  <div class="screens">
+    <div class="dev"><small>Зараз</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:12px;top:22px;display:flex;gap:6px"><span class="chip" style="background:var(--accent);color:var(--bg);font-size:12px;padding:5px 12px">Зараз</span><span class="chip" style="font-size:12px;padding:5px 12px">День</span></div>
+        <div class="card" style="left:12px;top:56px;width:142px;height:58px;padding:8px 10px;box-sizing:border-box"><div class="lbl">ТОКЕНИ</div><b style="font-size:22px;font-weight:900">1,24 млн</b><div style="font-size:10px;font-weight:800;color:var(--muted)">≈ 3 кави ☕</div></div>
+        <div class="card" style="left:166px;top:56px;width:142px;height:58px;padding:8px 10px;box-sizing:border-box"><div class="lbl">ТРИВАЄ</div><b style="font-size:22px;font-weight:900">2:47</b><div style="font-size:10px;font-weight:800;color:var(--muted)">clawd-os · opus</div></div>
+        <div style="position:absolute;left:12px;right:46px;top:124px;display:grid;gap:4px">
+          <div style="display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:10px;background:var(--card)"><i style="width:14px;height:14px;border-radius:8px;border:2px solid var(--card2)"></i><b style="font-size:12px;width:76px">План</b><span style="font-size:10px;font-weight:800;color:var(--muted)">лише думає</span></div>
+          <div style="display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:10px;background:var(--card);box-shadow:0 0 0 2px var(--accent)"><i style="width:14px;height:14px;border-radius:8px;border:4px solid var(--accent);box-sizing:border-box"></i><b style="font-size:12px;width:76px">Звичайний</b><span style="font-size:10px;font-weight:800;color:var(--muted)">питає дозволу</span></div>
+          <div style="display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:10px;background:var(--card)"><i style="width:14px;height:14px;border-radius:8px;border:2px solid var(--card2)"></i><b style="font-size:12px;width:76px">Авто</b><span style="font-size:10px;font-weight:800;color:var(--muted)">правки без питань</span></div>
+        </div>
+        <div class="x">✕</div>
+      </div></div>
+    <div class="dev"><small>День</small>
+      <div class="scr">
+        <div class="sb"><span>14:00</span><span>5H 37%</span></div>
+        <div style="position:absolute;left:12px;top:22px;display:flex;gap:6px"><span class="chip" style="font-size:12px;padding:5px 12px">Зараз</span><span class="chip" style="background:var(--accent);color:var(--bg);font-size:12px;padding:5px 12px">День</span></div>
+        <div style="position:absolute;left:12px;right:12px;top:58px;height:96px;display:flex;align-items:flex-end;gap:5px;border-bottom:2px solid var(--card2)">
+          <i style="flex:1;height:10%;background:var(--card2);border-radius:3px 3px 0 0"></i>
+          <i style="flex:1;height:55%;background:var(--clawd);border-radius:3px 3px 0 0"></i>
+          <i style="flex:1;height:80%;background:var(--clawd);border-radius:3px 3px 0 0"></i>
+          <i style="flex:1;height:35%;background:var(--yellow);border-radius:3px 3px 0 0"></i>
+          <i style="flex:1;height:6%;background:var(--card2);border-radius:3px 3px 0 0"></i>
+          <i style="flex:1;height:70%;background:var(--clawd);border-radius:3px 3px 0 0"></i>
+          <i style="flex:1;height:100%;background:var(--clawd);border-radius:3px 3px 0 0"></i>
+          <i style="flex:1;height:45%;background:var(--clawd);border-radius:3px 3px 0 0;box-shadow:0 0 0 2px var(--ink)"></i>
+        </div>
+        <div style="position:absolute;left:12px;right:12px;top:158px;display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:var(--muted)"><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span></div>
+        <div style="position:absolute;left:12px;top:178px;font-size:11px;font-weight:900">працював 4 год 12 хв</div>
+        <div style="position:absolute;left:12px;top:194px;font-size:11px;font-weight:800;color:var(--yellow)">чекав на тебе 38 хв</div>
+        <div style="position:absolute;left:12px;top:210px;font-size:11px;font-weight:800;color:var(--muted)">2,9 млн токенів · 3 сесії</div>
+        <div class="x">✕</div>
+      </div></div>
+  </div>
+  <div class="notes"><span>Плюси: <em>найбільше даних, режим з поясненням</em></span><span>Мінуси: <em>дві вкладки, менше Clawd</em></span></div>
+</section>
+</div>

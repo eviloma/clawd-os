@@ -92,8 +92,8 @@ public:
 };
 
 LGFX tft;
-constexpr int kBufLines = 24;
-// two partial buffers (DMA) — 2 × 320 × 24 × 2 B = 30 KB
+constexpr int kBufLines = 20;  // 2 x 12.5 KB: fewer, larger chunks render faster (12 lines: +40 % frame time)
+// two partial buffers (DMA) — 2 × 320 × 20 × 2 B = 25 KB
 uint16_t *buf1 = nullptr, *buf2 = nullptr;
 uint32_t last_touch_ms = 0;
 void (*touch_hook)() = nullptr;
@@ -133,7 +133,8 @@ namespace display {
 
 void begin() {
     tft.init();
-    tft.setRotation(1);  // landscape 320×240, USB on the right
+    // landscape 320×240; 1 drew upside down on the real ESP32-2432S028R (ILI9341)
+    tft.setRotation(3);
     tft.setBrightness(180);
     tft.fillScreen(0x18e5);  // bg #1e1e2e in RGB565 (approx.)
     tft.initDMA();

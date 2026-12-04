@@ -4,7 +4,6 @@
 #include <ArduinoJson.h>
 #include <AsyncJson.h>
 #include <ESPAsyncWebServer.h>
-#include <SD.h>
 #include <Update.h>
 #include <WiFi.h>
 #include <map>
@@ -68,7 +67,8 @@ void state_json(JsonDocument &d) {
     s["lbreak"] = a.settings.long_break_min;
     s["tz_base"] = a.settings.tz.base_min;
     s["tz_dst"] = a.settings.tz.eu_dst;
-    s["photo_s"] = a.settings.photo_interval_s;
+    JsonArray dg = s["drink_goals"].to<JsonArray>();
+    for (int i = 0; i < kDrinkCount; i++) dg.add(a.drinks.goal[i]);
 
     JsonObject p = d["pet"].to<JsonObject>();
     p["name"] = a.pet.name;
@@ -127,7 +127,6 @@ void state_json(JsonDocument &d) {
     sys["ssid"] = a.sys.ssid;
     sys["ip"] = a.sys.ip;
     sys["rssi"] = a.sys.rssi;
-    sys["sd"] = a.sys.sd;
     sys["bridge"] = a.sys.bridge;
     sys["paired"] = !a.settings.pair_token.empty();
     sys["bridge_name"] = a.settings.bridge_name;
@@ -137,11 +136,6 @@ void state_json(JsonDocument &d) {
     sys["cal_ok"] = a.cal.ok;
     sys["cal_events"] = (int)a.cal.events.size();
     sys["weather_ok"] = a.weather.valid;
-    JsonArray ph = d["photos"].to<JsonArray>();
-    for (auto &f : hal::list_photos()) {
-        size_t s2 = f.rfind('/');
-        ph.add(f.substr(s2 + 1));
-    }
 }
 
 void apply_settings(JsonObjectConst s) {
@@ -170,8 +164,12 @@ void apply_settings(JsonObjectConst s) {
     if (s["lbreak"].is<int>()) st.long_break_min = s["lbreak"];
     if (s["tz_base"].is<int>()) st.tz.base_min = s["tz_base"];
     if (s["tz_dst"].is<bool>()) st.tz.eu_dst = s["tz_dst"];
-    if (s["photo_s"].is<int>()) st.photo_interval_s = s["photo_s"];
     if (s["name"].is<const char *>()) a.pet.name = s["name"].as<const char *>();
+    if (s["drink_goals"].is<JsonArrayConst>()) {  // D-66
+        int i = 0;
+        for (int v : s["drink_goals"].as<JsonArrayConst>())
+            if (i < kDrinkCount) a.drinks.goal[i++] = (uint8_t)(v < 1 ? 1 : v > 30 ? 30 : v);
+    }
     g_settings_dirty = true;  // main loop re-applies brightness/carousel and refetches data
     a.saved_changed();
 }
@@ -283,6 +281,11 @@ void web_begin(App &app) {
         send_json(r, d);
     }));
 
+    // before "/api/wifi": the JSON handler also matches "/api/wifi/<anything>"
+    server.on("/api/wifi/scan", HTTP_GET, [](AsyncWebServerRequest *r) {
+        if (!authorized(r)) return deny(r);
+        r->send(200, "application/json", wifi_scan_json().c_str());
+    });
     server.addHandler(new AsyncCallbackJsonWebHandler("/api/wifi", [](AsyncWebServerRequest *r, JsonVariant &j) {
         if (!authorized(r)) return deny(r);
         std::string ssid = j["ssid"] | "", pass = j["pass"] | "";
@@ -290,10 +293,6 @@ void web_begin(App &app) {
         r->send(200, "application/json", "{\"ok\":true,\"next\":\"http://clawd.local/\"}");
         set_wifi(ssid, pass);
     }));
-    server.on("/api/wifi/scan", HTTP_GET, [](AsyncWebServerRequest *r) {
-        if (!authorized(r)) return deny(r);
-        r->send(200, "application/json", wifi_scan_json().c_str());
-    });
 
     server.addHandler(new AsyncCallbackJsonWebHandler("/api/system", [](AsyncWebServerRequest *r, JsonVariant &j) {
         if (!authorized(r)) return deny(r);
@@ -316,7 +315,7 @@ void web_begin(App &app) {
             return;
         } else if (!strcmp(op, "letter")) {
             std::string t = j["text"] | "";
-            storage::write_file("/clawd/letter.txt", (const uint8_t *)t.data(), t.size());
+            storage::write_file("/letter.txt", (const uint8_t *)t.data(), t.size());
         } else if (!strcmp(op, "first_run")) {
             ClawdGuard g;
             g_app->settings.first_run_done = false;
@@ -325,42 +324,6 @@ void web_begin(App &app) {
         }
         ok(r);
     }));
-
-    // Photos: the phone resizes to 320×240 and 192×112 (thumbnail) JPEGs and
-    // uploads raw bytes: POST /api/photo?name=abc.jpg (and abc_t.jpg).
-    server.on(
-        "/api/photo", HTTP_POST,
-        [](AsyncWebServerRequest *r) {
-            if (!authorized(r)) return deny(r);
-            r->send(storage::sd_ok() ? 200 : 507, "application/json", storage::sd_ok() ? "{\"ok\":true}" : "{\"error\":\"sd\"}");
-        },
-        nullptr,
-        [](AsyncWebServerRequest *r, uint8_t *data, size_t len, size_t index, size_t total) {
-            if (!authorized(r) || !r->hasParam("name") || total > 200 * 1024) return;
-            String name = r->getParam("name")->value();
-            name.replace("/", "_");
-            name.replace("..", "_");
-            String path = "/clawd/photos/" + name;
-            static File f;
-            if (index == 0) f = SD.open(path, FILE_WRITE);
-            if (f) f.write(data, len);
-            if (index + len == total && f) f.close();
-        });
-    server.addHandler(new AsyncCallbackJsonWebHandler("/api/photo/del", [](AsyncWebServerRequest *r, JsonVariant &j) {
-        if (!authorized(r)) return deny(r);
-        String name = j["name"] | "";
-        name.replace("/", "_");
-        String base = name.endsWith(".jpg") ? name.substring(0, name.length() - 4) : name;
-        storage::remove_file(("/clawd/photos/" + base + ".jpg").c_str());
-        storage::remove_file(("/clawd/photos/" + base + "_t.jpg").c_str());
-        ok(r);
-    }));
-    server.on("/photo", HTTP_GET, [](AsyncWebServerRequest *r) {
-        if (!authorized(r) || !r->hasParam("name")) return deny(r);
-        String name = r->getParam("name")->value();
-        name.replace("/", "_");
-        r->send(SD, "/clawd/photos/" + name, "image/jpeg");
-    });
 
     // OTA (D-48): POST /update, multipart "firmware" — from the web app or the bridge.
     server.on(

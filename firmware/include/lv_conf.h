@@ -129,22 +129,12 @@
 
 /* ---- Libraries ---- */
 #define LV_USE_QRCODE 1
-#define LV_USE_TJPGD 1
+#define LV_USE_TJPGD 0
 #define LV_USE_LODEPNG 0
 #define LV_USE_BMP 0
 #define LV_BIN_DECODER_RAM_LOAD 0
 
-/* File systems: drive 'S' = SD card (device) or a local folder (simulator). */
-#ifdef CLAWD_SIM
-#define LV_USE_FS_STDIO 1
-#define LV_FS_STDIO_LETTER 'S'
-#define LV_FS_STDIO_PATH "sim/sdcard" /* simulator: local copy of the SD card */
-#define LV_FS_STDIO_CACHE_SIZE 0
-#else
-#define LV_USE_FS_ARDUINO_SD 1
-#define LV_FS_ARDUINO_SD_LETTER 'S'
-#define LV_FS_ARDUINO_SD_PATH ""
-#endif
+/* No file systems and no JPEG decoder: the photo frame and the SD card were removed (D-77). */
 
 /* Interactive simulator window (env:sim_window) */
 #ifdef CLAWD_SIM_WINDOW
