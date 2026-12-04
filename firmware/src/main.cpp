@@ -14,7 +14,7 @@
 #include "ui/shell.h"
 
 #ifndef CLAWD_FW_VERSION
-#define CLAWD_FW_VERSION "1.0.0"
+#define CLAWD_FW_VERSION "1.0.1"
 #endif
 
 namespace hal {
