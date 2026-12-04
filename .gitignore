@@ -23,3 +23,7 @@ tools/.fake-bridge.json
 
 # Simulator output
 firmware/build/
+
+# Python
+__pycache__/
+*.pyc

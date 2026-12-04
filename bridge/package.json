@@ -1,0 +1,49 @@
+{
+  "name": "@eviloma/clawd-bridge",
+  "version": "0.1.1",
+  "description": "PC bridge between Claude Code and the Clawd desk companion (ESP32): limits, sessions, permission requests, notifications, task plan and daily stats",
+  "license": "MIT",
+  "author": "eviloma",
+  "homepage": "https://github.com/eviloma/clawd-os/tree/main/bridge#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eviloma/clawd-os.git",
+    "directory": "bridge"
+  },
+  "bugs": {
+    "url": "https://github.com/eviloma/clawd-os/issues"
+  },
+  "type": "module",
+  "bin": {
+    "clawd-bridge": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.4"
+  },
+  "keywords": [
+    "claude-code",
+    "clawd",
+    "esp32",
+    "hooks",
+    "statusline",
+    "claude",
+    "anthropic",
+    "desk-companion"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.7.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

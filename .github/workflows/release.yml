@@ -1,0 +1,40 @@
+name: Release firmware
+
+# Push a tag like v1.0.0: builds the device firmware and attaches it to a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PlatformIO
+        run: pip install platformio==6.1.16
+      - name: Build (ILI9341 and ST7789 panels)
+        working-directory: firmware
+        run: pio run -e cyd -e cyd2usb
+      - name: Full images for the first flash (bootloader + partitions + app)
+        working-directory: firmware
+        run: |
+          mkdir -p ../dist
+          app0=~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin
+          for env in cyd cyd2usb; do
+            b=.pio/build/$env
+            pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32 merge_bin -o ../dist/clawd-os-$env-full.bin \
+              --flash_mode dio --flash_freq 80m --flash_size 4MB \
+              0x1000 $b/bootloader.bin 0x8000 $b/partitions.bin 0xe000 $app0 0x10000 $b/firmware.bin
+            cp $b/firmware.bin ../dist/clawd-os-$env-update.bin
+          done
+          ls -l ../dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Clawd OS $GITHUB_REF_NAME" --generate-notes
