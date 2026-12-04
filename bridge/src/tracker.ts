@@ -1,5 +1,4 @@
 // Turns Claude Code hook inputs into device messages (docs/protocol.md). Pure, no I/O.
-import { basename } from 'node:path';
 
 export type Msg = { t: string; [k: string]: unknown };
 type SessionState = 'working' | 'idle' | 'waiting' | 'ended';
@@ -25,14 +24,17 @@ export const clip = (s: unknown, n = MAX_TEXT) => {
   return t.length > n ? t.slice(0, n - 1) + '…' : t;
 };
 
-export const projectOf = (cwd: unknown) => (typeof cwd === 'string' && cwd ? basename(cwd.replace(/[\\/]+$/, '')) : '');
+/** Last path segment of a Windows or POSIX path (the bridge may run on another OS than the path's). */
+const baseName = (p: string) => p.split(/[\\/]/).pop() ?? '';
+
+export const projectOf = (cwd: unknown) => (typeof cwd === 'string' && cwd ? baseName(cwd.replace(/[\\/]+$/, '')) : '');
 
 /** Short human description of a tool call: "npm test", "app.cpp", a URL… */
 export function toolSummary(tool: string, input: any): string {
   if (!input || typeof input !== 'object') return '';
   if (tool === 'Bash' || tool === 'PowerShell') return clip(input.command);
   const path = input.file_path ?? input.notebook_path ?? input.path;
-  if (typeof path === 'string') return clip(basename(path));
+  if (typeof path === 'string') return clip(baseName(path));
   if (typeof input.url === 'string') return clip(input.url);
   if (typeof input.pattern === 'string') return clip(input.pattern);
   if (typeof input.description === 'string') return clip(input.description);
