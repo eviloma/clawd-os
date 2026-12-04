@@ -267,7 +267,8 @@ void setup() {
     Serial.setRxBufferSize(8192);  // the USB bridge sends bursts of JSON lines (default 256 B drops them)
     Serial.begin(115200);
     g_lock = xSemaphoreCreateRecursiveMutex();
-    Serial.println("# Clawd OS " CLAWD_FW_VERSION);
+    // reset reason: 1 power-on, 3 software (OTA, reboot), 4 panic, 5–7 watchdogs, 9 brownout
+    Serial.printf("# Clawd OS " CLAWD_FW_VERSION ", reset reason %d\n", (int)esp_reset_reason());
 
     bool fs_ok = storage::begin();
     std::string st = storage::load_state();

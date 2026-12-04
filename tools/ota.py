@@ -78,7 +78,7 @@ for attempt in range(3):  # Wi-Fi uploads occasionally drop (seen: reset connect
         time.sleep(3)
 else:
     log = s.read(65536).decode("utf-8", "replace")
-    print("\n".join(l for l in log.splitlines() if "[E]" in l or "pdate" in l or l.startswith("#"))[-1500:])
+    print(log[-3000:])  # the board's own log around the failed upload
     sys.exit(1)
 
 # the board reboots ~1 s after answering; wait for the new boot banner

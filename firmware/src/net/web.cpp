@@ -330,7 +330,8 @@ void web_begin(App &app) {
         "/update", HTTP_POST,
         [](AsyncWebServerRequest *r) {
             if (!authorized(r)) return deny(r);
-            bool okk = !Update.hasError();
+            bool okk = Update.isFinished() && !Update.hasError();
+            if (!okk) Serial.printf("# ota: failed: %s\n", Update.errorString());
             r->send(okk ? 200 : 500, "application/json", okk ? "{\"ok\":true}" : "{\"error\":\"update\"}");
             if (okk) g_reboot_ms = millis() + 1000;
         },
@@ -342,6 +343,13 @@ void web_begin(App &app) {
                     g_app->toasts.push_back("Оновлення прошивки…");
                     g_app->touch();
                 }
+                // An upload cut off mid-way (Wi-Fi drop, phone locked) leaves the
+                // update open; begin() would then refuse and the next attempt would
+                // append to the old half-image (seen: HTTP 500 until a reboot).
+                if (Update.isRunning()) Update.abort();
+                r->onDisconnect([]() {
+                    if (Update.isRunning() && !Update.isFinished()) Update.abort();
+                });
                 Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH);
             }
             if (Update.isRunning()) Update.write(data, len);

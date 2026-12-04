@@ -118,6 +118,18 @@ void begin(clawd::App &app) {
     p.end();
     WiFi.persistent(false);
     WiFi.setAutoReconnect(true);
+    // Mains-powered over USB: no modem sleep. With it the board dropped off the
+    // network now and then (bridge: "device disconnected", back in ~10 s).
+    WiFi.setSleep(false);
+    // why the link drops, for the serial log (tools/device-test.py, worklog 55)
+    WiFi.onEvent(
+        [](arduino_event_id_t, arduino_event_info_t info) {
+            Serial.printf("# wifi: disconnected, reason %d, uptime %lu s\n", (int)info.wifi_sta_disconnected.reason,
+                          (unsigned long)(millis() / 1000));
+        },
+        ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+    WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t) { Serial.println("# wifi: got ip"); },
+                 ARDUINO_EVENT_WIFI_STA_GOT_IP);
     if (g_ssid.empty()) {
         start_ap();
         g_state = WState::ApOnly;
